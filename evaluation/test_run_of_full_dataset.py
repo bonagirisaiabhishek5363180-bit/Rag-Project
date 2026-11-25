@@ -1,104 +1,264 @@
+
 import json
 import sys
+import traceback
 from pathlib import Path
+from datetime import datetime
 
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+# --------------------------------------------------
+# PATH CONFIGURATION
+# --------------------------------------------------
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+DATASET_FILE = PROJECT_ROOT / "evaluation" / "golden_dataset_50.jsonl"
+RESULTS_FILE = PROJECT_ROOT / "evaluation" / "rag_results.json"
+
+# Ensure root project directory is available for imports
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from rag_pipe_line import rag_run
 
 
-# Dataset
-dataset_path = Path(__file__).parent / "golden_dataset_50.jsonl"
+# --------------------------------------------------
+# FILE HANDLING
+# --------------------------------------------------
 
-# File to save completed results
-output_path = Path(__file__).parent / "rag_results.json"
+def load_dataset():
+    """Load the 50-question JSONL dataset."""
 
+    if not DATASET_FILE.exists():
+        raise FileNotFoundError(
+            f"Dataset not found: {DATASET_FILE}"
+        )
 
-# Load dataset
-with open(dataset_path, "r", encoding="utf-8") as f:
-    dataset = [json.loads(line) for line in f]
-    print(f"Loaded {len(dataset)} questions from {dataset_path}")
+    records = []
 
+    with open(DATASET_FILE, "r", encoding="utf-8") as file:
+        for line_number, line in enumerate(file, start=1):
+            if not line.strip():
+                continue
 
-# Load previous results
-if output_path.exists():
-    with open(output_path, "r", encoding="utf-8") as f:
-        results = json.load(f)
-        print(f"Loaded {len(results)} previous results from {output_path}")
-else:
-    results = []
+            try:
+                records.append(json.loads(line))
+            except json.JSONDecodeError as error:
+                raise ValueError(
+                    f"Invalid JSON on line {line_number}: {error}"
+                ) from error
 
-
-# Questions already completed
-completed = {item["question"] for item in results}
-
-
-print(f"Total questions: {len(dataset)}")
-print(f"Already completed: {len(completed)}")
-print(f"Remaining: {len(dataset) - len(completed)}")
+    return records
 
 
-for item in dataset:
+def load_existing_results():
+    """Load previously completed results."""
 
-    question = item["question"]
-
-    # Skip completed questions
-    if question in completed:
-        continue
-
-    print("\n" + "=" * 60)
-    print("QUESTION:")
-    print(question)
+    if not RESULTS_FILE.exists():
+        return {}
 
     try:
+        with open(RESULTS_FILE, "r", encoding="utf-8") as file:
+            data = json.load(file)
 
-        # Run actual RAG + Gemini
-        result = rag_run(question)
+        if not isinstance(data, list):
+            raise ValueError("Results file must contain a JSON list.")
 
-        record = {
-            "question": question,
-            "answer": result["answer"],
-            "expected": item["golden_answer"],
-            "sources": result["sources"],
-            "model": result["model"],
-            "contexts": result["contexts"]
-        }
+        results = {}
 
-        # Add result
-        results.append(record)
+        for item in data:
+            if not isinstance(item, dict):
+                continue
 
-        # Save immediately
-        with open(output_path, "w", encoding="utf-8") as f:
-            json.dump(
-                results,
-                f,
-                indent=2,
-                ensure_ascii=False
+            record_id = item.get("id")
+
+            if record_id and item.get("answer"):
+                results[record_id] = item
+
+        return results
+
+    except (json.JSONDecodeError, ValueError) as error:
+        raise RuntimeError(
+            f"Cannot safely load existing results: {error}. "
+            "Back up the file before replacing it."
+        ) from error
+
+
+def save_results(results):
+    """Save results atomically after every successful question."""
+
+    RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    temporary_file = RESULTS_FILE.with_suffix(".tmp")
+
+    ordered_results = list(results.values())
+
+    with open(temporary_file, "w", encoding="utf-8") as file:
+        json.dump(
+            ordered_results,
+            file,
+            indent=4,
+            ensure_ascii=False
+        )
+
+    temporary_file.replace(RESULTS_FILE)
+
+
+# --------------------------------------------------
+# RESULT NORMALIZATION
+# --------------------------------------------------
+
+def normalize_result(dataset_record, rag_output):
+    """Convert rag_run output into a consistent result format."""
+
+    if isinstance(rag_output, str):
+        rag_output = {"answer": rag_output}
+
+    if not isinstance(rag_output, dict):
+        raise TypeError(
+            "rag_run() must return a dictionary or answer string."
+        )
+
+    answer = rag_output.get("answer")
+
+    if not isinstance(answer, str) or not answer.strip():
+        raise ValueError("rag_run() returned an empty answer.")
+
+    contexts = rag_output.get("contexts", [])
+    sources = rag_output.get("sources", [])
+
+    if contexts is None:
+        contexts = []
+
+    if sources is None:
+        sources = []
+
+    if not isinstance(contexts, list):
+        contexts = [contexts]
+
+    if not isinstance(sources, list):
+        sources = [sources]
+
+    return {
+        "id": dataset_record.get("id"),
+        "question": dataset_record["question"],
+        "answer": answer.strip(),
+        "expected": dataset_record["golden_answer"],
+        "contexts": contexts,
+        "sources": sources,
+        "model": rag_output.get("model", "unknown"),
+        "status": "completed",
+        "evaluated_at": datetime.now().isoformat(timespec="seconds")
+    }
+
+
+# --------------------------------------------------
+# MAIN FULL DATASET TEST
+# --------------------------------------------------
+
+def run_full_dataset():
+
+    dataset = load_dataset()
+    results = load_existing_results()
+
+    total = len(dataset)
+
+    remaining = [
+        record for record in dataset
+        if record.get("id") not in results
+    ]
+
+    print("\n" + "=" * 65)
+    print("             FULL DATASET RAG EVALUATION")
+    print("=" * 65)
+
+    print(f"Total questions     : {total}")
+    print(f"Already completed   : {len(results)}")
+    print(f"Remaining questions : {len(remaining)}")
+    print("=" * 65)
+
+    if not remaining:
+        print("\nAll questions are already completed.")
+        print(f"Results: {RESULTS_FILE}")
+        return
+
+    successful = 0
+    failed = 0
+
+    for index, record in enumerate(remaining, start=1):
+
+        question_id = record.get("id", f"question_{index}")
+        question = record["question"]
+        expected = record["golden_answer"]
+
+        print("\n" + "-" * 65)
+        print(f"Question {index}/{len(remaining)} | ID: {question_id}")
+        print("-" * 65)
+
+        print(f"\nQUESTION:\n{question}")
+
+        try:
+            # Run the existing RAG pipeline.
+            # Retrieval and generation logic remain unchanged.
+            rag_output = rag_run(question)
+
+            result = normalize_result(record, rag_output)
+
+            # Save immediately after every successful question.
+            results[question_id] = result
+            save_results(results)
+
+            successful += 1
+
+            print(f"\nANSWER:\n{result['answer']}")
+            print(f"\nEXPECTED ANSWER:\n{expected}")
+            print(f"\nMODEL: {result['model']}")
+            print(f"CONTEXTS: {len(result['contexts'])}")
+            print(f"SOURCES: {len(result['sources'])}")
+            print("\nSTATUS: SUCCESS - SAVED")
+
+        except Exception as error:
+
+            failed += 1
+
+            print(f"\nERROR for {question_id}: {error}")
+            traceback.print_exc()
+
+            print(
+                "\nThis question was NOT marked completed. "
+                "It can be retried when the script runs again."
             )
 
-        print("\nANSWER:")
-        print(result["answer"])
+            # Continue to the next question.
+            continue
 
-        print("\nEXPECTED:")
-        print(item["golden_answer"])
+    # --------------------------------------------------
+    # FINAL SUMMARY
+    # --------------------------------------------------
 
-        print("\nSOURCES:")
-        for source in result["sources"]:
-            print(source)
+    completed_count = sum(
+        1 for record in dataset
+        if record.get("id") in results
+    )
 
-        print(f"\nSaved: {len(results)}/{len(dataset)}")
+    pending_count = total - completed_count
 
-    except Exception as e:
+    print("\n" + "=" * 65)
+    print("                 EVALUATION RUN FINISHED")
+    print("=" * 65)
 
-        print("\nERROR:")
-        print(e)
+    print(f"Total questions      : {total}")
+    print(f"Successful this run  : {successful}")
+    print(f"Failed this run      : {failed}")
+    print(f"Completed overall    : {completed_count}")
+    print(f"Pending              : {pending_count}")
 
-        print("\nProgress saved.")
-        print("Run this script again later to continue.")
-
-        break
+    print(f"\nResults saved at:\n{RESULTS_FILE}")
+    print("=" * 65)
 
 
-print("\n" + "=" * 60)
-print("EVALUATION RUN FINISHED")
-print(f"Completed: {len(results)}/{len(dataset)}")
+# --------------------------------------------------
+# ENTRY POINT
+# --------------------------------------------------
+
+if __name__ == "__main__":
+    run_full_dataset()

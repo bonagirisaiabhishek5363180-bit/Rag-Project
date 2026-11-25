@@ -64,7 +64,7 @@ def build_prompt(query: str, context: str) -> str:
 
 def generate_with_gemini(prompt: str, model_name: str = None):
     client = get_gemini_client()
-    model_name = model_name or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model_name = model_name or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     response = client.models.generate_content(
         model=model_name,
         contents=prompt,
@@ -74,10 +74,12 @@ def generate_with_gemini(prompt: str, model_name: str = None):
 
 def generate_with_groq(prompt: str, model_name: str = None):
     client = get_groq_client()
-    model_name = model_name or os.getenv("GROQ_MODEL", "llama-3.3-70b")
+    model_name = model_name or os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     response = client.chat.completions.create(
         model=model_name,
         messages=[{"role": "user", "content": prompt}],
+        reasoning_format="hidden",
+        temperature=0,
     )
     return response.choices[0].message.content, model_name
 
@@ -85,12 +87,19 @@ def generate_with_groq(prompt: str, model_name: str = None):
 def generate_answer(prompt: str) -> Tuple[str, str]:
     try:
         return generate_with_gemini(prompt)
-    except Exception as exc:
-        status_code = getattr(exc, "code", None)
-        if status_code in (401, 429, 503):
-            print(f"Gemini failed with {status_code}. Switching to Groq...")
+    except Exception as gemini_error:
+        print(
+            "Gemini failed "
+            f"({type(gemini_error).__name__}); switching to Groq..."
+        )
+        try:
             return generate_with_groq(prompt)
-        raise
+        except Exception as groq_error:
+            raise RuntimeError(
+                "Gemini generation failed "
+                f"({gemini_error!r}) and Groq fallback failed "
+                f"({groq_error!r})."
+            ) from groq_error
 
 
 def rag_run(query: str):

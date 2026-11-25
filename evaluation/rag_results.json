@@ -1,370 +1,952 @@
 [
-  {
-    "question": "What is the main purpose of the House Price Predictor AI system?",
-    "answer": "The main purpose of the House Price Predictor AI system is to:\n\n- Estimate residential and commercial property prices with high accuracy [1].\n- Democratize access to reliable real estate valuation by eliminating guesswork and manual estimation [1].\n- Bridge critical gaps in traditional property valuation methods by providing an accessible, efficient, and scientifically reliable solution for accurate price estimation [1].\n- Reduce uncertainty and enable more confident, efficient, and informed property investment decisions through intelligent, data-driven insights [1].",
-    "expected": "It is designed to estimate residential and commercial property prices using machine learning and data-driven techniques.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-3.8-flash",
-    "contexts": [
-      "ABSTRACT \n \nThis project presents House Price Predictor , an advanced machine learning -based \nsystem designed to estimate residential and commercial property prices with high \naccuracy. House Price Predictor AI is an intelligent, data -driven platform developed to \ndemocratize access to reliable real estate valuation by eliminating guesswork and manual \nestimation. By leveraging integrated technologies such as data preprocessing, feature \nengineering, and supervised learning algorithms using Scikit-learn, the system provides: \n• Automated Price Prediction: Users can input property details such as location, area, \nnumber of rooms, and amenities to receive instant and accurate price predictions without \nrequiring domain expertise.",
-      "Final Statement \n\"House Price Predictor AI is more than just a prediction tool; it is a step toward smarter, \ndata-driven real estate decisions. By empowering users with intelligent insights, we \nreduce uncertainty and enable more confident, efficient, and informed property \ninvestments.\"",
-      "6: CONCLUSION AND FUTURE SCOPE \nHouse Price Predictor AI: Transforming Real Estate Through Intelligent Machine \nLearning \nThe House Price Predictor AI project represents a transformative approach to real estate \nanalytics, leveraging machine learning algorithms, data -driven modeling, and an \ninteractive prediction interface to bridge critical gaps in traditional property valuat ion \nmethods. By integrating advanced predictive models with a user -centric digital \nexperience, the system offers an accessible, efficient, and scientifically reliable solution \nfor accurate house price estimation. \nKey Achievements: \n• Prediction Accuracy: Achieved high accuracy in price estimation using regression -\nbased machine learning models that effectively capture relationships between key"
-    ]
-  },
-  {
-    "question": "What property details can users provide to receive price predictions?",
-    "answer": "Users can provide the following property details to receive instant and accurate price predictions:\n*   Location [1]\n*   Area [1]\n*   Number of rooms [1]\n*   Amenities [1]",
-    "expected": "Users can provide details such as location, area, number of rooms, and amenities.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "ABSTRACT \n \nThis project presents House Price Predictor , an advanced machine learning -based \nsystem designed to estimate residential and commercial property prices with high \naccuracy. House Price Predictor AI is an intelligent, data -driven platform developed to \ndemocratize access to reliable real estate valuation by eliminating guesswork and manual \nestimation. By leveraging integrated technologies such as data preprocessing, feature \nengineering, and supervised learning algorithms using Scikit-learn, the system provides: \n• Automated Price Prediction: Users can input property details such as location, area, \nnumber of rooms, and amenities to receive instant and accurate price predictions without \nrequiring domain expertise.",
-      "2. Data Integration & Real-Time Systems \n• Real-Time Market Sync:  Connecting the system to real estate APIs to fetch live \nproperty data and update predictions based on current market trends. \n• Cloud-Based Deployment: Implementing scalable cloud infrastructure to handle large \ndatasets and provide real-time predictions across multiple users. \n3. Personalization & User Experience \n• User Preference Profiles:  Allowing users to save preferences and receive \npersonalized price predictions based on their interests and search history. \n• Smart Recommendations: Suggesting properties within budget ranges and providing \ninsights for better buying or selling decisions. \n4. Advanced Property Insights \n• Risk & Investment Analysis: Providing insights into property appreciation, investment",
-      "number of rooms, and amenities to receive instant and accurate price predictions without \nrequiring domain expertise. \n• Intelligent Prediction Logic: The system utilizes regression -based machine learning \nmodels to identify patterns in historical housing data and prioritize influential features that \nsignificantly impact pricing outcomes. \n• Interactive Data Visualization: A dynamic web-based or graphical interface enables \nusers to visualize trends, correlations, and model behavior, bridging the gap between \ncomplex data analysis and user understanding. \n• Precision Market Insights:  The platform provides analytical feedback on factors \naffecting property valuation, such as location demand, property size, and infrastructure, \nhelping users make informed financial decisions."
-    ]
-  },
-  {
-    "question": "What kind of machine learning models are used to identify patterns in historical housing data?",
-    "answer": "The system utilizes regression-based machine learning models to identify patterns in historical housing data [1]. These models also prioritize influential features that significantly impact pricing outcomes [1].",
-    "expected": "The system uses regression-based machine learning models.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "number of rooms, and amenities to receive instant and accurate price predictions without \nrequiring domain expertise. \n• Intelligent Prediction Logic: The system utilizes regression -based machine learning \nmodels to identify patterns in historical housing data and prioritize influential features that \nsignificantly impact pricing outcomes. \n• Interactive Data Visualization: A dynamic web-based or graphical interface enables \nusers to visualize trends, correlations, and model behavior, bridging the gap between \ncomplex data analysis and user understanding. \n• Precision Market Insights:  The platform provides analytical feedback on factors \naffecting property valuation, such as location demand, property size, and infrastructure, \nhelping users make informed financial decisions.",
-      "and model optimization using Scikit-learn algorithms. \n• Key Functionality: Automated house price prediction based on input features \n(location, area, rooms, etc.) and cross -referencing historical housing data to \nimprove accuracy and ensure reliable prediction outcomes.",
-      "and graphical insights. \n \nFuture Enhancements for House Price Predictor AI \n \n1. Advanced AI & Deep Learning \n• Image-Based Property Analysis:  Integrating computer vision models to analyze \nproperty images (interior/exterior) and enhance prediction accuracy beyond numerical \nfeatures. \n• Advanced Model Optimization: Utilizing deep learning models (Neural Networks) to \ncapture complex patterns in large -scale housing datasets for improved prediction \nperformance."
-    ]
-  },
-  {
-    "question": "Which factors are identified as affecting property valuation?",
-    "answer": "The factors identified as affecting property valuation include location demand, property size, and infrastructure [1]. The system also provides summarized insights on how different features impact property valuation [1].",
-    "expected": "Location demand, property size, and infrastructure are identified as factors affecting property valuation.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "• Feature Importance Analysis:  Identifies and prioritizes key factors (e.g., location, \narea) that significantly influence price prediction outcomes. \n \n3. Analytics & Visualization Dashboard \n• Live Prediction Output:  Displays real -time predicted house prices based on user \ninputs. \n• Data Insights: Provides graphical analysis such as price trends, feature correlations, \nand distribution plots. \n• Reporting: Generates summarized insights that help users understand how different \nfeatures impact property valuation.",
-      "number of rooms, and amenities to receive instant and accurate price predictions without \nrequiring domain expertise. \n• Intelligent Prediction Logic: The system utilizes regression -based machine learning \nmodels to identify patterns in historical housing data and prioritize influential features that \nsignificantly impact pricing outcomes. \n• Interactive Data Visualization: A dynamic web-based or graphical interface enables \nusers to visualize trends, correlations, and model behavior, bridging the gap between \ncomplex data analysis and user understanding. \n• Precision Market Insights:  The platform provides analytical feedback on factors \naffecting property valuation, such as location demand, property size, and infrastructure, \nhelping users make informed financial decisions.",
-      "affecting property valuation, such as location demand, property size, and infrastructure, \nhelping users make informed financial decisions. \n• Error Reduction & Consistency:  Automated prediction logic minimizes human bias \nand inconsistencies, ensuring reliable and repeatable results across different datasets \nand scenarios. \nDeveloped using a Design Thinking approach, House Price Predictor AI addresses \ncritical challenges in the real estate domain—specifically inaccurate pricing, lack of data-\ndriven decision -making, and market unpredictability. By automating the valuation \nprocess, the system particularly benefits home buyers, sellers, real estate agents, and \ninvestors seeking to make smarter, faster, and more confident property decisions in a \ndynamic market environment."
-    ]
-  },
-  {
-    "question": "What does automated prediction logic help reduce?",
-    "answer": "Automated prediction logic helps minimize human bias and inconsistencies [1].",
-    "expected": "It helps reduce human bias and inconsistencies.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "affecting property valuation, such as location demand, property size, and infrastructure, \nhelping users make informed financial decisions. \n• Error Reduction & Consistency:  Automated prediction logic minimizes human bias \nand inconsistencies, ensuring reliable and repeatable results across different datasets \nand scenarios. \nDeveloped using a Design Thinking approach, House Price Predictor AI addresses \ncritical challenges in the real estate domain—specifically inaccurate pricing, lack of data-\ndriven decision -making, and market unpredictability. By automating the valuation \nprocess, the system particularly benefits home buyers, sellers, real estate agents, and \ninvestors seeking to make smarter, faster, and more confident property decisions in a \ndynamic market environment.",
-      "and model optimization using Scikit-learn algorithms. \n• Key Functionality: Automated house price prediction based on input features \n(location, area, rooms, etc.) and cross -referencing historical housing data to \nimprove accuracy and ensure reliable prediction outcomes.",
-      "3.2 System Modules  \n1. Administrative Management Module \n• • Core Features: Secure user authentication, multi-device accessibility, and role-based \naccess control for users and administrators managing the prediction system. \n• • Key Functionality: Enables user profile management, storage of input history, and \ncontrolled access to prediction results, along with secure handling of housing data and \nmodel interactions for reliable and privacy-compliant operations. \n                     \n \n2. AI & Prediction Logic Module \n• Core Features: Real-time data processing, regression-based decision-making, \nand model optimization using Scikit-learn algorithms. \n• Key Functionality: Automated house price prediction based on input features"
-    ]
-  },
-  {
-    "question": "What three major real-estate problems does the House Price Predictor AI address?",
-    "answer": "I could not find enough information in the provided documents to answer this question.",
-    "expected": "It addresses pricing inefficiency, decision uncertainty, and financial risk.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "Innovation \n1. Addressing Critical Market Challenges \nHouse Price Predictor AI tackles three fundamental problems in real estate: \n• Pricing Inefficiency: Many users lack access to accurate valuation tools. Our solution \nprovides reliable predictions through an accessible platform.",
-      "(Secondary factors).  \n2. User & System Interface: \n• Prediction Dashboard: Real -time display of estimated property prices.  \n• Data Visualization Module: Graphical representation of trends and feature \nimpact.  \n3. Data Processing & Analytics Module: \n• Handles dataset cleaning, preprocessing, feature selection, and model \nevaluation.  \n \nFunctional Features: \n• Prediction Engine:  Provides instant house price estimation based on user input.  \n• Insight Generator: Displays how different factors influence pricing outcomes. \n \n1.3 Why House Price Predictor AI Matters: Transforming Real Estate Through \nInnovation \n1. Addressing Critical Market Challenges \nHouse Price Predictor AI tackles three fundamental problems in real estate:",
-      "5:  OUTPUTS SCREENS \n \nLanding Page : Figure 5.1: House Price Predictor AI Welcome  \nInterface \n \nSecurity Portal: Figure 5.2: Price and Important Features"
-    ]
-  },
-  {
-    "question": "What is the feature-priority order in the machine learning prediction engine?",
-    "answer": "The House Price Predictor AI system utilizes feature importance ranking to prioritize the most impactful variables [1]. However, the specific feature-priority order in the machine learning prediction engine is not detailed in the provided context.",
-    "expected": "Location is Priority 1, Area is Priority 2, and Amenities are secondary factors.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\DOC-20260729-WA0002.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "and ev aluates property prices based on statistically significant features. Unlike \nconventional valuation methods, our system utilizes regression -based predictive \nmodeling and feature importance ranking to prioritize the most impactful variables, \ncreating a dynamic and intelligent pricing mechanism. \nWith features like real-time prediction, data visualization, and intelligent feature analysis, \nHouse Price Predictor AI makes professional -grade real estate valuation accessible to \neveryone. This innovation represents a significant leap forward in democrat izing data-\ndriven decision -making, combining advanced machine learning with human -centered \ndesign to ensure accurate, transparent, and efficient property valuation. \n \n1.1 Background & Motivation",
-      "6: CONCLUSION AND FUTURE SCOPE \nHouse Price Predictor AI: Transforming Real Estate Through Intelligent Machine \nLearning \nThe House Price Predictor AI project represents a transformative approach to real estate \nanalytics, leveraging machine learning algorithms, data -driven modeling, and an \ninteractive prediction interface to bridge critical gaps in traditional property valuat ion \nmethods. By integrating advanced predictive models with a user -centric digital \nexperience, the system offers an accessible, efficient, and scientifically reliable solution \nfor accurate house price estimation. \nKey Achievements: \n• Prediction Accuracy: Achieved high accuracy in price estimation using regression -\nbased machine learning models that effectively capture relationships between key",
-      "Exhaustive Algorithms, Heuristic Algorithms, Gene Prediction, Categories of gene prediction \nprograms, Gene prediction in prokaryotes and Eukaryotes. \n \n \n \nL T P/D C \n3 - - 3"
-    ]
-  },
-  {
-    "question": "Which machine learning algorithms are explicitly named in the project scope?",
-    "answer": "The House Price Predictor AI project used regression-based machine learning models for price estimation [6].",
-    "expected": "Linear Regression and Decision Tree.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\DOC-20260729-WA0002.pdf",
-      "sources\\DOC-20260729-WA0002.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "6: CONCLUSION AND FUTURE SCOPE \nHouse Price Predictor AI: Transforming Real Estate Through Intelligent Machine \nLearning \nThe House Price Predictor AI project represents a transformative approach to real estate \nanalytics, leveraging machine learning algorithms, data -driven modeling, and an \ninteractive prediction interface to bridge critical gaps in traditional property valuat ion \nmethods. By integrating advanced predictive models with a user -centric digital \nexperience, the system offers an accessible, efficient, and scientifically reliable solution \nfor accurate house price estimation. \nKey Achievements: \n• Prediction Accuracy: Achieved high accuracy in price estimation using regression -\nbased machine learning models that effectively capture relationships between key",
-      "Space – Testing Machine Learning Algorithms – A Brief Review of Probability Theory – \nTurning Data into Probabilities – The Bias-Variance Tradeoff. \n \nUNIT-II  \nSupervised Learning  \nLinear Models for Regression – Linear Basis Function Models – The Bias-Variance \nDecomposition – Bayesian Linear Regression – Common Regression Algorithms – Simple \nLinear Regression – Multiple Linear Regression – Linear Models for Classification – \nDiscriminant Functions – Probabilistic Generative Models – Probabilistic Di scriminative \nModels – Laplace Approximation – Bayesian Logistic Regression – Common Classification \nAlgorithms – k-Nearest Neighbors – Decision Trees – Random Forest model – Support \nVector Machines. \n \nUNIT-III  \nUnsupervised Learning",
-      "5. To learn other learning aspects such as reinforcement learning, representation \nlearning, deep learning, neural networks and other technologies. \nCourse Outcomes (COs) \nAt the end of the course, student would be able to \nCO1. Discuss the machine learning process and its challenges. \nCO2. Explain different regression and classification models. \nCO3. Choose appropriate Unsupervised learning model. \nCO4. Explain probability based learning methods. \nCO5. Compare the different advanced learning methods \nUNIT-I  \nIntroduction  \nMachine Learning – Types of Machine Learning – Supervised Learning – Unsupervised \nLearning – Basic Concepts in Machine Learning – Machine Learning Process – Weight \nSpace – Testing Machine Learning Algorithms – A Brief Review of Probability Theory –"
-    ]
-  },
-  {
-    "question": "What does the Prediction Dashboard provide?",
-    "answer": "The Analytics & Visualization Dashboard provides the following:\n*   Live Prediction Output: Displays real-time predicted house prices based on user inputs [1].\n*   Data Insights: Offers graphical analysis, including price trends, feature correlations, and distribution plots [1].\n*   Reporting: Generates summarized insights to help users understand how different features impact property valuation [1].",
-    "expected": "It provides a real-time display of estimated property prices.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "• Feature Importance Analysis:  Identifies and prioritizes key factors (e.g., location, \narea) that significantly influence price prediction outcomes. \n \n3. Analytics & Visualization Dashboard \n• Live Prediction Output:  Displays real -time predicted house prices based on user \ninputs. \n• Data Insights: Provides graphical analysis such as price trends, feature correlations, \nand distribution plots. \n• Reporting: Generates summarized insights that help users understand how different \nfeatures impact property valuation.",
-      "based machine learning models that effectively capture relationships between key \nfeatures such as location, area, and amenities. \n• Seamless Accessibility: Developed a structured system architecture—Input Interface, \nData Processing, Prediction Engine, and Output Dashboard —making advanced real \nestate analytics accessible through a simple and user-friendly interface. \n• Secure Infrastructure:  Implemented secure data handling and authentication \nmechanisms to ensure that user inputs and prediction results remain protected and \nreliable. \n• Aesthetic Innovation:  Designed an intuitive and visually appealing interface that \nsimplifies complex data analysis and enhances user experience through clear outputs \nand graphical insights. \n \nFuture Enhancements for House Price Predictor AI",
-      "3. Prediction Engine & Simulation Module (The Model Simulator) \n• Core Features: Real-time prediction processing, \"Digital Model\" visualization, and scenario-\nbased outcome simulation using machine learning algorithms. \n• Key Functionality: Generates real-time house price predictions based on user inputs, tracks \nmodel performance across different scenarios, and provides analytical insights such as accuracy \nmetrics and feature impact evaluation. \n              \n4. Data Monitoring & Communication Module \n• Core Features:  Secure data transmission between the user interface and \nprediction system, activity logging, and system performance monitoring. \n• Key Functionality:  Enables real -time tracking of user inputs and prediction"
-    ]
-  },
-  {
-    "question": "What does the Data Visualization Module provide?",
-    "answer": "I could not find enough information in the provided documents to answer this question.",
-    "expected": "It provides graphical representations of trends and feature impact.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\DOC-20260729-WA0002.pdf",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "3. Prediction Engine & Simulation Module (The Model Simulator) \n• Core Features: Real-time prediction processing, \"Digital Model\" visualization, and scenario-\nbased outcome simulation using machine learning algorithms. \n• Key Functionality: Generates real-time house price predictions based on user inputs, tracks \nmodel performance across different scenarios, and provides analytical insights such as accuracy \nmetrics and feature impact evaluation. \n              \n4. Data Monitoring & Communication Module \n• Core Features:  Secure data transmission between the user interface and \nprediction system, activity logging, and system performance monitoring. \n• Key Functionality:  Enables real -time tracking of user inputs and prediction",
-      "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 204 \nUNIT-IV  \nBig Data analytics \nData analytics life cycle, Data cleaning , Data transformation, Comparing reporting and \nanalysis, Types of analysis, Analytical approaches, Data analytics using R, Exploring basic \nfeatures of R, Exploring R GUI, Reading data sets, Manipulating and processing data in R, \nFunctions and packages in R, Performing graphical analysis. \n \n \nUNIT-V  \nBig Data Visualization: Introduction to Data visualization, Challenges to Big data \nvisualization, Types of data visualization, Visualizing Big Data , Tools used in data \nvisualization, Proprietary Data Visualization tools, Open source data visualization tools, Data \nvisualization with Tableau. \n \n \nTEXT BOOK(S)",
-      "3.2 System Modules  \n1. Administrative Management Module \n• • Core Features: Secure user authentication, multi-device accessibility, and role-based \naccess control for users and administrators managing the prediction system. \n• • Key Functionality: Enables user profile management, storage of input history, and \ncontrolled access to prediction results, along with secure handling of housing data and \nmodel interactions for reliable and privacy-compliant operations. \n                     \n \n2. AI & Prediction Logic Module \n• Core Features: Real-time data processing, regression-based decision-making, \nand model optimization using Scikit-learn algorithms. \n• Key Functionality: Automated house price prediction based on input features"
-    ]
-  },
-  {
-    "question": "What tasks are handled by the Data Processing and Analytics Module?",
-    "answer": "I could not find enough information in the provided documents to answer this question.",
-    "expected": "It handles dataset cleaning, preprocessing, feature selection, and model evaluation.",
-    "sources": [
-      "sources\\DOC-20260729-WA0002.pdf",
-      "sources\\DOC-20260729-WA0002.pdf",
-      "sources\\DOC-20260729-WA0002.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "5. Visualize the Big Data using different tools.  \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO1. Describe Big Data elements and Architectures. \nCO2. Apply different mathematical models for Big Data. \nCO3. Explain all the data processing componen ts of Hadoop architecture by \ndeveloping different applications. \nCO4. Analyze data using R. \nCO5. Employ appropriate tools for big data visualization. \n \nLIST OF EXPERIMENTS \nWeek-1 \nInstallation, Configuration, and Running of Hadoop and HDFS. \n \nWeek-2 \nImplement the following file management tasks in Hadoop:  Adding files and directories,  \nRetrieving files and  Deleting files. \n \nWeek-3 \nImplementation of Word Count / Frequency Programs using MapReduce. \n \nWeek-4",
-      "Making Process. \n \nUNIT-II  \nDescriptive Analytics \nBusiness Reporting Definitions and Concepts, Data and Information Visualization, Different \nTypes of Charts and Graphs, The Emergence of Data Visualization and Visual Analytics, \nPerformance Dashboards, Business Performance Management, Performance Measurement, \nBalanced Scorecards. \n \n \n \nL T P/D C \n3 - - 3",
-      "5. Understand needs of database processing and learn techniques for controlling the \nconsequences of concurrent data access. \n \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO1. Differentiate DBMS from traditional data storage mechanisms. \nCO2. Design and describe data models and schemas in DBMS.  \nCO3. Use SQL- the standard language of relational databases, for database processing.  \nCO4. Design a normalized database resolving various problems like redundant and \nfunctional dependencies. \nCO5. Implement Transaction and Query processing techniques for data storage and \nretrieval. \n \nLIST OF EXPERIMENTS \nWeek-1 \nE-R Model: Analyze the problem with the entities which identify data persisted in the \ndatabase which contains entities, attributes. \n \nWeek-2"
-    ]
-  },
-  {
-    "question": "What does the Insight Generator display?",
-    "answer": "I could not find enough information in the provided documents to answer this question.",
-    "expected": "It displays how different factors influence pricing outcomes.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\DOC-20260729-WA0002.pdf",
-      "C:\\Users\\Sai Adithya\\Downloads\\20EC22002 CAALP Question Bank Unit Wise.docx"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "• Key Functionality:  Enables real -time tracking of user inputs and prediction \nresults, generates alerts for invalid data or system issues, and integrates data flow \nbetween frontend interfaces and backend machine learning models for efficient \noperation.",
-      "and Inter-personal skills to students. \n2. To bring out creativity in students that would promote innovation, research and \nentrepreneurship. \n3. To Preserve and promote cultural heritage, humanistic and spiritual values promoting peace \nand harmony in society. \n \nVISION OF THE DEPARTMENT \nTo produce globally competent and socially responsible computer science engineers \ncontributing to the advancement of engineering and technology which involves creativity and \ninnovation by providing excellent learning environment with world class facilities. \n \nMISSION OF THE DEPARTMENT \n1. To be a centre of excellence in instruction, innovation in research and scholarship, and \nservice to the stake holders, the profession, and the public.",
-      "Determine how the blocks are mapped in direct mapping. 8 A cache system has a hit ratio of 0.9. If the cache access time is 10 ns and main memory access time is 100 ns, calculate the average memory access time. UNIT –V Short Answers What is parallel processing? Define pipelining What is a hazard in an instruction pipeline? What is the difference between linear and nonlinear pipeline? What is throughput in pipelining Name the stages of a typical instruction pipeline. What is the CPI of an ideal pipeline? What is a semaphore? What is the Test-And-Set instruction Long Answer Explain the concept of pipelining in detail"
-    ]
-  },
-  {
-    "question": "What is required for secure access to the prediction system?",
-    "answer": "Secure access to the prediction system requires users to authenticate using valid credentials [3]. The system implements a Secure Login Module to act as a gatekeeper, verifying user identity before access [3]. Secure user authentication is a core feature of the Administrative Management Module [1].",
-    "expected": "Users and administrators must authenticate using login credentials.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "3:  SYSTEM ANALYSIS \n \n3.1  Architectural design \n \n \n \n \nTo protect user data and ensure secure access to the prediction system, House \nPrice Predictor AI implements a Secure Login Module. This module acts as a \ngatekeeper, requiring users to authenticate using valid credentials before \naccessing the system’s features. By verifying user identity, the platform prevents \nunauthorized access and ensures that sensitive input data and prediction results \nremain protected.",
-      "2.2 PERFORMANCE REQUIREMENTS \n \n1. Response Time & Throughput \n• Prediction Speed: The system must process user input and generate predictions within \nmilliseconds to seconds. \n• Concurrency: The system should support multiple users simultaneously without \naffecting performance. \n \n2. Reliability & Availability \n• Uptime: Maintain high availability (99%+) to ensure continuous access for users. \n• Model Stability:  The prediction model should provide consistent outputs for similar \ninputs. \n• Error Handling: In case of invalid input or missing data, the system should prompt \nusers with appropriate messages. \n \n3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access.",
-      "3.2 System Modules  \n1. Administrative Management Module \n• • Core Features: Secure user authentication, multi-device accessibility, and role-based \naccess control for users and administrators managing the prediction system. \n• • Key Functionality: Enables user profile management, storage of input history, and \ncontrolled access to prediction results, along with secure handling of housing data and \nmodel interactions for reliable and privacy-compliant operations. \n                     \n \n2. AI & Prediction Logic Module \n• Core Features: Real-time data processing, regression-based decision-making, \nand model optimization using Scikit-learn algorithms. \n• Key Functionality: Automated house price prediction based on input features"
-    ]
-  },
-  {
-    "question": "What does input validation check?",
-    "answer": "Input security aims to prevent invalid or malicious inputs that could affect system performance [2].",
-    "expected": "It checks that input values such as area, location, and rooms are within valid ranges.",
-    "sources": [
-      "sources\\DOC-20260729-WA0002.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\DOC-20260729-WA0002.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "usingcross-validation? Describe what is cross-validation briefly. Train a Decision \nTreeagainusingcross-\nvalidationandreportyourresults.Doesyouraccuracyincrease/decrease? Why? \n7. Check to see if the data shows a bias against “foreign workers” (attribute 20), \nor“personal-status”(attribute9).Onewaytodothis(perhapsrathersimpleminded)isto \nremove these attributes from the dataset and see if the  decision tree created in \nthosecases is significantly different from the full dataset case which you have \nalready done.To remove an attribute you can use the preprocess tab in WEKA’s \nGUI Explorer. Didremovingtheseattributeshaveanysignificant effect?Discuss. \n8. Another question might be, do you really need to input so many attributes to get",
-      "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display",
-      "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 216 \nUNIT-III \nDigital Forensics analysis and validation \nDetermining what data to collect and analyze, validating forensic data, addressing data-hiding \ntechniques, performing remote acquisitions \nNetwork Forensics \nNetwork forensics overview, performing live acquisitions, developing standard procedures for \nnetwork forensics, using network tools, examining the honey net project. \nProcessing Crime and Incident Scenes \nIdentifying digital evidence, collecting evidence in private -sector incident scenes, processing \nlaw enforcement crime scenes, preparing for a search, securing a computer incident or crime \nscene, seizing digital evidence at the scene, storing digital  evidence, obtaining a digital hash,"
-    ]
-  },
-  {
-    "question": "Which algorithms are used in the prediction model according to the functional requirements?",
-    "answer": "According to the functional requirements, the prediction model uses machine learning algorithms, specifically Linear Regression and Decision Tree [1].",
-    "expected": "Linear Regression and Decision Tree, implemented via Scikit-learn.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\DOC-20260729-WA0002.pdf",
-      "sources\\DOC-20260729-WA0002.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "2: SYSTEM ANALYSIS \n \n2.1 FUNCTIONAL REQUIREMENTS \nCore Modules & Features \n \n1. System Management & Security \n• Authentication: Secure user and admin access using login credentials to ensure \ncontrolled access to the prediction system \n• Data Validation: Ensures that all input values (area, location, rooms, etc.) are within \nvalid ranges to prevent incorrect predictions. \n \n2. AI-Driven Prediction Engine \n• Data Processing: Accepts user input parameters such as location, area, number of \nbedrooms, and amenities. \n• Prediction Model: Uses machine learning algorithms (Linear Regression / Decision \nTree) implemented via Scikit-learn to estimate house prices with high accuracy. \n• Feature Importance Analysis:  Identifies and prioritizes key factors (e.g., location,",
-      "Non-linear Programming: Unconstrained Optimization Techniques \nDirect Search Methods: Random search methods, Grid search method, Univariate methods. \nIndirect Search Methods: Steepest descent method, Fletcher-Reeves method, Newton’s  \nmethod. \n \nL T P/D C \n3 - - 3",
-      "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 137 \nGEETHANJALI COLLEGE OF ENGINEERING AND TECHNOLOGY \n(UGC Autonomous) \nCheeryal (V), Keesara (M), Medchal Dist., Telangana-501301 \n \n20CS31010-THEORY OF COMPUTATION \n(PROFESSIONAL ELECTIVE – I) \nB.Tech. CSE (DS) - III Year, I Sem. \n \nPrerequisite(s):  \n20MA11001-BASIC ENGINEERING MATHEMATICS \n20CS12002-DISCRETE MATHEMATICS \n \nCourse Objectives \nDevelop ability to \n1. Understand mathematical methods of computing devices called abstract machines \nnamely finite automata, pushdown automata and turing machines. \n2. Explain deterministic and non-deterministic machines. \n3. Identify different formal language classes and their relationships. \n4. Design grammars and recognizers for different formal languages."
-    ]
-  },
-  {
-    "question": "What graphical analyses are listed for the analytics dashboard?",
-    "answer": "I could not find enough information in the provided documents to answer this question.",
-    "expected": "Price trends, feature correlations, and distribution plots.",
-    "sources": [
-      "sources\\DOC-20260729-WA0002.pdf",
-      "sources\\DOC-20260729-WA0002.pdf",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 204 \nUNIT-IV  \nBig Data analytics \nData analytics life cycle, Data cleaning , Data transformation, Comparing reporting and \nanalysis, Types of analysis, Analytical approaches, Data analytics using R, Exploring basic \nfeatures of R, Exploring R GUI, Reading data sets, Manipulating and processing data in R, \nFunctions and packages in R, Performing graphical analysis. \n \n \nUNIT-V  \nBig Data Visualization: Introduction to Data visualization, Challenges to Big data \nvisualization, Types of data visualization, Visualizing Big Data , Tools used in data \nvisualization, Proprietary Data Visualization tools, Open source data visualization tools, Data \nvisualization with Tableau. \n \n \nTEXT BOOK(S)",
-      "problems. \n4. Understand the applications of prescriptive analytics techniques in combina tion with \nreporting and predictive analytics. \n5. Understand the concepts, definitions, and potential use cases for business analytics. \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO1. Observe and analyze changing business environments and explain the phases of the \ndecision-making process. \nCO2. Identify the different types of charts and graphs and describe the data visualization, \nvisual analytics and business performance management. \nCO3. Explain various text mining tools and web analytics tools. \nCO4. Analyze model -based decision making and mathematical programming \noptimization. \nCO5. Apply analytics for consumer applications. \n \nUNIT-I",
-      "5:  OUTPUTS SCREENS \n \nLanding Page : Figure 5.1: House Price Predictor AI Welcome  \nInterface \n \nSecurity Portal: Figure 5.2: Price and Important Features"
-    ]
-  },
-  {
-    "question": "What prediction-speed requirement is specified?",
-    "answer": "The system must process user input and generate predictions within milliseconds to seconds [1].",
-    "expected": "The system should process user input and generate predictions within milliseconds to seconds.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\DOC-20260729-WA0002.pdf",
-      "sources\\DOC-20260729-WA0002.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "2.2 PERFORMANCE REQUIREMENTS \n \n1. Response Time & Throughput \n• Prediction Speed: The system must process user input and generate predictions within \nmilliseconds to seconds. \n• Concurrency: The system should support multiple users simultaneously without \naffecting performance. \n \n2. Reliability & Availability \n• Uptime: Maintain high availability (99%+) to ensure continuous access for users. \n• Model Stability:  The prediction model should provide consistent outputs for similar \ninputs. \n• Error Handling: In case of invalid input or missing data, the system should prompt \nusers with appropriate messages. \n \n3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access.",
-      "Exhaustive Algorithms, Heuristic Algorithms, Gene Prediction, Categories of gene prediction \nprograms, Gene prediction in prokaryotes and Eukaryotes. \n \n \n \nL T P/D C \n3 - - 3",
-      "biological problems in any arena involving molecular data. \n \nUNIT-I \nIntroduction to Bioinformatics \nWhat is a Data Base, Types of Databases, Biological Databases, Pitfalls of Biological \nDatabases, Information Retrieval from Biological Databases? \n \nUNIT-II \nPair wise Sequence Alignment \nEvolutionary B asics, Sequence homology versus similarity, Sequence similarity versus \nIdentity, Scoring Matrices, Statistical Significance of Sequence alignment, Database similarity \nsearching: Unique requirement of Database searching, Heuristic Database searching. \n \nUNIT-III \nBasic alignment search tool \nComparison of FASTA and BLAST, Multiple Sequence Alignment, Scoring Function, \nExhaustive Algorithms, Heuristic Algorithms, Gene Prediction, Categories of gene prediction"
-    ]
-  },
-  {
-    "question": "What availability target is specified for the system?",
-    "answer": "I could not find enough information in the provided documents to answer this question.",
-    "expected": "High availability of 99% or more.",
-    "sources": [
-      "sources\\DOC-20260729-WA0002.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\DOC-20260729-WA0002.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "Quartertheparent of Month, andso forth. \nAbout UniqueKeyConstraints \nWhenyoucreate adefinitionforahierarchy,WarehouseBuildercreates \nanidentifierkeyforeach level of the hierarchy and a unique key constraint on the lowest \nlevel (Base Level)Design a Hospital Management system data warehouse (TARGET) \nconsists of DimensionsPatient, Medicine, Supplier, Time. Where measures are ‘ NO",
-      "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display",
-      "UNIT-I  \nCharacterization of Distributed Systems \nIntroduction, Examples of Distributed systems, \nGoals of Distributed System, Hardware and Software Concepts, Advantages & Disadvantages \nof distributed System, Issues in Designing Distributed Systems, Resource sharing and web, \nchallenges. \nSystem models \nIntroduction, Architectural Models, Fundamental models. \n \nUNIT-II \nTime and Global States \nIntroduction, Clocks Events and Process states, Synchronizing  physical clocks, logica l time \nand logical clocks, global states, distributed debugging.  \nCoordination and Agreement \nIntroduction, Distributed mutual exclusion, Elections,  Multicast communication, consensus \nand related problems.  \n \n \n \n \nL T P/D C \n3 - - 3"
-    ]
-  },
-  {
-    "question": "What should happen when invalid input or missing data is encountered?",
-    "answer": "In case of invalid input or missing data, the system should prompt users with appropriate messages [1].",
-    "expected": "The system should prompt users with appropriate messages.",
-    "sources": [
-      "sources\\dt documentation.pdf",
-      "sources\\dt documentation.pdf",
-      "sources\\DOC-20260729-WA0002.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "2.2 PERFORMANCE REQUIREMENTS \n \n1. Response Time & Throughput \n• Prediction Speed: The system must process user input and generate predictions within \nmilliseconds to seconds. \n• Concurrency: The system should support multiple users simultaneously without \naffecting performance. \n \n2. Reliability & Availability \n• Uptime: Maintain high availability (99%+) to ensure continuous access for users. \n• Model Stability:  The prediction model should provide consistent outputs for similar \ninputs. \n• Error Handling: In case of invalid input or missing data, the system should prompt \nusers with appropriate messages. \n \n3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access.",
-      "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display",
-      "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 136 \nUNIT-II \nIntroducing to Data Mining \nIntroduction, What is Data Mining, Definition, KDD, Challenges, Data Mining Tasks, Data \nPreprocessing, Data Cleaning, Missing data, Dimensionality Reduction, Feature Subset \nSelection, Discretization and Binaryzation, Data Transformation; Measures of Similarity and \nDissimilarity–Basics. \n \nUNIT-III \nAssociation Rules \nProblem Definition, Frequent Item Set Generation, The APRIORI Principle,Support and \nConfidence Measures, Association Rule Generation; APRIOIRI Algorithm, The  Partition \nAlgorithms, FP - Growth Algorithms, Compact Representation of Frequent Item set -\nMaximal Frequent ItemSet, Closed Frequent Item Sets. \n \nUNIT-IV \nClassification"
-    ]
-  },
-  {
-    "question": "What are the main technical components listed in the project scope?",
-    "answer": "I could not find enough information in the provided documents to answer this question.",
-    "expected": "The machine learning prediction engine, the user and system interface, and the data processing and analytics module.",
-    "sources": [
-      "C:\\Users\\Sai Adithya\\Downloads\\BT QUESTION BANK FOR SEMESTER EXAMS.docx",
-      "sources\\DOC-20260729-WA0002.pdf",
-      "C:\\Users\\Sai Adithya\\Downloads\\BT QUESTION BANK FOR SEMESTER EXAMS.docx"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "Explain the various types of cement and their specific uses in construction projects.\n\nUNIT II: Building Design and Planning\n\nShort Answer Questions:\n\nWhat is meant by building design?\n\nWhat are the main components of a building?\n\nWhat are building bye-laws?\n\nWhy is ventilation important in building design?\n\nWhat is the importance of lighting in a building?\n\nLong Answer Questions:\n\nDiscuss the principles of planning a building, including space utilization, economy, and aesthetics.\n\nExplain the significance of building bye-laws and how they impact construction projects.\n\nDiscuss the importance of proper ventilation and lighting in building design.\n\nDescribe the components of a building and how they contribute to its overall design and functionality.",
-      "Elements of IoT \nHardware Components - Computing (Arduino, Raspberry Pi), Communication, Sensing, \nActuation, I/O interfaces.  \nSoftware Components \nProgramming API’s (using Python/ Node.js/ Arduino) for Communication Protocols -MQTT, \nZigBee, Bluetooth, CoAP, UDP, TCP. \n \n \n \nL T P/D C \n3 - - 3",
-      "UNITI: Stones, Bricks, Cement, and Concrete \n\nShort Answer Questions:\n\nWhat are the main uses of stones as building materials?\n\nWhat are the key characteristics of good building stones?\n\nName two types of bricks used in construction.\n\nWhat is cement, and why is it important in construction?\n\nWhat is concrete, and what are its components?\n\nLong Answer Questions:\n\nExplain the different types of stones used in construction and their significance.\n\nDiscuss the properties and uses of cement in construction.\n\nWhat is the role of concrete in building construction? Explain its composition and importance.\n\nCompare and contrast the characteristics of good and poor-quality building stones.\n\nExplain the various types of cement and their specific uses in construction projects."
-    ]
-  },
-  {
-    "question": "What are Wearable Device Operating Systems designed for?",
-    "answer": "Wearable Device Operating Systems are designed for the following purposes:\n*   To provide efficient resource management in low-power devices [2].\n*   To support real-time processing of sensor data [2].\n*   To provide efficient performance in compact and power-limited environments [1].",
-    "expected": "They are specialized operating systems designed for wearable technology such as smartwatches, fitness bands, and smart glasses.",
-    "sources": [
-      "C:\\Users\\HP\\Downloads\\Rag Project\\sources\\OS.pptx",
-      "C:\\Users\\Sai Adithya\\Downloads\\OS.pptx",
-      "sources\\DOC-20260729-WA0002.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "GPS tracking and directions \n\nIndustrial & Military Use \n\nSafety monitoring \n\nHands-free operations\n\n\n\nWear OS (by Google) \n\nUsed in smartwatches \n\nSupports apps, notifications, and voice assistants \n\nwatchOS (Apple) \n\nAdvanced health tracking \n\nSeamless integration with iPhone \n\nFitbit OS \n\nFocused on fitness and health monitoring \n\nGarmin OS \n\nUsed for sports and outdoor tracking \n\nExample\u000b\n\n\n\n\u000b\u000b\u000bConclusion\u000b\n\nWearable Device Operating Systems play a crucial role in modern smart devices. \n\nThey provide efficient performance in compact and power-limited environments. \n\nThese OS are transforming industries like healthcare, fitness, and communication. \n\nWith advancements in technology, wearable OS will become more intelligent, secure, and feature-rich.",
-      "GEETHANJALI COLLEGE OF ENGINEERING & TECHNOLOGY (GCET)\u000bAppoved by AICTE, New Delhi, Affiliated to JNTUH University, Hyderabad and Accredited by NAAC & NBA. Cheeryal(V), Keesara(M), Medchal(Dist.), Telangana – 501 301.\u000b\u000bDepartment of CSE (Data Science)\n\nPPT Presentation\n\nOn \n\n“Wearable Device Operating Systems”\n\nPresented By\n\n24R11A67H3  –  Mohammad Rehan Ahmed (DS-C)\n\nCourse: Operating Systems\n\nCourse Faculty : Mrs.G.RajaSri\n\n\n\n\u000b\u000b\u000b\u000bContents\n\nIntroduction to Wearable Device Operating Systems \n\nObjectives of Wearable OS \n\nReal Time Applications \n\nExamples of Wearable OS \n\nConclusion \n\nReferences \n\n\n\n\u000b\u000b\u000bIntroduction\u000b\n\n\n\nObjectives\n\nTo provide efficient resource management in low-power devices \n\nTo support real-time processing of sensor data",
-      "6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education. \n8. Operating Systems, R. Elmasri, A. G. Carrick and D. Levine, McGraw Hill. \n9. Operating Systems in depth, T. W. Doeppner, Wiley."
-    ]
-  },
-  {
-    "question": "What three characteristics are wearable operating systems optimized for?",
-    "answer": "Wearable operating systems are optimized for the following three characteristics:\n*   Efficient performance [1]\n*   Compact environments [1]\n*   Power-limited environments [1]",
-    "expected": "Low power consumption, small screen interfaces, and real-time data processing.",
-    "sources": [
-      "C:\\Users\\Sai Adithya\\Downloads\\OS.pptx",
-      "C:\\Users\\Sai Adithya\\Downloads\\OS.pptx",
-      "sources\\dt documentation.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "GPS tracking and directions \n\nIndustrial & Military Use \n\nSafety monitoring \n\nHands-free operations\n\n\n\nWear OS (by Google) \n\nUsed in smartwatches \n\nSupports apps, notifications, and voice assistants \n\nwatchOS (Apple) \n\nAdvanced health tracking \n\nSeamless integration with iPhone \n\nFitbit OS \n\nFocused on fitness and health monitoring \n\nGarmin OS \n\nUsed for sports and outdoor tracking \n\nExample\u000b\n\n\n\n\u000b\u000b\u000bConclusion\u000b\n\nWearable Device Operating Systems play a crucial role in modern smart devices. \n\nThey provide efficient performance in compact and power-limited environments. \n\nThese OS are transforming industries like healthcare, fitness, and communication. \n\nWith advancements in technology, wearable OS will become more intelligent, secure, and feature-rich.",
-      "GEETHANJALI COLLEGE OF ENGINEERING & TECHNOLOGY (GCET)\u000bAppoved by AICTE, New Delhi, Affiliated to JNTUH University, Hyderabad and Accredited by NAAC & NBA. Cheeryal(V), Keesara(M), Medchal(Dist.), Telangana – 501 301.\u000b\u000bDepartment of CSE (Data Science)\n\nPPT Presentation\n\nOn \n\n“Wearable Device Operating Systems”\n\nPresented By\n\n24R11A67H3  –  Mohammad Rehan Ahmed (DS-C)\n\nCourse: Operating Systems\n\nCourse Faculty : Mrs.G.RajaSri\n\n\n\n\u000b\u000b\u000b\u000bContents\n\nIntroduction to Wearable Device Operating Systems \n\nObjectives of Wearable OS \n\nReal Time Applications \n\nExamples of Wearable OS \n\nConclusion \n\nReferences \n\n\n\n\u000b\u000b\u000bIntroduction\u000b\n\n\n\nObjectives\n\nTo provide efficient resource management in low-power devices \n\nTo support real-time processing of sensor data",
-      "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display"
-    ]
-  },
-  {
-    "question": "How do wearable operating systems enable interaction between users and devices?",
-    "answer": "Wearable operating systems enable interaction between users and devices by supporting apps, notifications, and voice assistants [1].",
-    "expected": "Through sensors and connectivity features.",
-    "sources": [
-      "C:\\Users\\Sai Adithya\\Downloads\\OS.pptx",
-      "C:\\Users\\Sai Adithya\\Downloads\\OS.pptx",
-      "sources\\DOC-20260729-WA0002.pdf"
-    ],
-    "model": "gemini-2.5-flash",
-    "contexts": [
-      "GPS tracking and directions \n\nIndustrial & Military Use \n\nSafety monitoring \n\nHands-free operations\n\n\n\nWear OS (by Google) \n\nUsed in smartwatches \n\nSupports apps, notifications, and voice assistants \n\nwatchOS (Apple) \n\nAdvanced health tracking \n\nSeamless integration with iPhone \n\nFitbit OS \n\nFocused on fitness and health monitoring \n\nGarmin OS \n\nUsed for sports and outdoor tracking \n\nExample\u000b\n\n\n\n\u000b\u000b\u000bConclusion\u000b\n\nWearable Device Operating Systems play a crucial role in modern smart devices. \n\nThey provide efficient performance in compact and power-limited environments. \n\nThese OS are transforming industries like healthcare, fitness, and communication. \n\nWith advancements in technology, wearable OS will become more intelligent, secure, and feature-rich.",
-      "GEETHANJALI COLLEGE OF ENGINEERING & TECHNOLOGY (GCET)\u000bAppoved by AICTE, New Delhi, Affiliated to JNTUH University, Hyderabad and Accredited by NAAC & NBA. Cheeryal(V), Keesara(M), Medchal(Dist.), Telangana – 501 301.\u000b\u000bDepartment of CSE (Data Science)\n\nPPT Presentation\n\nOn \n\n“Wearable Device Operating Systems”\n\nPresented By\n\n24R11A67H3  –  Mohammad Rehan Ahmed (DS-C)\n\nCourse: Operating Systems\n\nCourse Faculty : Mrs.G.RajaSri\n\n\n\n\u000b\u000b\u000b\u000bContents\n\nIntroduction to Wearable Device Operating Systems \n\nObjectives of Wearable OS \n\nReal Time Applications \n\nExamples of Wearable OS \n\nConclusion \n\nReferences \n\n\n\n\u000b\u000b\u000bIntroduction\u000b\n\n\n\nObjectives\n\nTo provide efficient resource management in low-power devices \n\nTo support real-time processing of sensor data",
-      "UNIT-I \nOperating System Introduction \nOperating Systems Objectives and functions, Computer System Architecture, OS Structure, \nOS Operations, Evolution of Operating Systems - Simple Batch, Multi programmed, time \nshared, Personal Computer, Parallel, Distributed Systems, Real -Time Systems, Special - \nPurpose Systems, Operating System services, user OS Inte rface, System Calls, Types of \nSystem Calls, System Programs, Operating System Design and Implementation, OS Structure, \nVirtual machines. \n \nUNIT-II  \nProcess and CPU Scheduling \nProcess concepts - The Process, Process State, Process Control Block, Threads, Pro cess \nScheduling - Scheduling Queues, Schedulers, Context Switch, Pre -emptive Scheduling,"
-    ]
-  }
+    {
+        "id": "q001",
+        "question": "What is the main purpose of the House Price Predictor AI system?",
+        "answer": "The main purpose of the House Price Predictor AI system is to estimate residential and commercial property prices with high accuracy [1]. It is designed to democratize access to reliable real estate valuation by eliminating guesswork and manual estimation, and to bridge critical gaps in traditional property valuation methods [1][3].",
+        "expected": "It is designed to estimate residential and commercial property prices using machine learning and data-driven techniques.",
+        "contexts": [
+            "ABSTRACT \n \nThis project presents House Price Predictor , an advanced machine learning -based \nsystem designed to estimate residential and commercial property prices with high \naccuracy. House Price Predictor AI is an intelligent, data -driven platform developed to \ndemocratize access to reliable real estate valuation by eliminating guesswork and manual \nestimation. By leveraging integrated technologies such as data preprocessing, feature \nengineering, and supervised learning algorithms using Scikit-learn, the system provides: \n• Automated Price Prediction: Users can input property details such as location, area, \nnumber of rooms, and amenities to receive instant and accurate price predictions without \nrequiring domain expertise.",
+            "Final Statement \n\"House Price Predictor AI is more than just a prediction tool; it is a step toward smarter, \ndata-driven real estate decisions. By empowering users with intelligent insights, we \nreduce uncertainty and enable more confident, efficient, and informed property \ninvestments.\"",
+            "6: CONCLUSION AND FUTURE SCOPE \nHouse Price Predictor AI: Transforming Real Estate Through Intelligent Machine \nLearning \nThe House Price Predictor AI project represents a transformative approach to real estate \nanalytics, leveraging machine learning algorithms, data -driven modeling, and an \ninteractive prediction interface to bridge critical gaps in traditional property valuat ion \nmethods. By integrating advanced predictive models with a user -centric digital \nexperience, the system offers an accessible, efficient, and scientifically reliable solution \nfor accurate house price estimation. \nKey Achievements: \n• Prediction Accuracy: Achieved high accuracy in price estimation using regression -\nbased machine learning models that effectively capture relationships between key"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:51:51"
+    },
+    {
+        "id": "q002",
+        "question": "What property details can users provide to receive price predictions?",
+        "answer": "Users can provide the following property details to receive price predictions:\n- Location [1]\n- Area [1]\n- Number of rooms [1]\n- Amenities [1]",
+        "expected": "Users can provide details such as location, area, number of rooms, and amenities.",
+        "contexts": [
+            "ABSTRACT \n \nThis project presents House Price Predictor , an advanced machine learning -based \nsystem designed to estimate residential and commercial property prices with high \naccuracy. House Price Predictor AI is an intelligent, data -driven platform developed to \ndemocratize access to reliable real estate valuation by eliminating guesswork and manual \nestimation. By leveraging integrated technologies such as data preprocessing, feature \nengineering, and supervised learning algorithms using Scikit-learn, the system provides: \n• Automated Price Prediction: Users can input property details such as location, area, \nnumber of rooms, and amenities to receive instant and accurate price predictions without \nrequiring domain expertise.",
+            "2. Data Integration & Real-Time Systems \n• Real-Time Market Sync:  Connecting the system to real estate APIs to fetch live \nproperty data and update predictions based on current market trends. \n• Cloud-Based Deployment: Implementing scalable cloud infrastructure to handle large \ndatasets and provide real-time predictions across multiple users. \n3. Personalization & User Experience \n• User Preference Profiles:  Allowing users to save preferences and receive \npersonalized price predictions based on their interests and search history. \n• Smart Recommendations: Suggesting properties within budget ranges and providing \ninsights for better buying or selling decisions. \n4. Advanced Property Insights \n• Risk & Investment Analysis: Providing insights into property appreciation, investment",
+            "number of rooms, and amenities to receive instant and accurate price predictions without \nrequiring domain expertise. \n• Intelligent Prediction Logic: The system utilizes regression -based machine learning \nmodels to identify patterns in historical housing data and prioritize influential features that \nsignificantly impact pricing outcomes. \n• Interactive Data Visualization: A dynamic web-based or graphical interface enables \nusers to visualize trends, correlations, and model behavior, bridging the gap between \ncomplex data analysis and user understanding. \n• Precision Market Insights:  The platform provides analytical feedback on factors \naffecting property valuation, such as location demand, property size, and infrastructure, \nhelping users make informed financial decisions."
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:52:10"
+    },
+    {
+        "id": "q003",
+        "question": "What kind of machine learning models are used to identify patterns in historical housing data?",
+        "answer": "The system utilizes regression-based machine learning models to identify patterns in historical housing data [1].",
+        "expected": "The system uses regression-based machine learning models.",
+        "contexts": [
+            "number of rooms, and amenities to receive instant and accurate price predictions without \nrequiring domain expertise. \n• Intelligent Prediction Logic: The system utilizes regression -based machine learning \nmodels to identify patterns in historical housing data and prioritize influential features that \nsignificantly impact pricing outcomes. \n• Interactive Data Visualization: A dynamic web-based or graphical interface enables \nusers to visualize trends, correlations, and model behavior, bridging the gap between \ncomplex data analysis and user understanding. \n• Precision Market Insights:  The platform provides analytical feedback on factors \naffecting property valuation, such as location demand, property size, and infrastructure, \nhelping users make informed financial decisions.",
+            "and model optimization using Scikit-learn algorithms. \n• Key Functionality: Automated house price prediction based on input features \n(location, area, rooms, etc.) and cross -referencing historical housing data to \nimprove accuracy and ensure reliable prediction outcomes.",
+            "and graphical insights. \n \nFuture Enhancements for House Price Predictor AI \n \n1. Advanced AI & Deep Learning \n• Image-Based Property Analysis:  Integrating computer vision models to analyze \nproperty images (interior/exterior) and enhance prediction accuracy beyond numerical \nfeatures. \n• Advanced Model Optimization: Utilizing deep learning models (Neural Networks) to \ncapture complex patterns in large -scale housing datasets for improved prediction \nperformance."
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:52:22"
+    },
+    {
+        "id": "q004",
+        "question": "Which factors are identified as affecting property valuation?",
+        "answer": "Based on the provided documents, the factors affecting property valuation include:\n\n* Location (and location demand) [1][2]\n* Area [1]\n* Property size [2]\n* Infrastructure [2]",
+        "expected": "Location demand, property size, and infrastructure are identified as factors affecting property valuation.",
+        "contexts": [
+            "• Feature Importance Analysis:  Identifies and prioritizes key factors (e.g., location, \narea) that significantly influence price prediction outcomes. \n \n3. Analytics & Visualization Dashboard \n• Live Prediction Output:  Displays real -time predicted house prices based on user \ninputs. \n• Data Insights: Provides graphical analysis such as price trends, feature correlations, \nand distribution plots. \n• Reporting: Generates summarized insights that help users understand how different \nfeatures impact property valuation.",
+            "number of rooms, and amenities to receive instant and accurate price predictions without \nrequiring domain expertise. \n• Intelligent Prediction Logic: The system utilizes regression -based machine learning \nmodels to identify patterns in historical housing data and prioritize influential features that \nsignificantly impact pricing outcomes. \n• Interactive Data Visualization: A dynamic web-based or graphical interface enables \nusers to visualize trends, correlations, and model behavior, bridging the gap between \ncomplex data analysis and user understanding. \n• Precision Market Insights:  The platform provides analytical feedback on factors \naffecting property valuation, such as location demand, property size, and infrastructure, \nhelping users make informed financial decisions.",
+            "affecting property valuation, such as location demand, property size, and infrastructure, \nhelping users make informed financial decisions. \n• Error Reduction & Consistency:  Automated prediction logic minimizes human bias \nand inconsistencies, ensuring reliable and repeatable results across different datasets \nand scenarios. \nDeveloped using a Design Thinking approach, House Price Predictor AI addresses \ncritical challenges in the real estate domain—specifically inaccurate pricing, lack of data-\ndriven decision -making, and market unpredictability. By automating the valuation \nprocess, the system particularly benefits home buyers, sellers, real estate agents, and \ninvestors seeking to make smarter, faster, and more confident property decisions in a \ndynamic market environment."
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:52:40"
+    },
+    {
+        "id": "q005",
+        "question": "What does automated prediction logic help reduce?",
+        "answer": "Automated prediction logic helps reduce human bias and inconsistencies [1].",
+        "expected": "It helps reduce human bias and inconsistencies.",
+        "contexts": [
+            "affecting property valuation, such as location demand, property size, and infrastructure, \nhelping users make informed financial decisions. \n• Error Reduction & Consistency:  Automated prediction logic minimizes human bias \nand inconsistencies, ensuring reliable and repeatable results across different datasets \nand scenarios. \nDeveloped using a Design Thinking approach, House Price Predictor AI addresses \ncritical challenges in the real estate domain—specifically inaccurate pricing, lack of data-\ndriven decision -making, and market unpredictability. By automating the valuation \nprocess, the system particularly benefits home buyers, sellers, real estate agents, and \ninvestors seeking to make smarter, faster, and more confident property decisions in a \ndynamic market environment.",
+            "and model optimization using Scikit-learn algorithms. \n• Key Functionality: Automated house price prediction based on input features \n(location, area, rooms, etc.) and cross -referencing historical housing data to \nimprove accuracy and ensure reliable prediction outcomes.",
+            "3.2 System Modules  \n1. Administrative Management Module \n• • Core Features: Secure user authentication, multi-device accessibility, and role-based \naccess control for users and administrators managing the prediction system. \n• • Key Functionality: Enables user profile management, storage of input history, and \ncontrolled access to prediction results, along with secure handling of housing data and \nmodel interactions for reliable and privacy-compliant operations. \n                     \n \n2. AI & Prediction Logic Module \n• Core Features: Real-time data processing, regression-based decision-making, \nand model optimization using Scikit-learn algorithms. \n• Key Functionality: Automated house price prediction based on input features"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:52:51"
+    },
+    {
+        "id": "q006",
+        "question": "What three major real-estate problems does the House Price Predictor AI address?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "It addresses pricing inefficiency, decision uncertainty, and financial risk.",
+        "contexts": [
+            "Innovation \n1. Addressing Critical Market Challenges \nHouse Price Predictor AI tackles three fundamental problems in real estate: \n• Pricing Inefficiency: Many users lack access to accurate valuation tools. Our solution \nprovides reliable predictions through an accessible platform.",
+            "(Secondary factors).  \n2. User & System Interface: \n• Prediction Dashboard: Real -time display of estimated property prices.  \n• Data Visualization Module: Graphical representation of trends and feature \nimpact.  \n3. Data Processing & Analytics Module: \n• Handles dataset cleaning, preprocessing, feature selection, and model \nevaluation.  \n \nFunctional Features: \n• Prediction Engine:  Provides instant house price estimation based on user input.  \n• Insight Generator: Displays how different factors influence pricing outcomes. \n \n1.3 Why House Price Predictor AI Matters: Transforming Real Estate Through \nInnovation \n1. Addressing Critical Market Challenges \nHouse Price Predictor AI tackles three fundamental problems in real estate:",
+            "5:  OUTPUTS SCREENS \n \nLanding Page : Figure 5.1: House Price Predictor AI Welcome  \nInterface \n \nSecurity Portal: Figure 5.2: Price and Important Features"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:53:10"
+    },
+    {
+        "id": "q007",
+        "question": "What is the feature-priority order in the machine learning prediction engine?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Location is Priority 1, Area is Priority 2, and Amenities are secondary factors.",
+        "contexts": [
+            "and ev aluates property prices based on statistically significant features. Unlike \nconventional valuation methods, our system utilizes regression -based predictive \nmodeling and feature importance ranking to prioritize the most impactful variables, \ncreating a dynamic and intelligent pricing mechanism. \nWith features like real-time prediction, data visualization, and intelligent feature analysis, \nHouse Price Predictor AI makes professional -grade real estate valuation accessible to \neveryone. This innovation represents a significant leap forward in democrat izing data-\ndriven decision -making, combining advanced machine learning with human -centered \ndesign to ensure accurate, transparent, and efficient property valuation. \n \n1.1 Background & Motivation",
+            "6: CONCLUSION AND FUTURE SCOPE \nHouse Price Predictor AI: Transforming Real Estate Through Intelligent Machine \nLearning \nThe House Price Predictor AI project represents a transformative approach to real estate \nanalytics, leveraging machine learning algorithms, data -driven modeling, and an \ninteractive prediction interface to bridge critical gaps in traditional property valuat ion \nmethods. By integrating advanced predictive models with a user -centric digital \nexperience, the system offers an accessible, efficient, and scientifically reliable solution \nfor accurate house price estimation. \nKey Achievements: \n• Prediction Accuracy: Achieved high accuracy in price estimation using regression -\nbased machine learning models that effectively capture relationships between key",
+            "experiments or to implement the Machine Learning Algorithms. \n \nWeek-1 \nWrite a program to implement the naïve Bayesian classifier for a sample training data \nset stored as a .CSV file. Compute the accuracy of the classifier, considering few test \ndatasets. \n \nWeek-2 \nWrite a program to demonstrate the working of the decision tree algorithm. Use an \nappropriate data set for building the decision tree  and apply this knowledge to \nclassify a new sample. \n \nWeek-3 \nWrite a program to implement k-Nearest Neighbour algorithm to classify the iris data \nset. Print both correct and wrong predictions. \n \n \nL T P/D C \n- - 2 1"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:53:29"
+    },
+    {
+        "id": "q008",
+        "question": "Which machine learning algorithms are explicitly named in the project scope?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Linear Regression and Decision Tree.",
+        "contexts": [
+            "6: CONCLUSION AND FUTURE SCOPE \nHouse Price Predictor AI: Transforming Real Estate Through Intelligent Machine \nLearning \nThe House Price Predictor AI project represents a transformative approach to real estate \nanalytics, leveraging machine learning algorithms, data -driven modeling, and an \ninteractive prediction interface to bridge critical gaps in traditional property valuat ion \nmethods. By integrating advanced predictive models with a user -centric digital \nexperience, the system offers an accessible, efficient, and scientifically reliable solution \nfor accurate house price estimation. \nKey Achievements: \n• Prediction Accuracy: Achieved high accuracy in price estimation using regression -\nbased machine learning models that effectively capture relationships between key",
+            "Space – Testing Machine Learning Algorithms – A Brief Review of Probability Theory – \nTurning Data into Probabilities – The Bias-Variance Tradeoff. \n \nUNIT-II  \nSupervised Learning  \nLinear Models for Regression – Linear Basis Function Models – The Bias-Variance \nDecomposition – Bayesian Linear Regression – Common Regression Algorithms – Simple \nLinear Regression – Multiple Linear Regression – Linear Models for Classification – \nDiscriminant Functions – Probabilistic Generative Models – Probabilistic Di scriminative \nModels – Laplace Approximation – Bayesian Logistic Regression – Common Classification \nAlgorithms – k-Nearest Neighbors – Decision Trees – Random Forest model – Support \nVector Machines. \n \nUNIT-III  \nUnsupervised Learning",
+            "5. To learn other learning aspects such as reinforcement learning, representation \nlearning, deep learning, neural networks and other technologies. \nCourse Outcomes (COs) \nAt the end of the course, student would be able to \nCO1. Discuss the machine learning process and its challenges. \nCO2. Explain different regression and classification models. \nCO3. Choose appropriate Unsupervised learning model. \nCO4. Explain probability based learning methods. \nCO5. Compare the different advanced learning methods \nUNIT-I  \nIntroduction  \nMachine Learning – Types of Machine Learning – Supervised Learning – Unsupervised \nLearning – Basic Concepts in Machine Learning – Machine Learning Process – Weight \nSpace – Testing Machine Learning Algorithms – A Brief Review of Probability Theory –"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:53:39"
+    },
+    {
+        "id": "q009",
+        "question": "What does the Prediction Dashboard provide?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "It provides a real-time display of estimated property prices.",
+        "contexts": [
+            "• Feature Importance Analysis:  Identifies and prioritizes key factors (e.g., location, \narea) that significantly influence price prediction outcomes. \n \n3. Analytics & Visualization Dashboard \n• Live Prediction Output:  Displays real -time predicted house prices based on user \ninputs. \n• Data Insights: Provides graphical analysis such as price trends, feature correlations, \nand distribution plots. \n• Reporting: Generates summarized insights that help users understand how different \nfeatures impact property valuation.",
+            "based machine learning models that effectively capture relationships between key \nfeatures such as location, area, and amenities. \n• Seamless Accessibility: Developed a structured system architecture—Input Interface, \nData Processing, Prediction Engine, and Output Dashboard —making advanced real \nestate analytics accessible through a simple and user-friendly interface. \n• Secure Infrastructure:  Implemented secure data handling and authentication \nmechanisms to ensure that user inputs and prediction results remain protected and \nreliable. \n• Aesthetic Innovation:  Designed an intuitive and visually appealing interface that \nsimplifies complex data analysis and enhances user experience through clear outputs \nand graphical insights. \n \nFuture Enhancements for House Price Predictor AI",
+            "3. Prediction Engine & Simulation Module (The Model Simulator) \n• Core Features: Real-time prediction processing, \"Digital Model\" visualization, and scenario-\nbased outcome simulation using machine learning algorithms. \n• Key Functionality: Generates real-time house price predictions based on user inputs, tracks \nmodel performance across different scenarios, and provides analytical insights such as accuracy \nmetrics and feature impact evaluation. \n              \n4. Data Monitoring & Communication Module \n• Core Features:  Secure data transmission between the user interface and \nprediction system, activity logging, and system performance monitoring. \n• Key Functionality:  Enables real -time tracking of user inputs and prediction"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:53:56"
+    },
+    {
+        "id": "q010",
+        "question": "What does the Data Visualization Module provide?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "It provides graphical representations of trends and feature impact.",
+        "contexts": [
+            "3. Prediction Engine & Simulation Module (The Model Simulator) \n• Core Features: Real-time prediction processing, \"Digital Model\" visualization, and scenario-\nbased outcome simulation using machine learning algorithms. \n• Key Functionality: Generates real-time house price predictions based on user inputs, tracks \nmodel performance across different scenarios, and provides analytical insights such as accuracy \nmetrics and feature impact evaluation. \n              \n4. Data Monitoring & Communication Module \n• Core Features:  Secure data transmission between the user interface and \nprediction system, activity logging, and system performance monitoring. \n• Key Functionality:  Enables real -time tracking of user inputs and prediction",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 204 \nUNIT-IV  \nBig Data analytics \nData analytics life cycle, Data cleaning , Data transformation, Comparing reporting and \nanalysis, Types of analysis, Analytical approaches, Data analytics using R, Exploring basic \nfeatures of R, Exploring R GUI, Reading data sets, Manipulating and processing data in R, \nFunctions and packages in R, Performing graphical analysis. \n \n \nUNIT-V  \nBig Data Visualization: Introduction to Data visualization, Challenges to Big data \nvisualization, Types of data visualization, Visualizing Big Data , Tools used in data \nvisualization, Proprietary Data Visualization tools, Open source data visualization tools, Data \nvisualization with Tableau. \n \n \nTEXT BOOK(S)",
+            "3.2 System Modules  \n1. Administrative Management Module \n• • Core Features: Secure user authentication, multi-device accessibility, and role-based \naccess control for users and administrators managing the prediction system. \n• • Key Functionality: Enables user profile management, storage of input history, and \ncontrolled access to prediction results, along with secure handling of housing data and \nmodel interactions for reliable and privacy-compliant operations. \n                     \n \n2. AI & Prediction Logic Module \n• Core Features: Real-time data processing, regression-based decision-making, \nand model optimization using Scikit-learn algorithms. \n• Key Functionality: Automated house price prediction based on input features"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:54:07"
+    },
+    {
+        "id": "q011",
+        "question": "What tasks are handled by the Data Processing and Analytics Module?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "It handles dataset cleaning, preprocessing, feature selection, and model evaluation.",
+        "contexts": [
+            "5. Visualize the Big Data using different tools.  \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO1. Describe Big Data elements and Architectures. \nCO2. Apply different mathematical models for Big Data. \nCO3. Explain all the data processing componen ts of Hadoop architecture by \ndeveloping different applications. \nCO4. Analyze data using R. \nCO5. Employ appropriate tools for big data visualization. \n \nLIST OF EXPERIMENTS \nWeek-1 \nInstallation, Configuration, and Running of Hadoop and HDFS. \n \nWeek-2 \nImplement the following file management tasks in Hadoop:  Adding files and directories,  \nRetrieving files and  Deleting files. \n \nWeek-3 \nImplementation of Word Count / Frequency Programs using MapReduce. \n \nWeek-4",
+            "Making Process. \n \nUNIT-II  \nDescriptive Analytics \nBusiness Reporting Definitions and Concepts, Data and Information Visualization, Different \nTypes of Charts and Graphs, The Emergence of Data Visualization and Visual Analytics, \nPerformance Dashboards, Business Performance Management, Performance Measurement, \nBalanced Scorecards. \n \n \n \nL T P/D C \n3 - - 3",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 219 \nGEETHANJALI COLLEGE OF ENGINEERING AND TECHNOLOGY \n(UGC Autonomous) \nCheeryal (V), Keesara (M), Medchal Dist., Telangana-501301 \n \n20CS41L01-BIG DATA ANALYTICS AND CLOUD COMPUTING LAB \nB.Tech. CSE (DS) - IV Year, I Sem. \n \nBig Data Analytics \n \nCourse Objectives \nDevelop ability to  \n1. Know the basic elements of Big Data and Data science to handle huge amount of \ndata. \n2. Gain knowledge of basic mathematics behind the Big data.  \n3. Understand the different Big data processing technologies.  \n4. Apply the Analytical concepts of Big data using R and Python. \n5. Visualize the Big Data using different tools.  \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:54:18"
+    },
+    {
+        "id": "q012",
+        "question": "What does the Insight Generator display?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "It displays how different factors influence pricing outcomes.",
+        "contexts": [
+            "• Key Functionality:  Enables real -time tracking of user inputs and prediction \nresults, generates alerts for invalid data or system issues, and integrates data flow \nbetween frontend interfaces and backend machine learning models for efficient \noperation.",
+            "and Inter-personal skills to students. \n2. To bring out creativity in students that would promote innovation, research and \nentrepreneurship. \n3. To Preserve and promote cultural heritage, humanistic and spiritual values promoting peace \nand harmony in society. \n \nVISION OF THE DEPARTMENT \nTo produce globally competent and socially responsible computer science engineers \ncontributing to the advancement of engineering and technology which involves creativity and \ninnovation by providing excellent learning environment with world class facilities. \n \nMISSION OF THE DEPARTMENT \n1. To be a centre of excellence in instruction, innovation in research and scholarship, and \nservice to the stake holders, the profession, and the public.",
+            "Representations Accepted from the Client  ,Design the \nRepresentations Served to the Client,  Connect Resources to Each Other, What’s Supposed to \nHappen?, What Might Go Wrong?, Controller Code, Model Code, What Does the Client Need \nto Know?. \nREST and ROA Best Practices  \nResource-Oriented Basics, The Generic ROA Procedure , Addressability ,State and \nStatelessness, Connectedness, The Uniform Interface , This Stuff Matters, Resource Design, \nURI Design, Outgoing Representations, Incoming Representations , Service Versioning , \nPermanent URIs Versus Readable URIs , Standard Features of HTTP , Faking PUT and \nDELETE, The Trouble with Cookies, Why Should a User Trust the HTTP Client? \n \nUNIT-V  \nThe Building Blocks of Services"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:54:30"
+    },
+    {
+        "id": "q013",
+        "question": "What is required for secure access to the prediction system?",
+        "answer": "To access the prediction system securely, users are required to authenticate using valid login credentials [3][2].",
+        "expected": "Users and administrators must authenticate using login credentials.",
+        "contexts": [
+            "3:  SYSTEM ANALYSIS \n \n3.1  Architectural design \n \n \n \n \nTo protect user data and ensure secure access to the prediction system, House \nPrice Predictor AI implements a Secure Login Module. This module acts as a \ngatekeeper, requiring users to authenticate using valid credentials before \naccessing the system’s features. By verifying user identity, the platform prevents \nunauthorized access and ensures that sensitive input data and prediction results \nremain protected.",
+            "2: SYSTEM ANALYSIS \n \n2.1 FUNCTIONAL REQUIREMENTS \nCore Modules & Features \n \n1. System Management & Security \n• Authentication: Secure user and admin access using login credentials to ensure \ncontrolled access to the prediction system \n• Data Validation: Ensures that all input values (area, location, rooms, etc.) are within \nvalid ranges to prevent incorrect predictions. \n \n2. AI-Driven Prediction Engine \n• Data Processing: Accepts user input parameters such as location, area, number of \nbedrooms, and amenities. \n• Prediction Model: Uses machine learning algorithms (Linear Regression / Decision \nTree) implemented via Scikit-learn to estimate house prices with high accuracy. \n• Feature Importance Analysis:  Identifies and prioritizes key factors (e.g., location,",
+            "2.2 PERFORMANCE REQUIREMENTS \n \n1. Response Time & Throughput \n• Prediction Speed: The system must process user input and generate predictions within \nmilliseconds to seconds. \n• Concurrency: The system should support multiple users simultaneously without \naffecting performance. \n \n2. Reliability & Availability \n• Uptime: Maintain high availability (99%+) to ensure continuous access for users. \n• Model Stability:  The prediction model should provide consistent outputs for similar \ninputs. \n• Error Handling: In case of invalid input or missing data, the system should prompt \nusers with appropriate messages. \n \n3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access."
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:54:41"
+    },
+    {
+        "id": "q014",
+        "question": "What does input validation check?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "It checks that input values such as area, location, and rooms are within valid ranges.",
+        "contexts": [
+            "usingcross-validation? Describe what is cross-validation briefly. Train a Decision \nTreeagainusingcross-\nvalidationandreportyourresults.Doesyouraccuracyincrease/decrease? Why? \n7. Check to see if the data shows a bias against “foreign workers” (attribute 20), \nor“personal-status”(attribute9).Onewaytodothis(perhapsrathersimpleminded)isto \nremove these attributes from the dataset and see if the  decision tree created in \nthosecases is significantly different from the full dataset case which you have \nalready done.To remove an attribute you can use the preprocess tab in WEKA’s \nGUI Explorer. Didremovingtheseattributeshaveanysignificant effect?Discuss. \n8. Another question might be, do you really need to input so many attributes to get",
+            "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 216 \nUNIT-III \nDigital Forensics analysis and validation \nDetermining what data to collect and analyze, validating forensic data, addressing data-hiding \ntechniques, performing remote acquisitions \nNetwork Forensics \nNetwork forensics overview, performing live acquisitions, developing standard procedures for \nnetwork forensics, using network tools, examining the honey net project. \nProcessing Crime and Incident Scenes \nIdentifying digital evidence, collecting evidence in private -sector incident scenes, processing \nlaw enforcement crime scenes, preparing for a search, securing a computer incident or crime \nscene, seizing digital evidence at the scene, storing digital  evidence, obtaining a digital hash,"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:54:51"
+    },
+    {
+        "id": "q015",
+        "question": "Which algorithms are used in the prediction model according to the functional requirements?",
+        "answer": "According to the functional requirements, the prediction model uses machine learning algorithms, specifically Linear Regression or Decision Tree [2].",
+        "expected": "Linear Regression and Decision Tree, implemented via Scikit-learn.",
+        "contexts": [
+            "2: SYSTEM ANALYSIS \n \n2.1 FUNCTIONAL REQUIREMENTS \nCore Modules & Features \n \n1. System Management & Security \n• Authentication: Secure user and admin access using login credentials to ensure \ncontrolled access to the prediction system \n• Data Validation: Ensures that all input values (area, location, rooms, etc.) are within \nvalid ranges to prevent incorrect predictions. \n \n2. AI-Driven Prediction Engine \n• Data Processing: Accepts user input parameters such as location, area, number of \nbedrooms, and amenities. \n• Prediction Model: Uses machine learning algorithms (Linear Regression / Decision \nTree) implemented via Scikit-learn to estimate house prices with high accuracy. \n• Feature Importance Analysis:  Identifies and prioritizes key factors (e.g., location,",
+            "Non-linear Programming: Unconstrained Optimization Techniques \nDirect Search Methods: Random search methods, Grid search method, Univariate methods. \nIndirect Search Methods: Steepest descent method, Fletcher-Reeves method, Newton’s  \nmethod. \n \nL T P/D C \n3 - - 3",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 137 \nGEETHANJALI COLLEGE OF ENGINEERING AND TECHNOLOGY \n(UGC Autonomous) \nCheeryal (V), Keesara (M), Medchal Dist., Telangana-501301 \n \n20CS31010-THEORY OF COMPUTATION \n(PROFESSIONAL ELECTIVE – I) \nB.Tech. CSE (DS) - III Year, I Sem. \n \nPrerequisite(s):  \n20MA11001-BASIC ENGINEERING MATHEMATICS \n20CS12002-DISCRETE MATHEMATICS \n \nCourse Objectives \nDevelop ability to \n1. Understand mathematical methods of computing devices called abstract machines \nnamely finite automata, pushdown automata and turing machines. \n2. Explain deterministic and non-deterministic machines. \n3. Identify different formal language classes and their relationships. \n4. Design grammars and recognizers for different formal languages."
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:55:01"
+    },
+    {
+        "id": "q016",
+        "question": "What graphical analyses are listed for the analytics dashboard?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Price trends, feature correlations, and distribution plots.",
+        "contexts": [
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 204 \nUNIT-IV  \nBig Data analytics \nData analytics life cycle, Data cleaning , Data transformation, Comparing reporting and \nanalysis, Types of analysis, Analytical approaches, Data analytics using R, Exploring basic \nfeatures of R, Exploring R GUI, Reading data sets, Manipulating and processing data in R, \nFunctions and packages in R, Performing graphical analysis. \n \n \nUNIT-V  \nBig Data Visualization: Introduction to Data visualization, Challenges to Big data \nvisualization, Types of data visualization, Visualizing Big Data , Tools used in data \nvisualization, Proprietary Data Visualization tools, Open source data visualization tools, Data \nvisualization with Tableau. \n \n \nTEXT BOOK(S)",
+            "problems. \n4. Understand the applications of prescriptive analytics techniques in combina tion with \nreporting and predictive analytics. \n5. Understand the concepts, definitions, and potential use cases for business analytics. \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO1. Observe and analyze changing business environments and explain the phases of the \ndecision-making process. \nCO2. Identify the different types of charts and graphs and describe the data visualization, \nvisual analytics and business performance management. \nCO3. Explain various text mining tools and web analytics tools. \nCO4. Analyze model -based decision making and mathematical programming \noptimization. \nCO5. Apply analytics for consumer applications. \n \nUNIT-I",
+            "(course(s) code, title, number of credits, grade earned etc.), credits earned, SGPA and \nCGPA.  \n10.3 There shall be no exemption of credits under any circumstances.  \n \n11. Declaration of Results \n11.1 Computation of SGPA and CGPA are done using the procedure listed in sections 9.5 \nthrough 9.8. \n11.2 For final % of marks equivalent to the computed final CGPA, the following formula \nshall be used:  \n% of Marks = (final CGPA – 0.5) x 10 \n12. Award of Degree \n12.1 A student who registers for all the specified course(s) as listed in the programme \nstructure, satisfies all the programme requirements, and passes all the examinations \nprescribed in the entire B.Tech programme, and secures the required number of 160 \ncredits (with CGPA  5.0), within eight (8) academic years from the date of"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:55:15"
+    },
+    {
+        "id": "q017",
+        "question": "What prediction-speed requirement is specified?",
+        "answer": "The prediction-speed requirement specifies that the system must process user input and generate predictions within milliseconds to seconds [1].",
+        "expected": "The system should process user input and generate predictions within milliseconds to seconds.",
+        "contexts": [
+            "2.2 PERFORMANCE REQUIREMENTS \n \n1. Response Time & Throughput \n• Prediction Speed: The system must process user input and generate predictions within \nmilliseconds to seconds. \n• Concurrency: The system should support multiple users simultaneously without \naffecting performance. \n \n2. Reliability & Availability \n• Uptime: Maintain high availability (99%+) to ensure continuous access for users. \n• Model Stability:  The prediction model should provide consistent outputs for similar \ninputs. \n• Error Handling: In case of invalid input or missing data, the system should prompt \nusers with appropriate messages. \n \n3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access.",
+            "Exhaustive Algorithms, Heuristic Algorithms, Gene Prediction, Categories of gene prediction \nprograms, Gene prediction in prokaryotes and Eukaryotes. \n \n \n \nL T P/D C \n3 - - 3",
+            "biological problems in any arena involving molecular data. \n \nUNIT-I \nIntroduction to Bioinformatics \nWhat is a Data Base, Types of Databases, Biological Databases, Pitfalls of Biological \nDatabases, Information Retrieval from Biological Databases? \n \nUNIT-II \nPair wise Sequence Alignment \nEvolutionary B asics, Sequence homology versus similarity, Sequence similarity versus \nIdentity, Scoring Matrices, Statistical Significance of Sequence alignment, Database similarity \nsearching: Unique requirement of Database searching, Heuristic Database searching. \n \nUNIT-III \nBasic alignment search tool \nComparison of FASTA and BLAST, Multiple Sequence Alignment, Scoring Function, \nExhaustive Algorithms, Heuristic Algorithms, Gene Prediction, Categories of gene prediction"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:55:25"
+    },
+    {
+        "id": "q018",
+        "question": "What availability target is specified for the system?",
+        "answer": "The system must maintain high availability (99%+) to ensure continuous access for users [1].",
+        "expected": "High availability of 99% or more.",
+        "contexts": [
+            "2.2 PERFORMANCE REQUIREMENTS \n \n1. Response Time & Throughput \n• Prediction Speed: The system must process user input and generate predictions within \nmilliseconds to seconds. \n• Concurrency: The system should support multiple users simultaneously without \naffecting performance. \n \n2. Reliability & Availability \n• Uptime: Maintain high availability (99%+) to ensure continuous access for users. \n• Model Stability:  The prediction model should provide consistent outputs for similar \ninputs. \n• Error Handling: In case of invalid input or missing data, the system should prompt \nusers with appropriate messages. \n \n3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access.",
+            "Quartertheparent of Month, andso forth. \nAbout UniqueKeyConstraints \nWhenyoucreate adefinitionforahierarchy,WarehouseBuildercreates \nanidentifierkeyforeach level of the hierarchy and a unique key constraint on the lowest \nlevel (Base Level)Design a Hospital Management system data warehouse (TARGET) \nconsists of DimensionsPatient, Medicine, Supplier, Time. Where measures are ‘ NO",
+            "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:55:37"
+    },
+    {
+        "id": "q019",
+        "question": "What should happen when invalid input or missing data is encountered?",
+        "answer": "In the event of invalid input or missing data, the system should prompt users with appropriate messages [1].",
+        "expected": "The system should prompt users with appropriate messages.",
+        "contexts": [
+            "2.2 PERFORMANCE REQUIREMENTS \n \n1. Response Time & Throughput \n• Prediction Speed: The system must process user input and generate predictions within \nmilliseconds to seconds. \n• Concurrency: The system should support multiple users simultaneously without \naffecting performance. \n \n2. Reliability & Availability \n• Uptime: Maintain high availability (99%+) to ensure continuous access for users. \n• Model Stability:  The prediction model should provide consistent outputs for similar \ninputs. \n• Error Handling: In case of invalid input or missing data, the system should prompt \nusers with appropriate messages. \n \n3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access.",
+            "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 136 \nUNIT-II \nIntroducing to Data Mining \nIntroduction, What is Data Mining, Definition, KDD, Challenges, Data Mining Tasks, Data \nPreprocessing, Data Cleaning, Missing data, Dimensionality Reduction, Feature Subset \nSelection, Discretization and Binaryzation, Data Transformation; Measures of Similarity and \nDissimilarity–Basics. \n \nUNIT-III \nAssociation Rules \nProblem Definition, Frequent Item Set Generation, The APRIORI Principle,Support and \nConfidence Measures, Association Rule Generation; APRIOIRI Algorithm, The  Partition \nAlgorithms, FP - Growth Algorithms, Compact Representation of Frequent Item set -\nMaximal Frequent ItemSet, Closed Frequent Item Sets. \n \nUNIT-IV \nClassification"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:55:48"
+    },
+    {
+        "id": "q020",
+        "question": "What are the main technical components listed in the project scope?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "The machine learning prediction engine, the user and system interface, and the data processing and analytics module.",
+        "contexts": [
+            "Elements of IoT \nHardware Components - Computing (Arduino, Raspberry Pi), Communication, Sensing, \nActuation, I/O interfaces.  \nSoftware Components \nProgramming API’s (using Python/ Node.js/ Arduino) for Communication Protocols -MQTT, \nZigBee, Bluetooth, CoAP, UDP, TCP. \n \n \n \nL T P/D C \n3 - - 3",
+            "Meters, Ohmmeters, Multimeters, Meter Protection, Extension of Range,True RMS \nResponding Voltmeters, Specifications of Instruments. CRT, Block Schematic of CRO, Time \nBase Circuits, Lissajous Figures, CRO Probes. \n \n \n \n \nL T P/D C \n3 - -/- 3",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 226 \n GEETHANJALI COLLEGE OF ENGINEERING AND TECHNOLOGY \n(UGC Autonomous) \nCheeryal (V), Keesara (M), Medchal Dist., Telangana-501301 \n \n20CS42004-SOFTWARE PROJECT MANAGEMENT \n(PROFESSIONAL ELECTIVE V) \nB.Tech. CSE (DS) - IV Year, II Sem. \n \nPrerequisite(s): None \n \nCourse Objectives \nDevelop ability to \n1. To understand the specific roles within a software organization as related to project and    \nprocess management. \n2. To illustrate the basic infrastructure competences required for project management and \nits problem solving skills \n3. To apply the principles of software engineering and elaborate lifecycle phases. \n4. To identify various project and process metrics."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:55:59"
+    },
+    {
+        "id": "q021",
+        "question": "What are Wearable Device Operating Systems designed for?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "They are specialized operating systems designed for wearable technology such as smartwatches, fitness bands, and smart glasses.",
+        "contexts": [
+            "Capability-Based Systems, Language-Based Protection. \n \n \nTEXT BOOK(S) \n1. Operating System Principles, Abraham Silberchatz, Peter B. Galvin, Greg Gagne 8th \nEdition, Wiley Student Edition. \n \nREFERENCE BOOK(S) \n1. Operating systems - Internals and Design Principles, W. Stallings, 6th Edition, Pearson. \n2. Modern Operating Systems, Andrew S Tanenbaum 3rd Edition PHI. \n3. Operating Systems A concept - based Approach, 2nd Edition, D. M. Dhamdhere, TMH. \n4. Principles of Operating Systems, B. L. Stuart, Cengage learning, India Edition. \n5. Operating Systems, A. S. Godbole, 2nd Edition, TMH \n6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education.",
+            "6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education. \n8. Operating Systems, R. Elmasri, A. G. Carrick and D. Levine, McGraw Hill. \n9. Operating Systems in depth, T. W. Doeppner, Wiley.",
+            "UNIT-I \nOperating System Introduction \nOperating Systems Objectives and functions, Computer System Architecture, OS Structure, \nOS Operations, Evolution of Operating Systems - Simple Batch, Multi programmed, time \nshared, Personal Computer, Parallel, Distributed Systems, Real -Time Systems, Special - \nPurpose Systems, Operating System services, user OS Inte rface, System Calls, Types of \nSystem Calls, System Programs, Operating System Design and Implementation, OS Structure, \nVirtual machines. \n \nUNIT-II  \nProcess and CPU Scheduling \nProcess concepts - The Process, Process State, Process Control Block, Threads, Pro cess \nScheduling - Scheduling Queues, Schedulers, Context Switch, Pre -emptive Scheduling,"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:56:10"
+    },
+    {
+        "id": "q022",
+        "question": "What three characteristics are wearable operating systems optimized for?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Low power consumption, small screen interfaces, and real-time data processing.",
+        "contexts": [
+            "Capability-Based Systems, Language-Based Protection. \n \n \nTEXT BOOK(S) \n1. Operating System Principles, Abraham Silberchatz, Peter B. Galvin, Greg Gagne 8th \nEdition, Wiley Student Edition. \n \nREFERENCE BOOK(S) \n1. Operating systems - Internals and Design Principles, W. Stallings, 6th Edition, Pearson. \n2. Modern Operating Systems, Andrew S Tanenbaum 3rd Edition PHI. \n3. Operating Systems A concept - based Approach, 2nd Edition, D. M. Dhamdhere, TMH. \n4. Principles of Operating Systems, B. L. Stuart, Cengage learning, India Edition. \n5. Operating Systems, A. S. Godbole, 2nd Edition, TMH \n6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education.",
+            "UNIT-I \nOperating System Introduction \nOperating Systems Objectives and functions, Computer System Architecture, OS Structure, \nOS Operations, Evolution of Operating Systems - Simple Batch, Multi programmed, time \nshared, Personal Computer, Parallel, Distributed Systems, Real -Time Systems, Special - \nPurpose Systems, Operating System services, user OS Inte rface, System Calls, Types of \nSystem Calls, System Programs, Operating System Design and Implementation, OS Structure, \nVirtual machines. \n \nUNIT-II  \nProcess and CPU Scheduling \nProcess concepts - The Process, Process State, Process Control Block, Threads, Pro cess \nScheduling - Scheduling Queues, Schedulers, Context Switch, Pre -emptive Scheduling,",
+            "6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education. \n8. Operating Systems, R. Elmasri, A. G. Carrick and D. Levine, McGraw Hill. \n9. Operating Systems in depth, T. W. Doeppner, Wiley."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:56:20"
+    },
+    {
+        "id": "q023",
+        "question": "How do wearable operating systems enable interaction between users and devices?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Through sensors and connectivity features.",
+        "contexts": [
+            "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display",
+            "6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education. \n8. Operating Systems, R. Elmasri, A. G. Carrick and D. Levine, McGraw Hill. \n9. Operating Systems in depth, T. W. Doeppner, Wiley.",
+            "UNIT-IV \nStorage Systems \nThe Evolution of Storage Technology, Storage Models, File Systems, and Databases, \nDistributed File Systems: General Parallel File System, Google File System, Transaction \nProcessing and NoSQL Databases, BigTable, Megastore Cloud \nApplication Development \nAmazon Web Services: EC2 Instances, Security Rules for Application and Transport Layer \nProtocols in EC2, How to Launch an EC2 Linux Instance and Connect to it, How to Use S3 \nin Java, How to Install  the Simple Notification Service on Ubuntu. \n \nUNIT-V \nCloud Security \nCloud Security Risks, Privacy and Privacy Impact Assessment, Trust, Operating System \nSecurity, Virtual Machine Security, Security of Virtualization, Security Risks Posed by \nShared Images, Security Risks Posed by a Management OS."
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:56:30"
+    },
+    {
+        "id": "q024",
+        "question": "What kind of sensor-data processing do wearable operating systems support?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "They support real-time processing of sensor data.",
+        "contexts": [
+            "UNIT-I \nOperating System Introduction \nOperating Systems Objectives and functions, Computer System Architecture, OS Structure, \nOS Operations, Evolution of Operating Systems - Simple Batch, Multi programmed, time \nshared, Personal Computer, Parallel, Distributed Systems, Real -Time Systems, Special - \nPurpose Systems, Operating System services, user OS Inte rface, System Calls, Types of \nSystem Calls, System Programs, Operating System Design and Implementation, OS Structure, \nVirtual machines. \n \nUNIT-II  \nProcess and CPU Scheduling \nProcess concepts - The Process, Process State, Process Control Block, Threads, Pro cess \nScheduling - Scheduling Queues, Schedulers, Context Switch, Pre -emptive Scheduling,",
+            "6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education. \n8. Operating Systems, R. Elmasri, A. G. Carrick and D. Levine, McGraw Hill. \n9. Operating Systems in depth, T. W. Doeppner, Wiley.",
+            "Capability-Based Systems, Language-Based Protection. \n \n \nTEXT BOOK(S) \n1. Operating System Principles, Abraham Silberchatz, Peter B. Galvin, Greg Gagne 8th \nEdition, Wiley Student Edition. \n \nREFERENCE BOOK(S) \n1. Operating systems - Internals and Design Principles, W. Stallings, 6th Edition, Pearson. \n2. Modern Operating Systems, Andrew S Tanenbaum 3rd Edition PHI. \n3. Operating Systems A concept - based Approach, 2nd Edition, D. M. Dhamdhere, TMH. \n4. Principles of Operating Systems, B. L. Stuart, Cengage learning, India Edition. \n5. Operating Systems, A. S. Godbole, 2nd Edition, TMH \n6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:56:40"
+    },
+    {
+        "id": "q025",
+        "question": "What objective of wearable operating systems concerns resource management?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Providing efficient resource management in low-power devices.",
+        "contexts": [
+            "UNIT-I \nOperating System Introduction \nOperating Systems Objectives and functions, Computer System Architecture, OS Structure, \nOS Operations, Evolution of Operating Systems - Simple Batch, Multi programmed, time \nshared, Personal Computer, Parallel, Distributed Systems, Real -Time Systems, Special - \nPurpose Systems, Operating System services, user OS Inte rface, System Calls, Types of \nSystem Calls, System Programs, Operating System Design and Implementation, OS Structure, \nVirtual machines. \n \nUNIT-II  \nProcess and CPU Scheduling \nProcess concepts - The Process, Process State, Process Control Block, Threads, Pro cess \nScheduling - Scheduling Queues, Schedulers, Context Switch, Pre -emptive Scheduling,",
+            "Capability-Based Systems, Language-Based Protection. \n \n \nTEXT BOOK(S) \n1. Operating System Principles, Abraham Silberchatz, Peter B. Galvin, Greg Gagne 8th \nEdition, Wiley Student Edition. \n \nREFERENCE BOOK(S) \n1. Operating systems - Internals and Design Principles, W. Stallings, 6th Edition, Pearson. \n2. Modern Operating Systems, Andrew S Tanenbaum 3rd Edition PHI. \n3. Operating Systems A concept - based Approach, 2nd Edition, D. M. Dhamdhere, TMH. \n4. Principles of Operating Systems, B. L. Stuart, Cengage learning, India Edition. \n5. Operating Systems, A. S. Godbole, 2nd Edition, TMH \n6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education.",
+            "Increased CO2 trade – Sustainable construction – Major environmental and resource concerns \n–Green building movement and obstacles – Green building requirements – Perceived use of \ngreen building. \n \n \nUNIT-II \nGreen Building Process and Assessment \nConventional versus green building delivery systems – Execution of green building process – \nIntegrated design process – Ecological design –Merits and demerits – Historical perspective –\nGreen building rating systems – GRIHA, IGBC and  LEED, Overview of the criteria as per \nthese rating systems. International building assessment standards – Building rating system and \nits future – Case study of a green building. \n \n \nUNIT-III \nSustainable landscaping, Energy and Atmosphere"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:56:51"
+    },
+    {
+        "id": "q026",
+        "question": "What objective concerns user interfaces?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Enabling user-friendly interfaces on small screens.",
+        "contexts": [
+            "5. Designing the User interface – Third Edition, Ben Shneidermann, Pearson Education \nAsia, 1998.",
+            "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display",
+            "Representations Accepted from the Client  ,Design the \nRepresentations Served to the Client,  Connect Resources to Each Other, What’s Supposed to \nHappen?, What Might Go Wrong?, Controller Code, Model Code, What Does the Client Need \nto Know?. \nREST and ROA Best Practices  \nResource-Oriented Basics, The Generic ROA Procedure , Addressability ,State and \nStatelessness, Connectedness, The Uniform Interface , This Stuff Matters, Resource Design, \nURI Design, Outgoing Representations, Incoming Representations , Service Versioning , \nPermanent URIs Versus Readable URIs , Standard Features of HTTP , Faking PUT and \nDELETE, The Trouble with Cookies, Why Should a User Trust the HTTP Client? \n \nUNIT-V  \nThe Building Blocks of Services"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:57:10"
+    },
+    {
+        "id": "q027",
+        "question": "How do wearable operating systems support connectivity?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "They aim to ensure connectivity with smartphones and cloud services.",
+        "contexts": [
+            "Capability-Based Systems, Language-Based Protection. \n \n \nTEXT BOOK(S) \n1. Operating System Principles, Abraham Silberchatz, Peter B. Galvin, Greg Gagne 8th \nEdition, Wiley Student Edition. \n \nREFERENCE BOOK(S) \n1. Operating systems - Internals and Design Principles, W. Stallings, 6th Edition, Pearson. \n2. Modern Operating Systems, Andrew S Tanenbaum 3rd Edition PHI. \n3. Operating Systems A concept - based Approach, 2nd Edition, D. M. Dhamdhere, TMH. \n4. Principles of Operating Systems, B. L. Stuart, Cengage learning, India Edition. \n5. Operating Systems, A. S. Godbole, 2nd Edition, TMH \n6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education.",
+            "6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education. \n8. Operating Systems, R. Elmasri, A. G. Carrick and D. Levine, McGraw Hill. \n9. Operating Systems in depth, T. W. Doeppner, Wiley.",
+            "UNIT-IV \nStorage Systems \nThe Evolution of Storage Technology, Storage Models, File Systems, and Databases, \nDistributed File Systems: General Parallel File System, Google File System, Transaction \nProcessing and NoSQL Databases, BigTable, Megastore Cloud \nApplication Development \nAmazon Web Services: EC2 Instances, Security Rules for Application and Transport Layer \nProtocols in EC2, How to Launch an EC2 Linux Instance and Connect to it, How to Use S3 \nin Java, How to Install  the Simple Notification Service on Ubuntu. \n \nUNIT-V \nCloud Security \nCloud Security Risks, Privacy and Privacy Impact Assessment, Trust, Operating System \nSecurity, Virtual Machine Security, Security of Virtualization, Security Risks Posed by \nShared Images, Security Risks Posed by a Management OS."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:57:27"
+    },
+    {
+        "id": "q028",
+        "question": "What health-related capabilities are mentioned as objectives?",
+        "answer": "Based on the provided documents, the health-related capabilities and objectives mentioned include:\n\n* Understanding the concepts of various medical instruments and supporting systems [2].\n* Explaining the functioning of different human physiological systems [2].\n* Explaining the operations of transducers and recorders used for bio-medical applications [2].\n* Explaining the principles of medical imaging systems [2].\n* Explaining the principles of monitoring instruments used for bio-medical applications [2].\n* Explaining the need for health supporting systems [2].",
+        "expected": "Health monitoring and activity tracking.",
+        "contexts": [
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 29 \nPROGRAM EDUCATIONAL OBJECTIVES (PEOs): \nProgram Educational Objectives (PEOs) are broad statements that describe what graduates \nare expected to attain within a few years of graduation. The PEOs for Computer Science and \nEngineering (Data Science) graduates are: \n \nPEO-I. To provide graduates with a good foundation in mathematics, sciences and   \nengineering fundamentals required to solve engineering problems that will facilitate \nthem to find employment in industry and / or to pursue postgraduate studies with an \nappreciation for lifelong learning. \nPEO-II. To provide graduates with analytical and problem solving skills to design algorithms,",
+            "Act, Municipal solid waste management and handling rules, hazardous waste management and \nhandling rules. EIA: EIA structure, methods of baseline data acquisition. Overview on Impacts \nof air, water, biological and Socio-economic aspects. Strategies for risk assessment, Concepts \nof Environmental Management Plan (EMP). Towards Sustainable Future: Concept of \nsustainable development goals, Population and its explosion, Crazy Consumerism, \nEnvironmental Education, Urban Sprawl, Human health, Environmental Ethics, Concept of \nGreen Building, Ecological Foot Print, Life Cycle assessment (LCA), Low carbon life style. \n         \nTEXT BOOK(S) \n1. Environmental Studies by Anubha Kaushik, 4th Edition, New age international \npublishers.",
+            "4. Understand the concepts of various medical instruments and supporting systems. \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO1. Explain the functioning of different human physiological systems. \nCO2. Explain the operations of transducers and recorders used for bio -medical \napplications.  \nCO3. Explain the principles of medical imaging systems. \nCO4. Explain the principles of monitoring instruments used for bio-medical application \nCO5. Explain the need for health supporting systems. \n \nUNIT-I   \nHuman Physiology   \nIntroduction to generalized medical instrumentation system, components of instrumentation \nsystem, physiological system of human body, cardiovascular system. Respiratory system,"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:57:38"
+    },
+    {
+        "id": "q029",
+        "question": "What privacy-related objective is listed?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Maintaining security and privacy of user data.",
+        "contexts": [
+            "UNIT-IV \nCyber Security \nOrganizational Implications: Introduction, cost of cybercrimes and IPR issues, web threats for \norganizations, security and privacy implications, social media marketing: security risks and \nperils for organizations, social computing and the associated challenges for organizations.  \nCybercrime and Cyber terrorism \nIntroduction, intellectual property in the cyberspace, the ethical dimension of cybercrimes the \npsychology, mindset and skills of hackers and other cyber criminals. \n \nUNIT-V \nPrivacy Issues \nBasic Data Privacy Concepts: Fundamental Concepts, Data Privacy Attacks, Data linking and \nprofiling, privacy policies and their specifications, privacy policy languages, privacy in \ndifferent domains- medical, financial, etc.  \nCybercrime",
+            "Mathematical Models for Decision Support, Ce rtainty, Uncertainty, and Risk, Decision \nModeling with Spreadsheets, Mathematical Programming Optimization, Multiple Goals, \nSensitivity Analysis, Decision Analysis, Multi-Criteria Decision Making. \n \nUNIT-V  \nBusiness Analytics \nLocation-Based Analytics for Or ganizations, Analytics Applications for Consumers, \nRecommendation Engines, Web 2.0 and Online Social Networking, Cloud Computing and Bl, \nImpacts of Analytics in Organizations: An Overview, Issues of Legality, Privacy, and Ethics, \nAn Overview of the Analytics Ecosystem. \n \n \nTEXT BOOK(S) \n1. Business Intelligence and Analytics Systems for Decision Support, Tenth Edition, \nRamesh Sharda, Dursun Delen, Efraim Turban, Pearson Publisher, 2015. \n \nREFERENCE BOOK(S)",
+            "Module-III \nOral Skills \nSpeaking: Oral Technical Presentations, Project Presentations: genre, originality and \naccountability. \n \nModule-IV \nOfficial Correspondence \nWriting: Circulars, notices, memos, Agenda, Minutes of Meeting (MoM) \nLetter of Recommendation. \n \nClassroom Activity based Course. Hence, Lab. is not required. \n \nTEXT BOOK(S) \n1. Objective English by Edger Thorpe and Showick Thorpe, Pearson, 6th Edition. \n2. All About Words: an adult approach to vocabulary by Maxwell Nurnberg, Prentice-Hall. \n \n \nL T P/D C \n- - 2 1"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:57:52"
+    },
+    {
+        "id": "q030",
+        "question": "What healthcare-monitoring applications are listed?",
+        "answer": "The healthcare-monitoring applications listed under Monitoring Systems are:\n\n* Stethoscope [1]\n* BP measuring Instrument [1]\n* Electro cardiography (ECG) [1]\n* Electro encephalography (EEG) recorders [1]\n* Electromyography (EMG) recorders [1]",
+        "expected": "Heart rate tracking, sleep monitoring, and blood oxygen level detection.",
+        "contexts": [
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 239 \nUNIT-IV \nMonitoring Systems  \nBasic principles of -Stethoscope, BP measuring Instrument, Electro  cardiography (ECG), \nElectro encephalography ( EEG)  and Electromyography(EMG) recorders,  \n \nUNIT-V  \nSupporting Systems  \nBasic principles of Pacemaker system, Tr anscutaneous Electrical Nerve stimulation (TENS), \nsurgical diathermy, Heart lung machine, Hemo Dialysis, Lithotripsy. \n \n \nTEXT BOOK(S) \n1. Cromwell, “Bio-Medical Instruments and Measurements”, Prentice Hall of India, 1990. \n2. Dr.Arumugam, “Bio-Medical Instrumentation”, Anuradha Agencies, 1994. \n \nREFERENCE BOOK(S) \n1. Prof.Venkataram.S.K, “ Bio-Medical Electronics & Instrumentation ”, Galgotia \nPublications, 2000.",
+            "Manufacturing,Automobile, etc.). \n• Write ETLscripts and implement usingdatawarehousetools \n• PerformvariousCLAPoperations suchslice,dice, rollup,drill upandpivot \n• Explorevisualizationfeaturesof thetoolforanalysis likeidentifyingtrendsetc. \nB. ExploreWEKAData Mining/Machine LearningToolkit \n• Downloadingand/or installation ofWEKAdataminingtoolkit, \nL T P/D C \n- - 2 1",
+            "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:58:03"
+    },
+    {
+        "id": "q031",
+        "question": "What fitness-tracking applications are listed?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Step counting, calories burned, and workout tracking.",
+        "contexts": [
+            "• Key Functionality:  Enables real -time tracking of user inputs and prediction \nresults, generates alerts for invalid data or system issues, and integrates data flow \nbetween frontend interfaces and backend machine learning models for efficient \noperation.",
+            "4. PlotHistogram \n5. Determinethenumberofrecordsforeachclass. \n6. Visualizethe data invarious dimensions \n \nWeek  3 & 4 \nPerform data preprocessing tasks and Demonstrate performing association \nruleminingon data sets \nA. ExplorevariousoptionsavailableinWEKAforpreprocessingdataandapply(likeDiscreti\nzationFilters, Resamplefilter, etc.)on each dataset \nB. LoadeachdatasetintoWEKA andrun \nApronalgorithmwithdifferentsupportandconfidencevalues. Studythe rulesgenerated. \nC. ApplydifferentdiscretizationfiltersonnumericalattributesandruntheAprioriassociatio\nn rule algorithm. Study the rules generated. Derive interesting insights \nandobservetheeffect of discretizationin therule generationprocess. \n \nWeek  5 & 6 \nDemonstrateperformingclassification ondatasets",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 238 \nGEETHANJALI COLLEGE OF ENGINEERING AND TECHNOLOGY \n(UGC Autonomous) \nCheeryal (V), Keesara (M), Medchal Dist., Telangana-501301 \n \n20EC42084 – BIOMEDICAL INSTRUMENTATION \n(OPEN ELECTIVE-III) \nB.Tech. CSE (DS) - IV Year, II Sem. \n \nPrerequisite(s): None \n \nNote: No detailed mathematical treatment is required and only elementary treatment is \nsufficient. \n \nCourse Objectives \nDevelop ability to  \n1. Learn the basics of human physiology   \n2. Understand the basics of bio-medical transducers and recorders. \n3. Understand the applications of measuring, recording and monitoring instruments. \n4. Understand the concepts of various medical instruments and supporting systems. \n \nCourse Outcomes(COs)"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:58:14"
+    },
+    {
+        "id": "q032",
+        "question": "What functions are included under Smart Notifications?",
+        "answer": "The Smart Notification System includes the following core features and key functionality:\n\n* **Core Features:** Real-time alert notifications for prediction results, system reminders, and user guidance for accurate data input [1].\n* **Key Functionality:** Provides timely notifications for invalid or incomplete inputs, suggests improvements for better prediction accuracy, and enhances user interaction [1].",
+        "expected": "Calls, messages, and app alerts.",
+        "contexts": [
+            "5. Analytics & Reporting \n• Core Features: Interactive prediction dashboards, trend analysis of housing data, and \nstructured data aggregation for accurate model evaluation. \n• Key Functionality: Enables customizable report generation for predicted house prices, \nprovides trend analysis based on features like location and area, and supports data -\ndriven insights to improve decision-making and model performance. \n \n                \n \n6. Smart Notification System \n• Core Features: Real-time alert notifications for prediction results, system reminders, \nand user guidance for accurate data input. \n• Key Functionality:  Provides timely notifications for invalid or incomplete inputs, \nsuggests improvements for better prediction accuracy, and enhances user interaction by",
+            "• Decision Uncertainty:  Buyers and sellers struggle with price negotiation. Our \nbreakthrough: data-driven predictions reduce uncertainty and improve confidence. \n• Financial Risk: Incorrect pricing leads to major financial losses. Our impact: improved \nvaluation accuracy minimizes risk and maximizes returns. \n \n2. Democratizing Technical Expertise \nThe House Price Predictor AI model ensures scalability and accessibility: \n• Smart Insights:  Automatically identifies key factors influencing property value.  \n• Knowledge Accessibility:  Makes complex machine learning predictions \nunderstandable to non-technical users. \n \n3. Revolutionizing Data-Driven Decision Making \nBeyond prediction, we are transforming how decisions are made:",
+            "Syllabi at any time, and the changes or amendments made shall be applicable to all \nstudents with effect from the dates notified by the College Authorities. \n5. B. Tech (Regular) program is B. Tech 4 -year degree program to which students are \nadmitted to FIRST year. \n6. B. Tech LE Scheme refers to the system under which students are admitted to SECOND \nyear of the B. Tech FOUR (4) year degree program. \n7. The terms “mid-term” and “internal” are used interchangeably. \n \n \n******"
+        ],
+        "sources": [
+            "sources/dt documentation.pdf",
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:58:25"
+    },
+    {
+        "id": "q033",
+        "question": "What navigation capability is listed?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "GPS tracking and directions.",
+        "contexts": [
+            "– Elements – interactivity – Paradigms. \n \nUNIT-II  \nDesign & Software Process \nInteractive Design basics – process – scenarios – navigation – screen design – Iteration and \nprototyping. HCI in software process – software life cycle – usability engineering – Prototyping \nin practice – design rationale. Design rules – principles, standards, guidelines, rules. Evaluation \nTechniques – Universal Design. \n \nUNIT-III \nModels And Theories \nCognitive models – Socio - Organizational issues and stake holder requirements – \nCommunication and collaboration models – Hypertext, Multimedia, World Wide Web. \n \n \n \n \nL T P/D C \n3 - - 3",
+            "3. Security & Compliance \n• Data Protection:  User input data must be securely handled and not exposed to \nunauthorized access. \n• Input Security:  Prevent invalid or malicious inputs that could affect system \nperformance. \n \n1.1 HARDWARE REQUIREMENTS \n \n1. Client-Side (User Interface) \n Mobile Devices: \n• Android: Minimum 4GB RAM, Android 10+  \n• iOS: A12 Bionic chip or higher  \n Web Interface: \n• Processor: Intel i3/i5 or equivalent  \n• RAM: Minimum 4GB  \n• Display: Standard HD display",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 237 \nUNIT-IV  \nTransmission System \nClutch principle, types, cone clutch, single plate clutch, multi plate clutch, magnetic and \ncentrifugal clutches, gear boxes, types. Propeller shaft, Hotch Kiss drive, Torque tube drive, \nuniversal joint, differential, live and dead axles, wheels and tyres. \nBraking System \nMechanical brake system, Hydraulic brake system, Master cylinder, wheel cylinder, tandem \nmaster cylinder, Requirement of brake fluid, Pneumatic and vacuum brakes. \n \nUNIT-V \nSteering System \nTypes of steering mechanism, Ackerman steering mechanism, Davis steering mechanism. \n \n \nTEXT BOOK(S) \n1. Kirpal Singh, Automobile Engineering, Vol.1 and 2, Standard Publishers, New \nDelhi, 2003."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:58:37"
+    },
+    {
+        "id": "q034",
+        "question": "Which wearable operating system is described as being used in smartwatches and supporting apps, notifications, and voice assistants?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Wear OS by Google.",
+        "contexts": [
+            "4. Understand the concepts of various medical instruments and supporting systems. \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO1. Explain the functioning of different human physiological systems. \nCO2. Explain the operations of transducers and recorders used for bio -medical \napplications.  \nCO3. Explain the principles of medical imaging systems. \nCO4. Explain the principles of monitoring instruments used for bio-medical application \nCO5. Explain the need for health supporting systems. \n \nUNIT-I   \nHuman Physiology   \nIntroduction to generalized medical instrumentation system, components of instrumentation \nsystem, physiological system of human body, cardiovascular system. Respiratory system,",
+            "7. Security & Compliance \n• Core Features: End-to-end encryption of user data, audit logging of system activities, and \nsecure access control for prediction system usage. \n• Key Functionality: Ensures data privacy through secure storage and processing of user inputs, \nsupports anonymized data handling for analytical reports, and maintains system reliability \nthrough regular testing and validation of the machine learning model.",
+            "5. Handing Deadlock situations and provide system protection. \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO1. Compare synchronous and asynchronous communic ation mechanisms in their \nrespective Operating Systems. \nCO2. Implement CPU Scheduling algorithms and demonstrate the necessity of process \nconcurrency and synchronization . \nCO3. Apply optimization techniques in memory management techniques and analyze \nthem. \nCO4. Explain the concepts of input/output, storage and file management \nCO5. Demonstrate the importance of Protection and handling Deadlock situations. \n  \nUNIT-I \nOperating System Introduction \nOperating Systems Objectives and functions, Computer System Architecture, OS Structure,"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/dt documentation.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:58:50"
+    },
+    {
+        "id": "q035",
+        "question": "Which wearable operating system is focused on fitness and health monitoring?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Fitbit OS.",
+        "contexts": [
+            "6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education. \n8. Operating Systems, R. Elmasri, A. G. Carrick and D. Levine, McGraw Hill. \n9. Operating Systems in depth, T. W. Doeppner, Wiley.",
+            "Capability-Based Systems, Language-Based Protection. \n \n \nTEXT BOOK(S) \n1. Operating System Principles, Abraham Silberchatz, Peter B. Galvin, Greg Gagne 8th \nEdition, Wiley Student Edition. \n \nREFERENCE BOOK(S) \n1. Operating systems - Internals and Design Principles, W. Stallings, 6th Edition, Pearson. \n2. Modern Operating Systems, Andrew S Tanenbaum 3rd Edition PHI. \n3. Operating Systems A concept - based Approach, 2nd Edition, D. M. Dhamdhere, TMH. \n4. Principles of Operating Systems, B. L. Stuart, Cengage learning, India Edition. \n5. Operating Systems, A. S. Godbole, 2nd Edition, TMH \n6. An Introduction to Operating Systems, P.C.P. Bhatt, PHI. \n7. Operating Systems, S, Haldar and A. A. Arvind, Pearson Education.",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 239 \nUNIT-IV \nMonitoring Systems  \nBasic principles of -Stethoscope, BP measuring Instrument, Electro  cardiography (ECG), \nElectro encephalography ( EEG)  and Electromyography(EMG) recorders,  \n \nUNIT-V  \nSupporting Systems  \nBasic principles of Pacemaker system, Tr anscutaneous Electrical Nerve stimulation (TENS), \nsurgical diathermy, Heart lung machine, Hemo Dialysis, Lithotripsy. \n \n \nTEXT BOOK(S) \n1. Cromwell, “Bio-Medical Instruments and Measurements”, Prentice Hall of India, 1990. \n2. Dr.Arumugam, “Bio-Medical Instrumentation”, Anuradha Agencies, 1994. \n \nREFERENCE BOOK(S) \n1. Prof.Venkataram.S.K, “ Bio-Medical Electronics & Instrumentation ”, Galgotia \nPublications, 2000."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:59:01"
+    },
+    {
+        "id": "q036",
+        "question": "What topics are included in Unit I of Green Buildings?",
+        "answer": "Unit I includes the following topics:\n\n* Definition of green buildings and sustainable development [1]\n* Typical features of green building [1]\n* Increased CO2 trade [1]\n* Sustainable construction [1]\n* Major environmental and resource concerns management [1]\n* Reducing the footprint of constructionoperations [1]\n* Essentialssofbuildingcommissioning [1]\n* Costsandbenefitsofbuildingcommissioning [1]\n* Case study for high performance green buildings [1]\n* The economics of green buildings [1]\n* Quantifying green building costs [1]\n* Future directions in green buildings [1]",
+        "expected": "Definition of green buildings and sustainable development, typical green-building features, increased CO2 trade, sustainable construction, environmental and resource concerns, the green building movement and obstacles, green building requirements, and perceived use of green buildings.",
+        "contexts": [
+            "5. Understand green building implementation concepts. \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO1. Describe the need for green buildings. \nCO2. Explain green building process and assessment. \nCO3. Explain various approaches like landscaping, stormwater and energy management for \ngreen buildings. \nCO4. Explain energy policies, water supply and wastewater strategies, and materials in the \nfield of Civil Engineering construction used for green buildings. \nCO5.  Explain the implementation of green buildings and its future scope. \n \nUNIT-I \nIntroduction to Green Buildings \nDefinition of green buildings and sustainable development– typical features of green building– \nIncreased CO2 trade – Sustainable construction – Major environmental and resource concerns",
+            "management – Reducing the footprint of constructionoperations –\nEssentialsofbuildingcommissioning–Costsandbenefitsofbuildingcommissioning – Case study \nfor high performance green buildings – The economics of green buildings– Quantifying green \nbuilding costs–Future directions in green buildings. \n \n \nTEXTBOOK(S) \n1. SustainableConstruction:GreenBuildingDesignandDelivery,Charles.J.Kibert,JohnWiley&\nSons, New Jersey, 2016 \n2. GreenBuilding:GuidebookforSustainableArchitecture,M.Bauer,P.MosleandM.Schwarz,S\npringer, VerlagBerlin Heidelberg, 2010. \n \n \nREFERENCEBOOK(S) \n1. MarketingGreenBuildingServices:Strategiesfor success,JerryYudelson,Elsever,2008 \n2. IGBC Green Homes Rating System, Version 2.0., Abridged reference guide, 2013, Indian \nGreen Building Council Publishers.",
+            "2. IGBC Green Homes Rating System, Version 2.0., Abridged reference guide, 2013, Indian \nGreen Building Council Publishers. \n3. MarketingGreenBuildings:GuideforEngineering,ConstructionandArchitecture,JerryYudel\nson,TheFairmont PressInc., 2006. \n4. GRIHA version 2015, GRIHA rating system, Green Rating for Integrated Habitat \nAssessment. \n5. GreenbyDesign:CreatingaHomeforSustainableLiving,AngelaM.Dean,GibbsSmithPublica\ntion,2003. \n6. IndianGreenBuildingCouncilWebsite:https://igbc.in/igbc/ \n7. http://cpwd.gov.in/Publication/Guideleines_Sustainable_Habitat.pdf \n8. Forcasestudies:http://www.nmsarchitects.com/ \n9. Forcasestudies:http://www.nmsarchitects.com/"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:59:12"
+    },
+    {
+        "id": "q037",
+        "question": "Which green-building rating systems are listed in Unit II?",
+        "answer": "The green-building rating systems listed in Unit II are:\n- GRIHA [1]\n- IGBC [1]\n- LEED [1]",
+        "expected": "GRIHA, IGBC, and LEED.",
+        "contexts": [
+            "Increased CO2 trade – Sustainable construction – Major environmental and resource concerns \n–Green building movement and obstacles – Green building requirements – Perceived use of \ngreen building. \n \n \nUNIT-II \nGreen Building Process and Assessment \nConventional versus green building delivery systems – Execution of green building process – \nIntegrated design process – Ecological design –Merits and demerits – Historical perspective –\nGreen building rating systems – GRIHA, IGBC and  LEED, Overview of the criteria as per \nthese rating systems. International building assessment standards – Building rating system and \nits future – Case study of a green building. \n \n \nUNIT-III \nSustainable landscaping, Energy and Atmosphere",
+            "2. IGBC Green Homes Rating System, Version 2.0., Abridged reference guide, 2013, Indian \nGreen Building Council Publishers. \n3. MarketingGreenBuildings:GuideforEngineering,ConstructionandArchitecture,JerryYudel\nson,TheFairmont PressInc., 2006. \n4. GRIHA version 2015, GRIHA rating system, Green Rating for Integrated Habitat \nAssessment. \n5. GreenbyDesign:CreatingaHomeforSustainableLiving,AngelaM.Dean,GibbsSmithPublica\ntion,2003. \n6. IndianGreenBuildingCouncilWebsite:https://igbc.in/igbc/ \n7. http://cpwd.gov.in/Publication/Guideleines_Sustainable_Habitat.pdf \n8. Forcasestudies:http://www.nmsarchitects.com/ \n9. Forcasestudies:http://www.nmsarchitects.com/",
+            "the department. Each review shall be evaluated for forty (40) marks and average of all three \nreviews shall constitute CIE of forty (40) marks. Project carried out shall be submitted in a \ndissertation form, and a presentation of the same shall be mad e before a final examination \ncommittee consisting of Head of the Department or his nominee, the supervisor and an \nexternal examiner, appointed by the chief controller of examinations, selected from a panel \nof examiners suggested by the chairperson, BoS, which evaluates it for sixty (60) marks. \n8.3.6 Activity Oriented (Non -laboratory) courses shall be evaluated internally (CIE) for 100 \nmarks; there shall be no SEE. \n8.3.7 For mandatory / non-credit course(s), a student has to secure 40 marks out of 100 marks (i.e."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:59:25"
+    },
+    {
+        "id": "q038",
+        "question": "What design approaches are included in the Green Building Process and Assessment unit?",
+        "answer": "The design approaches included in the Green Building Process and Assessment unit are:\n\n* Integrated design process [1]\n* Ecological design [1]",
+        "expected": "Integrated design process, ecological design, and their merits and demerits are included.",
+        "contexts": [
+            "Increased CO2 trade – Sustainable construction – Major environmental and resource concerns \n–Green building movement and obstacles – Green building requirements – Perceived use of \ngreen building. \n \n \nUNIT-II \nGreen Building Process and Assessment \nConventional versus green building delivery systems – Execution of green building process – \nIntegrated design process – Ecological design –Merits and demerits – Historical perspective –\nGreen building rating systems – GRIHA, IGBC and  LEED, Overview of the criteria as per \nthese rating systems. International building assessment standards – Building rating system and \nits future – Case study of a green building. \n \n \nUNIT-III \nSustainable landscaping, Energy and Atmosphere",
+            "5. Understand green building implementation concepts. \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO1. Describe the need for green buildings. \nCO2. Explain green building process and assessment. \nCO3. Explain various approaches like landscaping, stormwater and energy management for \ngreen buildings. \nCO4. Explain energy policies, water supply and wastewater strategies, and materials in the \nfield of Civil Engineering construction used for green buildings. \nCO5.  Explain the implementation of green buildings and its future scope. \n \nUNIT-I \nIntroduction to Green Buildings \nDefinition of green buildings and sustainable development– typical features of green building– \nIncreased CO2 trade – Sustainable construction – Major environmental and resource concerns",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 183 \nGEETHANJALI COLLEGE OF ENGINEERING AND TECHNOLOGY \n(UGC Autonomous) \nCheeryal (V), Keesara (M), Medchal Dist., Telangana-501301 \n \n20CE32071-GREEN BUILDINGS \n(OPEN ELECTIVE II) \nB.Tech. CSE (DS) - III Year, II Sem. \nPrerequisite(s): None. \n \nCourse objectives \nDevelop ability to \n1. Impart knowledge on the sustainable construction strategies. \n2. Understand green building assessment and LEED certification process. \n3. Understand effective energy management systems for a smart building. \n4. Learn emerging building materials and their application. \n5. Understand green building implementation concepts. \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:59:37"
+    },
+    {
+        "id": "q039",
+        "question": "What does Unit II include about building assessment?",
+        "answer": "Unit II includes the following regarding building assessment:\n\n* Green building rating systems, specifically GRIHA, IGBC, and LEED [1].\n* An overview of the criteria as per these rating systems [1].\n* International building assessment standards [1].\n* The building rating system and its future [1].\n* A case study of a green building [1].",
+        "expected": "It includes green building rating systems, an overview of GRIHA, IGBC and LEED criteria, international building assessment standards, building rating systems and their future, and a green-building case study.",
+        "contexts": [
+            "Increased CO2 trade – Sustainable construction – Major environmental and resource concerns \n–Green building movement and obstacles – Green building requirements – Perceived use of \ngreen building. \n \n \nUNIT-II \nGreen Building Process and Assessment \nConventional versus green building delivery systems – Execution of green building process – \nIntegrated design process – Ecological design –Merits and demerits – Historical perspective –\nGreen building rating systems – GRIHA, IGBC and  LEED, Overview of the criteria as per \nthese rating systems. International building assessment standards – Building rating system and \nits future – Case study of a green building. \n \n \nUNIT-III \nSustainable landscaping, Energy and Atmosphere",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 109 \nVertical transportation in buildings \nTypes of vertical transportation, Stairs, different forms of stairs, planning of stair cases, other \nmodes of vertical transportation – lifts, ramps, escalators. \n \nUNIT-IV \nPrefabrication systems \nPrefabrication systems in residential buildings – walls, openings, cupboards, shelves, etc., \nplanning and modules and sizes of components in prefabrication. \nAir conditioning \nProcess and classification of air conditioning, Dehumidification. Systems of air conditioning, \nventilation, functional requirements of ventilation. \n \nUNIT-V \nAcoustics \nAcoustics, effect of noise, properties of noise and its measurements, Principles of acoustics of",
+            "Representations Accepted from the Client  ,Design the \nRepresentations Served to the Client,  Connect Resources to Each Other, What’s Supposed to \nHappen?, What Might Go Wrong?, Controller Code, Model Code, What Does the Client Need \nto Know?. \nREST and ROA Best Practices  \nResource-Oriented Basics, The Generic ROA Procedure , Addressability ,State and \nStatelessness, Connectedness, The Uniform Interface , This Stuff Matters, Resource Design, \nURI Design, Outgoing Representations, Incoming Representations , Service Versioning , \nPermanent URIs Versus Readable URIs , Standard Features of HTTP , Faking PUT and \nDELETE, The Trouble with Cookies, Why Should a User Trust the HTTP Client? \n \nUNIT-V  \nThe Building Blocks of Services"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T15:59:47"
+    },
+    {
+        "id": "q040",
+        "question": "What is the main theme of Unit III?",
+        "answer": "Based on the provided documents, Unit III can refer to the following topics depending on the course context:\n\n* In the context covering environmental hazards, Unit III focuses on **Endogenous Hazards/Disasters**, which includes Volcanoes, Earthquakes, Landslides, Earthquake Hazards/Disasters (Causes, Distribution, Hazardous effects, and Hazards in India), and Human adjustment, perception & mitigation of earthquakes [1].\n* In the context covering the Fuel and Ignition systems, Unit III focuses on the **Ignition System**, which includes the function of an ignition system, constructional features of storage, battery, auto transformer, contact breaker points, condenser, spark plug, Magneto coil ignition system, and Battery ignition system [2].",
+        "expected": "Sustainable landscaping, Energy and Atmosphere.",
+        "contexts": [
+            "stress. Different approaches and relation with human Ecology – Landscape Approach – \nEcosystem Approach – Perception approach – Human ecology and its applic ation in \ngeographical researches. \n \nUNIT-II \nTypes of Environmental Hazards & Disasters \nNatural and Man induced. Natural Hazards – Planetary Hazards/Disasters – Extra Planetary \nHazards/ Disasters – Planetary Hazards – Endogenous Hazards – Exogenous Hazards. \n \nUNIT-III \nEndogenous Hazards/ Disasters \nVolcanoes – Earthquakes – Landslides – Earthquake Hazards/ Disasters – Causes of \nEarthquakes – Distribution of Earthquakes – Hazardous effects of Earthquakes – Earthquake \nHazards in India - Human adjustment, perception & mitigation of earthquake. \n \nUNIT-IV \nExogenous Hazards/ Disasters",
+            "UNIT-II \nFuel System \nSpark Ignition engines -Fuel tank, fuel filter, fuel pump, air cleaner/filter, carburetor types, \ninjection of petrol engines. Compression Ignition engines, Fuel Injection System - air & solid \ninjection system, Pressure charging of engines, super charging and turbo charging \nCooling System \nCooling Requirements, Air Cooling, Liquid Cooling, Thermo, water and Forced Circulation \nSystem, Radiators, Cooling Fan - water pump, thermostat, evaporating cooling, pressure sealed \ncooling, antifreeze solutions. \n \nUNIT-III  \nIgnition System \nFunction of an ignition system, constructional features of storage, battery, auto transformer, \ncontact breaker points, condenser and spark plug – Magneto coil ignition system,  Battery \nignition system \n \n \n  \nL T P/D C \n3 - - 3",
+            "carrying equal marks. \n• Part-B consists of five questions (numbered from 2 to 6) carrying 10 marks each.  \nEach of these questions is from each unit and may contain sub-questions. For each \nquestion there will be an “either” “or” choice, which means that there will be two  \nquestions from each unit and the student should answer either of the two questions. \n• The duration of Semester End Examination is 3 hours. \n \n8.2 For laboratory course(s), there shall be a Continuous Internal Evaluation (CIE) during the \nsemester for 40 marks, and  Semester End Examination (SEE) for 60 marks.  \nA detailed break up of 40 marks for CIE is given below:  \n1. A write -up on day -to-day experiment in the laboratory (in terms of aim,"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:00:02"
+    },
+    {
+        "id": "q041",
+        "question": "What stormwater topic is included in Unit III?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Storm water management.",
+        "contexts": [
+            "UNIT-III  \nPlanning and managing inventories \nManaging Economies of Scale in a Supply Chain: Cycle Inventory, Managing Uncertainty in \na Supply Chain: Safety Inventory, Determining the Optimal Level of Product Av ailability. \nDemand Forecasting in a Supply Chain, Aggregate Planning in a Supply Chain, Sales and \nOperations Planning: Planning Supply and Demand in a Supply Chain, Coordination in a \nSupply Chain. E- Procurement, Global alliances.  \n \n \n \nL T P/D C \n3 - - 3",
+            "(onclick, onsubmit etc.), Document Object Model, Form validation. \n \nUNIT-II \nXML \nintroduction to XML, defining XML tags, their attributes and values, Document type \ndefinition, XML Schemas, Document Object model, XHTML. Parsing XML Data: DOM and \nXML parsers in java. \n \nUNIT-III \nIntroduction to Servlets \nCommon gateway interface (CGI), Lifecycle of a Servlet, Deploying a Servlet, The Servlet \nAPI, Reading Servlet parameters, Reading Initialization parameters, Handling Http Request & \nResponses, Using Cookies and Sessions connecting to database using JDBC. \n \n \n \n \n \nL T P/D C \n3 - -/- 3",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 233 \ncyclones & local storms (causes, distribution, human adjustment, perception & \nmitigation)Cumulative Atmospheric Hazards/ Disasters: Floods – Droughts – Cold waves – \nHeat waves.  \nFloods \nCauses of floods – Flood hazards – Flood control measures (Human adjustment, perception & \nmitigation).Droughts: Impact of droughts – Drought hazards in India – Drought control \nmeasures.Extra Planetary Hazards/ Disasters: Man induced hazards/ Disasters – Physical \nHazards/ Disasters – Soil Erosion.Soil Erosion: Mechanics & forms of soil erosion – Factors \n& causes of soil erosion – conservation measures of soil erosion. \nChemical Hazards/ Disasters: Release of toxic chemicals, nuclear explosion – Sedimentation"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:00:12"
+    },
+    {
+        "id": "q042",
+        "question": "Which building-energy topics are listed in Unit III?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Building energy issues, building energy design strategies, building envelope, active mechanical systems, electrical power systems, and innovative energy optimization strategies.",
+        "contexts": [
+            "UNIT-IV  \nEnergy Management and Audit \nDefinition and Objectives of Energy Management – Need for Energy Audit – Types of Energy \nAudit and Approach – Understanding Energy Costs – Benchmarking – Energy Performance – \nL T P/D C \n3 - - 3",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 109 \nVertical transportation in buildings \nTypes of vertical transportation, Stairs, different forms of stairs, planning of stair cases, other \nmodes of vertical transportation – lifts, ramps, escalators. \n \nUNIT-IV \nPrefabrication systems \nPrefabrication systems in residential buildings – walls, openings, cupboards, shelves, etc., \nplanning and modules and sizes of components in prefabrication. \nAir conditioning \nProcess and classification of air conditioning, Dehumidification. Systems of air conditioning, \nventilation, functional requirements of ventilation. \n \nUNIT-V \nAcoustics \nAcoustics, effect of noise, properties of noise and its measurements, Principles of acoustics of",
+            "3. Engineering Materials and Building Construction, Rangwala, Charotar Publishing \nHouse, 2015. \n4. A Text book of Building Construction, Arora and Bindra, Dhanpat Rai Publications, \n2014."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:00:22"
+    },
+    {
+        "id": "q043",
+        "question": "What smart-building topic is included in Unit III?",
+        "answer": "Smart buildings and energy management systems are included in Unit-III [1].",
+        "expected": "Smart buildings and energy management systems.",
+        "contexts": [
+            "its future – Case study of a green building. \n \n \nUNIT-III \nSustainable landscaping, Energy and Atmosphere \nLand and landscape approaches for green  buildings – Sustainable landscapes – Enhancing \necosystems – Storm water management – HeatIslandmitigation–Buildingenergyissues–\nBuildingenergydesignstrategies–Buildingenvelope–Activemechanicalsystems–\nElectricalpowersystems–Innovativeenergyoptimization strategies – Smart buildings and \nenergy management systems – Ozone depleting chemicals in HVAC&R and fire suppression. \n \nL T P/D C \n3 - - 3",
+            "Operations Spelling Checking and Hyphenation, Summary \n \nUNIT-III \nCreational Patterns \nAbstract Factory, Builder, Factory Method, Prototype, Singleton,  Discussion of Creational \nPatterns. \nL T P/D C \n3 - - 3",
+            "• Data Fragmentation: Lack of centralized and structured housing data makes it difficult \nto analyze trends effectively. \n• Market Volatility: Rapid changes in demand, infrastructure, and location value create \nuncertainty in pricing decisions. \n• Economic Loss: Buyers and sellers frequently incur financial losses due to incorrect \nvaluation and poor decision-making. \n \n1.2 Scope \nThe project scope includes: \nTechnical Components: \n1. Machine Learning Prediction Engine:  \no Regression-based predictive models using Scikit-learn (Linear Regression, \nDecision Tree).  \n• Feature prioritization: Location (Priority 1) > Area (Priority 2) > Amenities \n(Secondary factors).  \n2. User & System Interface: \n• Prediction Dashboard: Real -time display of estimated property prices."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/dt documentation.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:00:32"
+    },
+    {
+        "id": "q044",
+        "question": "What chemical-related topic is included in Unit III?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Ozone-depleting chemicals in HVAC&R and fire suppression.",
+        "contexts": [
+            "importance of intellectual property rights. \n \nUNIT-II \nTrade Marks \nPurpose and function of trademarks, acquisition of trade mark rights,protectable matter, \nselecting and evaluating trade mark, trade mark registration processes. \n \nUNIT-III \nLaw of Copy Rights \nFundamentals of copy right law, originality of material, rights of  reproduction, rights to \nperform the work publicly, copy right ownership issues, copy right registration, notice of copy \nright, international copy right laws. \nLaw of patents: Foundation of patent law, patent searching process, ownership rights and  \ntransfer. \n \nUNIT-IV \nTrade Secrets \nTrade secrete law, determination of trade secret status, liability form is appropriations of trade",
+            "5.  Recognize various environmental impacts and the importance of various acts and \npolicies towards environmental sustainability. \n \nUNIT-I \nEcosystems \nDefinition, Scope, and Importance of ecosystem. Classification, structure, and function of an \necosystem, food chains, food webs, and ecological pyramids. Flow of energy, Bio-geochemical \ncycles, Bioaccumulation, Bio magnification. \n  \nUNIT-II \nNatural Resources \nClassification of Resources: Living and Non-Living resources, Water resources: use and over \nutilization of surface and ground water, floods and droughts, Dams: benefits and problems. \nEnvironmental effects of extracting and us ing mineral resources, Land resources: Forest \nresources, Energy Resources-renewable and non-renewable.   \n \nUNIT-III \nBiodiversity and Biotic Resources",
+            "perspective of their industrial applications.  \n4. Learn the synthetic aspects of drugs and polymers through organic reaction \nmechanisms. \n5. Understand the significance of various spectroscopic techniques and their application \nin medical and other fields. \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to  \nCO1. Apply the concepts of atomic, molecular and electronic changes for the calculation of \nCFSE and magnetic moments in complexes. \nCO2. Analyze ground water and choose an appropriate treatment method for domestic and \nindustrial applications.  \nCO3. Interpret the concepts of electrochemistry for the construction of batteries and \nunderstanding corrosion for its prevention."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:00:42"
+    },
+    {
+        "id": "q045",
+        "question": "What is the main focus of Unit IV?",
+        "answer": "Based on the provided context, there are two distinct subjects covered under Unit IV depending on the curriculum:\n\n* In the B.Tech CSE (DS) AR22 curriculum, the focus of Unit IV is **Trade Secrets**, which includes trade secret law, determination of trade secret status, liability from misappropriation of trade secrets, protection for submission, trade secret litigation, and unfair competition regarding misappropriation right of publicity and false advertising.\n* In the other curriculum, the focus of Unit IV is **Monitoring Systems**, which covers the basic principles of Stethoscope, BP measuring Instrument, Electro cardiography (ECG), Electro encephalography (EEG), and Electromyography (EMG) recorders.",
+        "expected": "Building Hydrologic System and Material Loops.",
+        "contexts": [
+            "transfer. \n \nUNIT-IV \nTrade Secrets \nTrade secrete law, determination of trade secret status, liability form is appropriations of trade \nsecrets, protection for submission, trade secret litigation. Unfair competition- misappropriation \nright of publicity, false advertising. \nL T P/D C \n3 - -/- 3",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 239 \nUNIT-IV \nMonitoring Systems  \nBasic principles of -Stethoscope, BP measuring Instrument, Electro  cardiography (ECG), \nElectro encephalography ( EEG)  and Electromyography(EMG) recorders,  \n \nUNIT-V  \nSupporting Systems  \nBasic principles of Pacemaker system, Tr anscutaneous Electrical Nerve stimulation (TENS), \nsurgical diathermy, Heart lung machine, Hemo Dialysis, Lithotripsy. \n \n \nTEXT BOOK(S) \n1. Cromwell, “Bio-Medical Instruments and Measurements”, Prentice Hall of India, 1990. \n2. Dr.Arumugam, “Bio-Medical Instrumentation”, Anuradha Agencies, 1994. \n \nREFERENCE BOOK(S) \n1. Prof.Venkataram.S.K, “ Bio-Medical Electronics & Instrumentation ”, Galgotia \nPublications, 2000.",
+            "UNIT-II \nFuel System \nSpark Ignition engines -Fuel tank, fuel filter, fuel pump, air cleaner/filter, carburetor types, \ninjection of petrol engines. Compression Ignition engines, Fuel Injection System - air & solid \ninjection system, Pressure charging of engines, super charging and turbo charging \nCooling System \nCooling Requirements, Air Cooling, Liquid Cooling, Thermo, water and Forced Circulation \nSystem, Radiators, Cooling Fan - water pump, thermostat, evaporating cooling, pressure sealed \ncooling, antifreeze solutions. \n \nUNIT-III  \nIgnition System \nFunction of an ignition system, constructional features of storage, battery, auto transformer, \ncontact breaker points, condenser and spark plug – Magneto coil ignition system,  Battery \nignition system \n \n \n  \nL T P/D C \n3 - - 3"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:01:02"
+    },
+    {
+        "id": "q046",
+        "question": "Which water strategies are listed in Unit IV?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "High-performance building water supply strategy, high-performance building wastewater strategy, and landscaping water efficiency.",
+        "contexts": [
+            "its future – Case study of a green building. \n \n \nUNIT-III \nSustainable landscaping, Energy and Atmosphere \nLand and landscape approaches for green  buildings – Sustainable landscapes – Enhancing \necosystems – Storm water management – HeatIslandmitigation–Buildingenergyissues–\nBuildingenergydesignstrategies–Buildingenvelope–Activemechanicalsystems–\nElectricalpowersystems–Innovativeenergyoptimization strategies – Smart buildings and \nenergy management systems – Ozone depleting chemicals in HVAC&R and fire suppression. \n \nL T P/D C \n3 - - 3",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 48 \ntreatment – Calgon conditioning, Phosphate conditioning and Colloidal conditioning. External \ntreatment of water – Ion exchange process. Desalination of water - Reverse osmosis. Numerical \nproblems. \n \nUNIT-III \nElectrochemistry and corrosion  \nElectrochemical cells – Electrode potential, Standard electrode potential, Types of electrodes \n– calomel, quinhydrone and glass electrode. Nernst equation, Determination of pH of a solution \nby using quinhydrone and glass electrode. Electrochemical series and its applications. \nNumerical problems. Potentiometric titrations. Batteries – Primary (Lithium cell) and \nsecondary batteries (Lead – acid storage battery and Lithium ion battery).",
+            "Chemical Hazards/ Disasters: Release of toxic chemicals, nuclear explosion – Sedimentation \nprocesses: Global sedimentation problems – Regional sedimentation problems – Sedimentation \n& Environmental problems – Corrective measures of Erosion & Sedimentation.Biological \nHazards/ Disaster: Population Explosion. \n \nUNIT-V \n Emerging approaches in Disaster Management – Three Stages \n1) Pre- Disaster Stage (Preparedness) \n2) Emergency Stage \n3) Post Disaster Stage – Rehabilitation \n \n \nTEXT BOOK(S) \n1. Manual on National Disaster Management Plan, National Disaster Management \nAuthority Ministry of Home Affairs, Government of India. \n(http://ndma.gov.in/images/policyplan/dmplan/National%20Disaster%20Management%2\n0Plan%20May%202016.pdf)"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:01:20"
+    },
+    {
+        "id": "q047",
+        "question": "Which waste-management topics are listed in Unit IV?",
+        "answer": "Based on the provided context, the waste-management topics listed are:\n\n* e-Waste and its management, along with its characteristics [1].\n* Municipal solid waste management and handling rules [1].\n* Hazardous waste management [1].",
+        "expected": "Waste management, handling construction waste materials, separation of household waste, and on-site and off-site organic waste management.",
+        "contexts": [
+            "and characteristics of e -Waste and its management. Pollu tion control technologies: Waste \nwater Treatment methods: Primary, Secondary and Tertiary. Overview of air pollution control \ntechnologies.  \nGlobal Environmental Issues and Global Efforts \nGreen House Gases and its effect, Climate change and impacts on human environment. Ozone \ndepletion and Ozone depleting substances (ODS).International conventions / Protocols: Earth \nsummit, Kyoto protocol, and Montréal Protocol. NAPCC-GoI Initiatives.   \n      \nUNIT-V \nEnvironmental Policy, Legislation & EIA \nEnvironmental Protection act, Legal aspects, Air Act - 1981, Water Act, Forest Act, Wild life \nAct, Municipal solid waste management and handling rules, hazardous waste management and",
+            "Chemical Hazards/ Disasters: Release of toxic chemicals, nuclear explosion – Sedimentation \nprocesses: Global sedimentation problems – Regional sedimentation problems – Sedimentation \n& Environmental problems – Corrective measures of Erosion & Sedimentation.Biological \nHazards/ Disaster: Population Explosion. \n \nUNIT-V \n Emerging approaches in Disaster Management – Three Stages \n1) Pre- Disaster Stage (Preparedness) \n2) Emergency Stage \n3) Post Disaster Stage – Rehabilitation \n \n \nTEXT BOOK(S) \n1. Manual on National Disaster Management Plan, National Disaster Management \nAuthority Ministry of Home Affairs, Government of India. \n(http://ndma.gov.in/images/policyplan/dmplan/National%20Disaster%20Management%2\n0Plan%20May%202016.pdf)",
+            "5. Know the plumbing systems required in building. \n \nCourse Outcomes(COs) \nAt the end of the course, student would be able to \nCO 1: Explain characteristics of building materials. \nCO 2: Describe the building Bye laws and plan the building.  \nCO 3: Estimate the repairs in building and types of transportation in building. \nCO 4: Assess the prefabrication systems and air conditioning required in buildings.  \nCO 5: Explain principles of acoustics in building and plumbing. \n \nUNIT-I \nStones \nUses of stones as building materials, Characteristics of good building stones. Typesof stones \nand their significance. \nBricks \nCharacteristics of good building bricks. Types of bricks and their significance. \nCement and Concrete"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:01:38"
+    },
+    {
+        "id": "q048",
+        "question": "What is the main focus of Unit V?",
+        "answer": "The main focus of Unit-V is Recurrent Neural Networks, which includes the following topics:\n- Back propagation through time (BPTT) [1]\n- Vanishing and Exploding Gradients [1]\n- Truncated BPTT [1]\n- GRU [1]\n- LSTMs [1]\n- Encoder Decoder Models [1]\n- Attention Mechanism [1]\n- Attention over images [1]",
+        "expected": "Green Building Implementation.",
+        "contexts": [
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 208 \nUNIT-IV \nConvolutional Neural Network \nThe Convolution Operation, Motivation, Pooling, Convolution and Pooling as an Innitely \nStrong Prior, Variants of the  Basic Convolution Function, Structured Outputs, Data Types. \nLeNet, AlexNet, ZF-Net, VGGNet, GoogLeNet, ResNet, Visualizing Convolutional Neural  \nNetworks, Guided Back propagation, Deep Dream, Deep Art, Fooling Convolutional Neural \nNetworks \nUNIT-V \nRecurrent Neural Networks \nBack propagation through time(BPTT),Vanishing and Exploding Gradients, Truncated BPTT, \nGRU, LSTMs, Encoder Decoder Models, Attention Mechanism, Attention over images \n \n \nTEXT BOOK(S) \n 1. Goodfellow.I.,Bengio.Y .andCourville.A.,“DeepLearning”,MITPress,2016. \n \nREFERENCE BOOK(S)",
+            "5.  Recognize various environmental impacts and the importance of various acts and \npolicies towards environmental sustainability. \n \nUNIT-I \nEcosystems \nDefinition, Scope, and Importance of ecosystem. Classification, structure, and function of an \necosystem, food chains, food webs, and ecological pyramids. Flow of energy, Bio-geochemical \ncycles, Bioaccumulation, Bio magnification. \n  \nUNIT-II \nNatural Resources \nClassification of Resources: Living and Non-Living resources, Water resources: use and over \nutilization of surface and ground water, floods and droughts, Dams: benefits and problems. \nEnvironmental effects of extracting and us ing mineral resources, Land resources: Forest \nresources, Energy Resources-renewable and non-renewable.   \n \nUNIT-III \nBiodiversity and Biotic Resources",
+            "carrying equal marks. \n• Part-B consists of five questions (numbered from 2 to 6) carrying 10 marks each.  \nEach of these questions is from each unit and may contain sub-questions. For each \nquestion there will be an “either” “or” choice, which means that there will be two  \nquestions from each unit and the student should answer either of the two questions. \n• The duration of Semester End Examination is 3 hours. \n \n8.2 For laboratory course(s), there shall be a Continuous Internal Evaluation (CIE) during the \nsemester for 40 marks, and  Semester End Examination (SEE) for 60 marks.  \nA detailed break up of 40 marks for CIE is given below:  \n1. A write -up on day -to-day experiment in the laboratory (in terms of aim,"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:01:55"
+    },
+    {
+        "id": "q049",
+        "question": "What planning topics are included in Unit V?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "Site protection planning and health and safety planning.",
+        "contexts": [
+            "Propositional vs. First-Order Inference, Unification and Lifting, Forward Chaining, Backward \nChaining, Resolution. \nKnowledge Representation: \nOntological Engineering, Categories and Objects, Events. Mental Events and Mental Objects, \nReasoning Systems for Categories, Reasoning with Default Information. \n \nUNIT-IV \nPlanning \nClassical Planning: \nDefinition of Classical Planning, Algorithms for Planning with State-Space Search, Planning \nGraphs, other Classical Planning Approaches, Analysis of Planning approaches. \nPlanning and Acting in the Real World: \nTime, Schedules, and Resources, Hierarchical Pl anning, Planning and Acting in \nNondeterministic Domains, Multi agent Planning \n \nUNIT-V \nUncertain knowledge and Learning \nUncertainty:",
+            "UNIT-III  \nPlanning and managing inventories \nManaging Economies of Scale in a Supply Chain: Cycle Inventory, Managing Uncertainty in \na Supply Chain: Safety Inventory, Determining the Optimal Level of Product Av ailability. \nDemand Forecasting in a Supply Chain, Aggregate Planning in a Supply Chain, Sales and \nOperations Planning: Planning Supply and Demand in a Supply Chain, Coordination in a \nSupply Chain. E- Procurement, Global alliances.  \n \n \n \nL T P/D C \n3 - - 3",
+            "Chemical Hazards/ Disasters: Release of toxic chemicals, nuclear explosion – Sedimentation \nprocesses: Global sedimentation problems – Regional sedimentation problems – Sedimentation \n& Environmental problems – Corrective measures of Erosion & Sedimentation.Biological \nHazards/ Disaster: Population Explosion. \n \nUNIT-V \n Emerging approaches in Disaster Management – Three Stages \n1) Pre- Disaster Stage (Preparedness) \n2) Emergency Stage \n3) Post Disaster Stage – Rehabilitation \n \n \nTEXT BOOK(S) \n1. Manual on National Disaster Management Plan, National Disaster Management \nAuthority Ministry of Home Affairs, Government of India. \n(http://ndma.gov.in/images/policyplan/dmplan/National%20Disaster%20Management%2\n0Plan%20May%202016.pdf)"
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:02:04"
+    },
+    {
+        "id": "q050",
+        "question": "What future-oriented topics are included in Unit V?",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "expected": "The economics of green buildings, quantifying green building costs, and future directions in green buildings.",
+        "contexts": [
+            "Propositional vs. First-Order Inference, Unification and Lifting, Forward Chaining, Backward \nChaining, Resolution. \nKnowledge Representation: \nOntological Engineering, Categories and Objects, Events. Mental Events and Mental Objects, \nReasoning Systems for Categories, Reasoning with Default Information. \n \nUNIT-IV \nPlanning \nClassical Planning: \nDefinition of Classical Planning, Algorithms for Planning with State-Space Search, Planning \nGraphs, other Classical Planning Approaches, Analysis of Planning approaches. \nPlanning and Acting in the Real World: \nTime, Schedules, and Resources, Hierarchical Pl anning, Planning and Acting in \nNondeterministic Domains, Multi agent Planning \n \nUNIT-V \nUncertain knowledge and Learning \nUncertainty:",
+            "2006. (UNIT-3). \n \nREFERENCE BOOK(S) \n1. Computer Organization – Carl Hamacher, ZvonksVranesic, SafeaZaky, Vth Edition, \nMcGraw Hill. \n2. Computer Organization and Architecture – William Stallings Sixth Edition, \nPearson/PHI. \n3. Structured Computer Organization – Andrew S. Tanenbaum, 4th Edition, PHI/Pearson.",
+            "B.Tech CSE (DS)  AR22 \n \nDepartment of Computer Science and Engineering 49 \nREFERENCE BOOK(S) \n1. EngineeringChemistrybyP.CJain&Monica J ain,DhanpatraiPublishingCompany, 17 th \nedition, 2015. \n2. Elements of Physical Chemistry by P.W. Atkins 4th Edition.  \n3. Fundamentals of Molecular Spectroscopy, by C.N. Banwell, 4th Edition.  \n4. Selected topics in Inorganic Chemistry by Wahid U. Malik, G.D. Tuli and R.D Madan. \nS. Chand publications, 17th Edition."
+        ],
+        "sources": [
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf",
+            "sources/DOC-20260729-WA0002.pdf"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "status": "completed",
+        "evaluated_at": "2026-11-25T16:02:14"
+    }
 ]

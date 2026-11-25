@@ -19,6 +19,11 @@ build/
 
 chroma_db/
 
+# Generated RAGAS evaluation reports
+/evaluation/ragas_results_hybrid.json
+/evaluation/ragas_results_hybrid.csv
+/evaluation/ragas_summary_hybrid.json
+
 sources/
 lets-scroll-main.zip
 lets-scroll-main/assets/
