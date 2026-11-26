@@ -65,6 +65,9 @@ chroma_db*/
 /evaluation/ragas_summary*
 /evaluation/held_out_results*.json
 /evaluation/heldout_results*.json
+/evaluation/hard_near_miss_results.json
+/evaluation/baseline_same_generator_*.json
+/evaluation/stair_same_generator_*.json
 /evaluation/gate_calibration.csv
 /evaluation/legacy_pre_disambiguation/
 /evaluation/old_*

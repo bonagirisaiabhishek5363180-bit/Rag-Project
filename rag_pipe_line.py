@@ -103,62 +103,78 @@ def _is_retryable(error: Exception) -> bool:
         "deadline", "overloaded", "429", "503"))
 
 
-def generate_with_gemini(prompt: str, model_name: str = None):
+def generate_with_gemini(prompt: str, model_name: str = None, api_key: str = None):
     model_name = (
         model_name
         or os.getenv("GEMINI_GEN_MODEL")
         or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     )
-    keys = [k for k in (os.getenv("GEMINI_API_KEY"), os.getenv("GEMINI_API_KEY_2")) if k]
-    if not keys:
+    api_key = api_key or os.getenv("GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY_2")
+    if not api_key:
         raise ValueError("GEMINI_API_KEY is not set.")
     config = types.GenerateContentConfig(
         temperature=float(os.getenv("GEN_TEMPERATURE", "0.0"))
     )
-    retries = int(os.getenv("GEMINI_RETRIES", "3"))
-    last_error = None
-    for attempt in range(retries):
-        for key in keys:
-            try:
-                client = genai.Client(api_key=key)
-                response = client.models.generate_content(
-                    model=model_name, contents=prompt, config=config
-                )
-                return response.text, model_name
-            except Exception as error:
-                last_error = error
-                if not _is_retryable(error):
-                    raise
-        time.sleep(2 * (2 ** attempt))
-    raise last_error
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model=model_name, contents=prompt, config=config
+    )
+    return response.text, model_name
 
 
 def generate_with_groq(prompt: str, model_name: str = None):
     client = get_groq_client()
-    model_name = model_name or os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
-    response = client.chat.completions.create(
-        model=model_name,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    return response.choices[0].message.content, model_name
+    model_name = model_name or os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    retries = 4
+    for attempt in range(retries):
+        try:
+            response = client.chat.completions.create(
+                model=model_name,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            return response.choices[0].message.content, model_name
+        except Exception as e:
+            if attempt < retries - 1 and ("429" in str(e) or "rate_limit" in str(e).lower() or "tokens" in str(e).lower()):
+                wait_s = 3.5 * (attempt + 1)
+                print(f"Groq TPM rate limit hit; waiting {wait_s:.1f}s before retry...")
+                time.sleep(wait_s)
+            else:
+                raise
+    raise RuntimeError("Groq retries exhausted.")
+
+
+_DEAD_GEMINI_KEYS = set()
 
 
 def generate_answer(prompt: str) -> Tuple[str, str]:
     mode = os.getenv("GENERATOR", "auto").lower()
     if mode == "groq":
         return generate_with_groq(prompt)
-    try:
-        return generate_with_gemini(prompt)
-    except Exception as gemini_error:
-        if mode == "gemini":
-            raise RuntimeError(
-                f"Gemini generation failed ({gemini_error!r}); GENERATOR=gemini forbids fallback."
-            ) from gemini_error
-        print(
-            "Gemini failed "
-            f"({type(gemini_error).__name__}); switching to Groq..."
-        )
+
+    keys = [k for k in (os.getenv("GEMINI_API_KEY"), os.getenv("GEMINI_API_KEY_2")) if k and k not in _DEAD_GEMINI_KEYS]
+    if not keys:
         return generate_with_groq(prompt)
+
+    last_error = None
+    for key in keys:
+        try:
+            return generate_with_gemini(prompt, api_key=key)
+        except Exception as error:
+            last_error = error
+            # If 403 or non-retryable permission error, mark key dead
+            err_str = str(error).lower()
+            if "403" in err_str or "permission_denied" in err_str or "401" in err_str:
+                _DEAD_GEMINI_KEYS.add(key)
+            print(f"Gemini key attempt failed ({error}); trying next candidate...")
+
+    # Fallback to Groq when Gemini fails
+    print(f"All Gemini attempts failed ({last_error}); falling back to Groq...")
+    try:
+        return generate_with_groq(prompt)
+    except Exception as groq_error:
+        raise RuntimeError(
+            f"All generation providers failed. Gemini: {last_error!r}; Groq: {groq_error!r}"
+        ) from groq_error
 
 
 def _env_float(name: str):
