@@ -1,0 +1,20 @@
+{"id": "h01", "question": "What programming libraries or frameworks are used for the prediction model?", "kind": "answerable", "source_doc": "dt documentation.pdf", "golden_answer": "Scikit-learn and Python."}
+{"id": "h02", "question": "What is the expected response time for generating predictions in the system?", "kind": "answerable", "source_doc": "dt documentation.pdf", "golden_answer": "Within milliseconds to seconds."}
+{"id": "h03", "question": "What types of real estate properties does the valuation model evaluate?", "kind": "answerable", "source_doc": "dt documentation.pdf", "golden_answer": "Residential and commercial properties."}
+{"id": "h04", "question": "What hardware constraints are wearable operating systems designed around?", "kind": "answerable", "source_doc": "OS.pptx", "golden_answer": "Low power consumption and small screens."}
+{"id": "h05", "question": "What wireless communication technologies do wearable devices use?", "kind": "answerable", "source_doc": "OS.pptx", "golden_answer": "Bluetooth, Wi-Fi, and Cellular connectivity."}
+{"id": "h06", "question": "Which wearable platform supports voice integration with Google Assistant?", "kind": "answerable", "source_doc": "OS.pptx", "golden_answer": "Wear OS by Google."}
+{"id": "h07", "question": "What is the course code for Green Buildings?", "kind": "answerable", "source_doc": "DOC-20260729-WA0002.pdf", "golden_answer": "20CE32071."}
+{"id": "h08", "question": "Which federal energy legislation from 1992 is referenced in Unit IV of Green Buildings?", "kind": "answerable", "source_doc": "DOC-20260729-WA0002.pdf", "golden_answer": "Energy Policy Act of 1992."}
+{"id": "h09", "question": "Which rating systems are evaluated for sustainable building certification in Unit II of Green Buildings?", "kind": "answerable", "source_doc": "DOC-20260729-WA0002.pdf", "golden_answer": "GRIHA, IGBC, and LEED."}
+{"id": "h10", "question": "What key building commissioning aspects are taught in Unit V of Green Buildings?", "kind": "answerable", "source_doc": "DOC-20260729-WA0002.pdf", "golden_answer": "Essentials of building commissioning and costs and benefits of building commissioning."}
+{"id": "h11", "question": "What hyperparameter settings are recommended for the XGBoost gradient boosting model?", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}
+{"id": "h12", "question": "How are Docker containers configured for deploying the microservices?", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}
+{"id": "h13", "question": "What connection pooling configuration is used for the PostgreSQL database?", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}
+{"id": "h14", "question": "What Qi wireless charging standard specification is supported by the hardware?", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}
+{"id": "h15", "question": "Which Snapdragon Wear processor architecture is specified for the smart devices?", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}
+{"id": "h16", "question": "What Mohs hardness rating is specified for the sapphire crystal display glass?", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}
+{"id": "h17", "question": "What are the certification tiers and scoring criteria for BREEAM sustainability ratings?", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}
+{"id": "h18", "question": "What insulation R-value requirements are defined by the Passivhaus standard?", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}
+{"id": "h19", "question": "What air filtration and PM2.5 thresholds are required under the WELL Building Standard?", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}
+{"id": "h20", "question": "How many minimum credit points are needed to qualify for LEED Platinum status?", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}

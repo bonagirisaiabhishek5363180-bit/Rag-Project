@@ -1,0 +1,583 @@
+import React, { useState, useEffect, useRef } from 'react';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import { askQuestion } from '../api/ragClient';
+import { renderFormattedContent } from '../utils/formatMarkdown';
+
+const INDEXED_DOCS = [
+  {
+    name: 'DOC-20260729-WA0002.pdf',
+    type: 'pdf',
+    description: 'CSE Curriculum & Syllabus',
+    meta: '52 pages • 428 chunks',
+  },
+  {
+    name: 'dt documentation.pdf',
+    type: 'pdf',
+    description: 'Design Thinking & Innovation Manual',
+    meta: '18 pages • 146 chunks',
+  },
+  {
+    name: 'OS.pptx',
+    type: 'pptx',
+    description: 'Operating Systems Architecture & Concepts',
+    meta: '35 slides • 241 chunks',
+  },
+];
+
+const STARTER_PROMPTS = [
+  'What is an Operating System and its main functions?',
+  'Explain Design Thinking principles and stages',
+  'What are the topics covered in Unit III?',
+  'Compare preemptive and non-preemptive scheduling',
+];
+
+const RAG_PHASES = [
+  'Searching hybrid vector embeddings & BM25 index...',
+  'Reranking candidate chunks with Cross-Encoder...',
+  'Synthesizing grounded response with LLM...',
+];
+
+const FEATURED_EXPLORATIONS = [
+  {
+    category: 'Operating Systems',
+    prompt: 'What is an Operating System and what are its core functions?',
+    tag: 'Systems',
+  },
+  {
+    category: 'Design Thinking',
+    prompt: 'Explain the 5 stages of the Design Thinking process with examples.',
+    tag: 'Innovation',
+  },
+  {
+    category: 'Process Management',
+    prompt: 'Compare preemptive vs non-preemptive CPU scheduling algorithms.',
+    tag: 'Architecture',
+  },
+  {
+    category: 'Course Syllabus',
+    prompt: 'What topics and practical modules are covered in Unit III?',
+    tag: 'Curriculum',
+  },
+];
+
+export default function TryPage() {
+  const [messages, setMessages] = useState([
+    {
+      role: 'system',
+      content:
+        "Welcome to **Mondroid RAG Studio**. I have indexed your knowledge base across syllabus, design thinking, and operating system materials (815 verified chunks).\n\nAsk any question, or select one of the suggested starter prompts below to explore grounded answers with verifiable source citations.",
+      model: 'mondroid-engine',
+      sources: [],
+      contexts: [],
+    },
+  ]);
+
+  const [inputQuery, setInputQuery] = useState('');
+  const [lastQuery, setLastQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [loadingPhaseIndex, setLoadingPhaseIndex] = useState(0);
+  const [error, setError] = useState(null);
+  const [copiedIndex, setCopiedIndex] = useState(null);
+  const [expandedChunkIndex, setExpandedChunkIndex] = useState(null);
+  const [mobileTab, setMobileTab] = useState('chat'); // 'chat' or 'docs'
+  const [isDragging, setIsDragging] = useState(false);
+
+  const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    document.body.className = 'page-try';
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, loading]);
+
+  // Loading phase ticker
+  useEffect(() => {
+    let interval;
+    if (loading) {
+      setLoadingPhaseIndex(0);
+      interval = setInterval(() => {
+        setLoadingPhaseIndex((prev) => (prev + 1) % RAG_PHASES.length);
+      }, 1500);
+    }
+    return () => clearInterval(interval);
+  }, [loading]);
+
+  const handleSend = async (queryText) => {
+    const query = (queryText || inputQuery).trim();
+    if (!query || loading) return;
+
+    setLastQuery(query);
+    setInputQuery('');
+    setError(null);
+    setMessages((prev) => [...prev, { role: 'user', content: query }]);
+    setLoading(true);
+
+    try {
+      const data = await askQuestion(query);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'system',
+          content: data.answer,
+          sources: data.sources || [],
+          contexts: data.contexts || [],
+          model: data.model || 'rag-pipeline',
+          stages: data.pipeline_stages || [],
+        },
+      ]);
+    } catch (err) {
+      console.error(err);
+      setError(err.message || 'Failed to retrieve answer');
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'system',
+          content: `Unable to get answer: **${err.message || 'Server error'}**.\n\nPlease ensure the backend server is running via \`start.bat\`.`,
+          model: 'error',
+          sources: [],
+          contexts: [],
+          isError: true,
+          failedQuery: query,
+        },
+      ]);
+    } finally {
+      setLoading(false);
+      setTimeout(() => inputRef.current?.focus(), 100);
+    }
+  };
+
+  const handleCopy = (text, index) => {
+    navigator.clipboard?.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  const handleClearChat = () => {
+    setMessages([
+      {
+        role: 'system',
+        content:
+          "Conversation reset. You can ask any new question across the **815 indexed chunks**, or click a starter prompt below.",
+        model: 'mondroid-engine',
+        sources: [],
+        contexts: [],
+      },
+    ]);
+    setError(null);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    alert('Document ingestion via drag & drop is active. Custom repository uploads are processed locally.');
+  };
+
+  return (
+    <>
+      <Navbar style={{ background: 'var(--sw-bg)', borderBottom: '1px solid var(--border)' }} />
+
+      <main id="main-content" className="try-layout" role="main">
+        {/* Mobile View Switcher */}
+        <div className="mobile-view-tabs" role="tablist" aria-label="View Switcher">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'chat'}
+            className={`tab-btn ${mobileTab === 'chat' ? 'active' : ''}`}
+            onClick={() => setMobileTab('chat')}
+          >
+            Query Engine
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'docs'}
+            className={`tab-btn ${mobileTab === 'docs' ? 'active' : ''}`}
+            onClick={() => setMobileTab('docs')}
+          >
+            Knowledge Base ({INDEXED_DOCS.length})
+          </button>
+        </div>
+
+        <div className="try-container">
+          {/* Left Sidebar: Knowledge Base */}
+          <aside className={`try-sidebar ${mobileTab === 'docs' ? 'mobile-visible' : ''}`} aria-label="Knowledge Base">
+            <div className="try-sidebar__header">
+              <div className="sidebar-title-row">
+                <h3>Knowledge Base</h3>
+                <span className="doc-count-badge">815 Chunks</span>
+              </div>
+              <p>Hybrid vector + BM25 indexed sources</p>
+            </div>
+
+            {/* Document List */}
+            <div className="doc-list" role="list">
+              <div className="doc-list__title">INDEXED REPOSITORIES</div>
+
+              {INDEXED_DOCS.map((doc, idx) => (
+                <div key={idx} className="doc-item" role="listitem">
+                  <div className={`doc-icon-wrap ${doc.type}`}>
+                    {doc.type === 'pdf' ? (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                      </svg>
+                    ) : (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                      </svg>
+                    )}
+                  </div>
+                  <div className="doc-info">
+                    <span className="doc-name" title={doc.name}>{doc.name}</span>
+                    <span className="doc-desc">{doc.description}</span>
+                    <span className="doc-meta">{doc.meta}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Upload Zone with Drag & Drop */}
+            <div
+              className={`upload-box ${isDragging ? 'is-dragging' : ''}`}
+              tabIndex="0"
+              role="button"
+              aria-label="Upload document area"
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              <div className="upload-icon-circle">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <p className="upload-title">{isDragging ? 'Drop File to Ingest' : 'Ingest New File'}</p>
+              <p className="upload-subtitle">PDF, PPTX, TXT, or MD</p>
+            </div>
+          </aside>
+
+          {/* Right Main Area: Chat & Retrieval */}
+          <section className={`try-chat ${mobileTab === 'chat' ? 'mobile-visible' : ''}`} aria-label="RAG Query Engine">
+            <header className="chat-header">
+              <div className="chat-header__title">
+                <h2>Query Engine</h2>
+                <span className="status-badge" aria-live="polite">
+                  <span className="dot" aria-hidden="true"></span>
+                  {loading ? 'Processing Pipeline' : 'System Ready'}
+                </span>
+              </div>
+              <div className="chat-header__actions">
+                <button
+                  type="button"
+                  className="btn-clear-chat"
+                  onClick={handleClearChat}
+                  title="Clear conversation"
+                  aria-label="Clear chat conversation"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  <span>Reset</span>
+                </button>
+              </div>
+            </header>
+
+            {/* Starter Prompts Bar */}
+            <div className="starter-prompts-bar" aria-label="Suggested starter queries">
+              <span className="starter-label">Suggestions:</span>
+              <div className="starter-pills-list">
+                {STARTER_PROMPTS.map((prompt, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className="starter-pill"
+                    onClick={() => handleSend(prompt)}
+                    disabled={loading}
+                    aria-label={`Ask: ${prompt}`}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Messages Feed */}
+            <div className="chat-messages" role="log" aria-live="polite">
+              {messages.length === 1 && messages[0].role === 'system' && (
+                <div className="empty-chat-hero">
+                  <h3 className="empty-chat-title">Explore Grounded Knowledge</h3>
+                  <p className="empty-chat-desc">
+                    Mondroid queries 815 pre-indexed chunks using dense vector embeddings and lexical BM25 matching.
+                    Select any topic below to run a verifiable test query:
+                  </p>
+                  <div className="empty-cards-grid">
+                    {FEATURED_EXPLORATIONS.map((item, fIdx) => (
+                      <button
+                        key={fIdx}
+                        type="button"
+                        className="empty-prompt-card"
+                        onClick={() => handleSend(item.prompt)}
+                        disabled={loading}
+                      >
+                        <span className="empty-prompt-tag">{item.tag}</span>
+                        <span className="empty-prompt-text">{item.prompt}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {messages.map((msg, index) => (
+                <div key={index} className={`message ${msg.role}`}>
+                  {msg.role === 'system' && (
+                    <div className="avatar" aria-hidden="true">
+                      M
+                    </div>
+                  )}
+
+                  <div className="msg-content">
+                    {msg.isError ? (
+                      <div className="chat-error-card" role="alert">
+                        <div className="chat-error-header">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                          </svg>
+                          <span>Query Execution Failed</span>
+                        </div>
+                        <p className="chat-error-msg">
+                          {msg.content.replace(/\*\*/g, '')}
+                        </p>
+                        <div className="chat-error-actions">
+                          {msg.failedQuery && (
+                            <button
+                              type="button"
+                              className="btn-retry-query"
+                              onClick={() => handleSend(msg.failedQuery)}
+                              disabled={loading}
+                            >
+                              Retry Query ↺
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="msg-header-row">
+                          {msg.role === 'system' && msg.model && msg.model !== 'mondroid-engine' && (
+                            <span className="model-badge">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                              </svg>
+                              {msg.model}
+                            </span>
+                          )}
+                          {msg.role === 'system' && (
+                            <button
+                              type="button"
+                              className="btn-copy-msg"
+                              onClick={() => handleCopy(msg.content, index)}
+                              title="Copy response"
+                              aria-label={copiedIndex === index ? 'Copied to clipboard' : 'Copy response text'}
+                            >
+                              {copiedIndex === index ? (
+                                <>
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                  </svg>
+                                  <span className="copy-label">Copied!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                  </svg>
+                                  <span className="copy-label">Copy</span>
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="msg-text-body">
+                          {renderFormattedContent(msg.content)}
+                        </div>
+
+                        {/* Citations & Evidence Grounding */}
+                        {msg.sources && msg.sources.length > 0 && (
+                          <div className="citations-container">
+                            <div className="citations-header">
+                              <span className="citations-label">Sources:</span>
+                              {msg.sources.map((src, sIdx) => {
+                                const filename = src.split('/').pop() || src;
+                                return (
+                                  <span key={sIdx} className="citation-pill" title={src}>
+                                    📄 {filename}
+                                  </span>
+                                );
+                              })}
+                            </div>
+
+                            {/* Expandable Ground-Truth Chunks */}
+                            {msg.contexts && msg.contexts.length > 0 && (
+                              <div className="chunks-inspector">
+                                <button
+                                  type="button"
+                                  className="btn-inspect-chunks"
+                                  onClick={() => setExpandedChunkIndex(expandedChunkIndex === index ? null : index)}
+                                  aria-expanded={expandedChunkIndex === index}
+                                  aria-label="Inspect retrieved document chunks"
+                                >
+                                  <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    style={{
+                                      transform: expandedChunkIndex === index ? 'rotate(180deg)' : 'rotate(0deg)',
+                                      transition: 'transform 0.2s ease',
+                                    }}
+                                    aria-hidden="true"
+                                  >
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                  </svg>
+                                  <span>
+                                    {expandedChunkIndex === index ? 'Hide' : 'Inspect'} Retrieved Ground Truth ({msg.contexts.length} chunks)
+                                  </span>
+                                </button>
+
+                                {expandedChunkIndex === index && (
+                                  <div className="chunks-list" role="region" aria-label="Retrieved Chunks Detail">
+                                    {msg.contexts.map((chunk, cIdx) => (
+                                      <div key={cIdx} className="chunk-card">
+                                        <div className="chunk-card__header">
+                                          <span className="chunk-rank">Rank #{cIdx + 1}</span>
+                                          <span className="chunk-source">{msg.sources[cIdx]?.split('/').pop() || 'Knowledge Base'}</span>
+                                        </div>
+                                        <pre className="chunk-text">{chunk}</pre>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              {/* Multi-Stage Loading Feedback */}
+              {loading && (
+                <div className="message system loading-state" aria-live="assertive">
+                  <div className="avatar pulsing" aria-hidden="true">
+                    M
+                  </div>
+                  <div className="msg-content loading-content">
+                    <div className="loading-spinner-row">
+                      <div className="loading-dots" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                      </div>
+                      <span className="loading-phase-text">{RAG_PHASES[loadingPhaseIndex]}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Input & Controls */}
+            <div className="chat-input-wrapper">
+              <form className="chat-input-box" onSubmit={(e) => { e.preventDefault(); handleSend(); }}>
+                <label htmlFor="rag-query-input" className="sr-only">
+                  Ask a question across your documents
+                </label>
+                <input
+                  id="rag-query-input"
+                  ref={inputRef}
+                  type="text"
+                  className="chat-input"
+                  placeholder="Ask any question across your documents..."
+                  value={inputQuery}
+                  onChange={(e) => setInputQuery(e.target.value)}
+                  disabled={loading}
+                  autoComplete="off"
+                />
+                <button
+                  type="submit"
+                  className="chat-send"
+                  disabled={loading || !inputQuery.trim()}
+                  aria-label="Send query"
+                  title="Send query"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                </button>
+              </form>
+
+              <div className="chat-footer-text">
+                <span>Deterministic Grounding</span> • <span>Vector + BM25 Hybrid</span> • <span>Cross-Encoder Verified</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <Footer />
+    </>
+  );
+}

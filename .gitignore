@@ -1,45 +1,121 @@
-
+# ==============================================================================
+# Environment Variables & Secrets
+# ==============================================================================
 .env
 .env.*
+!.env.example
+*.pem
+*.key
 
+# ==============================================================================
+# Python Virtual Environments & Packages
+# ==============================================================================
 .venv/
-.venv-ragas/
+.venv-*/
 venv/
 env/
+ENV/
 .arena/
 
+# ==============================================================================
+# Python Caches & Build Artifacts
+# ==============================================================================
 __pycache__/
+*/__pycache__/
+*/*/__pycache__/
 *.py[cod]
+*$py.class
 *.pyo
+*.pyd
 *.egg-info/
 *.egg
-dist/
 build/
+dist/
+*/dist/
 *.whl
+.pytest_cache/
+.coverage
+htmlcov/
 
+# ==============================================================================
+# Node & Frontend (React / Vite)
+# ==============================================================================
+node_modules/
+*/node_modules/
+.vite/
+*/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+frontend/dist/
+
+# ==============================================================================
+# Databases & Vector Storage
+# ==============================================================================
 chroma_db/
+chroma_db*/
+*.sqlite3
 
-# Generated RAGAS evaluation reports
-/evaluation/ragas_results_hybrid.json
-/evaluation/ragas_results_hybrid.csv
-/evaluation/ragas_summary_hybrid.json
+# ==============================================================================
+# Evaluation Outputs & Temporary Run Artifacts
+# ==============================================================================
+/evaluation/rag_results*.json
+/evaluation/ragas_results*
+/evaluation/ragas_summary*
+/evaluation/held_out_results*.json
+/evaluation/heldout_results*.json
+/evaluation/gate_calibration.csv
+/evaluation/legacy_pre_disambiguation/
+/evaluation/old_*
+/evaluation/audit_answers.py
+/evaluation/inspect_mismatches.py
 
+# ==============================================================================
+# Large Files, Sources, Binaries & Media Assets
+# ==============================================================================
 sources/
-lets-scroll-main.zip
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.exe
+*.dll
+*.so
+*.dylib
+*.mp4
+*.avi
+*.mov
+*.webm
 lets-scroll-main/assets/
-rag_golden_eval_package.zip
+frontend/public/assets/*.exe
+frontend/public/assets/*.mp4
+frontend/public/assets/*.pdf
 
+# ==============================================================================
+# Machine Learning Model Weights
+# ==============================================================================
+*.pt
+*.pth
 *.onnx
 *.bin
 *.safetensors
 
+# ==============================================================================
+# Operating System & IDE Caches
+# ==============================================================================
+.DS_Store
+Thumbs.db
+Desktop.ini
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
-# Agent and task instruction files
+# ==============================================================================
+# Agent & Task Scratch Files
+# ==============================================================================
 [Aa][Gg][Ee][Nn][Tt][Ss].md
 [Aa][Gg][Ee][Nn][Tt].md
 *.agent.md
@@ -50,10 +126,9 @@ rag_golden_eval_package.zip
 *.task.md
 *.tasks.md
 
-.DS_Store
-Thumbs.db
-Desktop.ini
-
-
+# ==============================================================================
+# Logs & Scratch Files
+# ==============================================================================
 *.log
 *.tmp
+test.py

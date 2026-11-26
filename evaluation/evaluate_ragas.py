@@ -1,4 +1,5 @@
 
+import sys
 import os
 import json
 import asyncio
@@ -6,6 +7,12 @@ import csv
 import math
 from pathlib import Path
 from collections import defaultdict
+
+try:
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.stderr.reconfigure(line_buffering=True)
+except Exception:
+    pass
 
 from openai import AsyncOpenAI
 from dotenv import load_dotenv
@@ -25,14 +32,17 @@ from ragas.metrics.collections import (
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent
-load_dotenv(BASE_DIR.parent / ".env")
+load_dotenv(BASE_DIR.parent / ".env", override=False)
 
-RESULTS_FILE = BASE_DIR / "rag_results.json"
-REFERENCE_DATASET_FILE = BASE_DIR / "golden_dataset_50.jsonl"
+VARIANT = os.getenv("RAG_VARIANT", "hybrid")  # hybrid (baseline) | stair
+RESULTS_FILE = BASE_DIR / (
+    "rag_results.json" if VARIANT == "hybrid" else f"rag_results_{VARIANT}.json"
+)
+REFERENCE_DATASET_FILE = BASE_DIR / os.getenv("GOLDEN_DATASET", "golden_dataset_50_disambiguated.jsonl")
 
-JSON_OUTPUT = BASE_DIR / "ragas_results_hybrid.json"
-CSV_OUTPUT = BASE_DIR / "ragas_results_hybrid.csv"
-SUMMARY_OUTPUT = BASE_DIR / "ragas_summary_hybrid.json"
+JSON_OUTPUT = BASE_DIR / f"ragas_results_{VARIANT}.json"
+CSV_OUTPUT = BASE_DIR / f"ragas_results_{VARIANT}.csv"
+SUMMARY_OUTPUT = BASE_DIR / f"ragas_summary_{VARIANT}.json"
 
 GEMINI_MODEL = os.getenv(
     "GEMINI_MODEL",
@@ -56,7 +66,8 @@ METRIC_NAMES = [
 # TEST MODE:
 # 1 = evaluate only Q001
 # None = evaluate all 50 records
-LIMIT_RECORDS = None
+LIMIT_RECORDS = int(os.getenv("LIMIT_RECORDS")) if os.getenv("LIMIT_RECORDS") else None
+EVAL_PRIMARY = os.getenv("EVAL_PRIMARY", "gemini").lower()
 
 
 # ============================================================
@@ -140,13 +151,13 @@ def load_dataset():
 # 3. GEMINI PRIMARY EVALUATOR
 # ============================================================
 
-def configure_gemini_evaluator():
+def configure_gemini_evaluator(api_key_name="GEMINI_API_KEY"):
 
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = os.getenv(api_key_name)
 
     if not api_key:
         raise EnvironmentError(
-            "GEMINI_API_KEY is not configured."
+            f"{api_key_name} is not configured."
         )
 
     client = AsyncOpenAI(
@@ -155,8 +166,8 @@ def configure_gemini_evaluator():
             "https://generativelanguage.googleapis.com/"
             "v1beta/openai/"
         ),
-        timeout=120.0,
-        max_retries=1,
+        timeout=60.0,
+        max_retries=2,
     )
 
     evaluator = llm_factory(
@@ -167,7 +178,9 @@ def configure_gemini_evaluator():
 
     print(
         "Gemini async evaluator configured:",
-        GEMINI_MODEL
+        GEMINI_MODEL,
+        "using",
+        api_key_name,
     )
 
     return evaluator
@@ -191,8 +204,8 @@ def configure_groq_evaluator():
     client = AsyncOpenAI(
         api_key=api_key,
         base_url="https://api.groq.com/openai/v1",
-        timeout=120.0,
-        max_retries=1,
+        timeout=60.0,
+        max_retries=2,
     )
 
     evaluator = llm_factory(
@@ -290,6 +303,9 @@ def is_retryable_error(error):
 
     message = str(error).lower()
 
+    if any(code in message for code in ("503", "429", "500", "502", "504")):
+        return True
+
     retryable_terms = [
         "rate limit",
         "rate_limit",
@@ -297,9 +313,13 @@ def is_retryable_error(error):
         "quota exceeded",
         "temporarily unavailable",
         "service unavailable",
+        "unavailable",
+        "high demand",
         "deadline exceeded",
         "timeout",
         "connection error",
+        "server error",
+        "overloaded",
     ]
 
     return any(
@@ -369,49 +389,64 @@ async def evaluate_record_with_provider(
             f"with {provider_name}..."
         )
 
-        try:
+        success = False
+        last_error = None
 
-            score = await metrics[metric_name].ascore(
-                **metric_inputs[metric_name]
-            )
-
-            value = float(score.value)
-
-            if not math.isfinite(value):
-                raise ValueError(
-                    f"Invalid score returned for {metric_name}: {value}"
+        for attempt in range(6):
+            try:
+                score = await metrics[metric_name].ascore(
+                    **metric_inputs[metric_name]
                 )
 
-            result[metric_name] = value
+                value = float(score.value)
 
-            result["evaluators"][metric_name] = provider_name
+                if not math.isfinite(value):
+                    raise ValueError(
+                        f"Invalid score returned for {metric_name}: {value}"
+                    )
 
-            print(
-                f"  {metric_name}: {value:.4f} "
-                f"[{provider_name}]"
-            )
+                result[metric_name] = value
+                result["evaluators"][metric_name] = provider_name
 
-        except Exception as error:
+                print(
+                    f"  {metric_name}: {value:.4f} "
+                    f"[{provider_name}]",
+                    flush=True,
+                )
+                success = True
+                await asyncio.sleep(4.5)  # pace requests to strictly stay under 15 RPM limit
+                break
 
-            error_details = repr(error)
+            except Exception as error:
+                last_error = error
+                if is_retryable_error(error) and attempt < 5:
+                    wait_time = min(60, (attempt + 1) * 15)  # 15s, 30s, 45s, 60s, 60s backoff
+                    print(
+                        f"  {metric_name} rate/server error ({error.__class__.__name__}); "
+                        f"retrying in {wait_time}s (attempt {attempt + 1}/5)...",
+                        flush=True,
+                    )
+                    await asyncio.sleep(wait_time)
+                else:
+                    break
 
+        if not success:
+            error_details = repr(last_error)
             print(
                 f"  {metric_name} failed with "
                 f"{provider_name}: {error_details}"
             )
-
             result[metric_name] = None
-
             result["errors"][metric_name] = error_details
 
             # Stop immediately. Do not mix provider scores.
-            return result, error
+            return result, last_error
 
     return result, None
 
 
 # ============================================================
-# 10. RECORD-LEVEL GEMINI -> GROQ FAILOVER
+# 10. RECORD-LEVEL GEMINI KEY ROTATION -> GROQ FAILOVER
 # ============================================================
 
 async def evaluate_record(
@@ -419,34 +454,55 @@ async def evaluate_record(
     existing,
     primary_metrics,
     fallback_metrics,
+    primary_model=None,
+    secondary_metrics=None,
+    primary_key_name=None,
+    secondary_key_name=None,
 ):
 
     record_id = record["id"]
+    primary_name = primary_model or (GROQ_MODEL if EVAL_PRIMARY == "groq" else GEMINI_MODEL)
 
     print(f"\nStarting record: {record_id}")
 
-    # --------------------------------------------------------
-    # FIRST: GEMINI EVALUATES THE COMPLETE RECORD
-    # --------------------------------------------------------
+    primary_attempts = [
+        (primary_metrics, primary_name, primary_key_name)
+    ]
+    if secondary_metrics is not None:
+        primary_attempts.append(
+            (secondary_metrics, primary_name, secondary_key_name)
+        )
 
-    print("\nTrying primary evaluator: Gemini")
+    primary_errors = []
+    for attempt_index, (metrics, model_name, key_name) in enumerate(
+        primary_attempts
+    ):
+        attempt_name = key_name or model_name
+        role = "primary" if attempt_index == 0 else "secondary"
+        print(f"\nTrying {role} evaluator: {model_name} ({attempt_name})")
 
-    gemini_result, gemini_error = (
-        await evaluate_record_with_provider(
+        result, error = await evaluate_record_with_provider(
             record,
-            primary_metrics,
-            GEMINI_MODEL,
-        )
-    )
-
-    if gemini_error is None:
-
-        print(
-            f"\nRecord {record_id} completed "
-            f"using Gemini."
+            metrics,
+            model_name,
         )
 
-        return gemini_result
+        if error is None:
+            print(
+                f"\nRecord {record_id} completed "
+                f"using {model_name}."
+            )
+            return result
+
+        primary_errors.append((attempt_name, error))
+        if attempt_index + 1 < len(primary_attempts):
+            next_key_name = primary_attempts[attempt_index + 1][2]
+            print(
+                f"Gemini failed using {attempt_name}; "
+                f"trying {next_key_name}."
+            )
+
+    gemini_error = primary_errors[-1][1]
 
     # --------------------------------------------------------
     # USE GROQ AFTER ANY GEMINI FAILURE
@@ -455,9 +511,7 @@ async def evaluate_record(
     print("\n" + "=" * 55)
 
     failure_kind = (
-        "retryable"
-        if is_retryable_error(gemini_error)
-        else "non-retryable"
+        "retryable" if is_retryable_error(gemini_error) else "non-retryable"
     )
     print(
         f"GEMINI FAILED WITH A {failure_kind.upper()} ERROR; "
@@ -525,7 +579,10 @@ async def evaluate_record(
         "provider": None,
         "evaluators": {},
         "errors": {
-            "gemini": repr(gemini_error),
+            "gemini": "; ".join(
+                f"{key_name}: {error!r}"
+                for key_name, error in primary_errors
+            ),
             "groq": repr(groq_error),
         },
     }
@@ -895,8 +952,39 @@ async def run_evaluation():
         records_to_process = all_data[:LIMIT_RECORDS]
 
     # Configure providers.
-    primary_llm = configure_gemini_evaluator()
-    fallback_llm = configure_groq_evaluator()
+    if EVAL_PRIMARY == "groq":
+        primary_llm = configure_groq_evaluator()
+        secondary_llm = None
+        primary_key_name = None
+        secondary_key_name = None
+        fallback_llm = None
+        primary_name = GROQ_MODEL
+    else:
+        gemini_key_names = [
+            key_name
+            for key_name in ("GEMINI_API_KEY", "GEMINI_API_KEY_2")
+            if os.getenv(key_name)
+        ]
+        if not gemini_key_names:
+            raise EnvironmentError(
+                "Neither GEMINI_API_KEY nor GEMINI_API_KEY_2 is configured."
+            )
+
+        primary_key_name = os.getenv("PRIMARY_KEY_NAME") or gemini_key_names[0]
+        remaining_keys = [k for k in gemini_key_names if k != primary_key_name]
+        secondary_key_name = remaining_keys[0] if remaining_keys else None
+        primary_llm = configure_gemini_evaluator(primary_key_name)
+        secondary_llm = (
+            configure_gemini_evaluator(secondary_key_name)
+            if secondary_key_name
+            else None
+        )
+        fallback_llm = (
+            None
+            if os.getenv("DISABLE_GROQ_FALLBACK") == "1"
+            else configure_groq_evaluator()
+        )
+        primary_name = GEMINI_MODEL
 
     # Configure local embeddings.
     embeddings = configure_embeddings()
@@ -905,6 +993,12 @@ async def run_evaluation():
     primary_metrics = configure_metrics(
         primary_llm,
         embeddings,
+    )
+
+    secondary_metrics = (
+        configure_metrics(secondary_llm, embeddings)
+        if secondary_llm is not None
+        else None
     )
 
     fallback_metrics = (
@@ -917,11 +1011,16 @@ async def run_evaluation():
         "\n========== STARTING RECORD-LEVEL HYBRID EVALUATION =========="
     )
 
-    print("Primary:", GEMINI_MODEL)
+    print("Primary:", primary_name)
     print(
         "Fallback:",
         GROQ_MODEL if fallback_llm is not None else "disabled",
     )
+    if EVAL_PRIMARY != "groq":
+        print(
+            "Secondary Gemini key:",
+            secondary_key_name or "not configured",
+        )
     print("Total dataset records:", len(all_data))
     print("Records selected this run:", len(records_to_process))
     print("Concurrency: 1")
@@ -962,6 +1061,10 @@ async def run_evaluation():
             previous,
             primary_metrics,
             fallback_metrics,
+            primary_model=primary_name,
+            secondary_metrics=secondary_metrics,
+            primary_key_name=primary_key_name,
+            secondary_key_name=secondary_key_name,
         )
 
         results_map[record_id] = evaluated
@@ -975,6 +1078,7 @@ async def run_evaluation():
         save_json(results)
         save_csv(results)
         save_summary(results)
+        await asyncio.sleep(4)
 
     # --------------------------------------------------------
     # FINAL SUMMARY

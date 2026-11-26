@@ -1,0 +1,4 @@
+{"id": "h01", "question": "<answerable: a fact from OS.pptx that is NOT in your 50 questions>", "kind": "answerable", "source_doc": "OS.pptx", "golden_answer": "<short answer copied from the slide>"}
+{"id": "h02", "question": "<answerable: a fact from dt documentation.pdf not used before>", "kind": "answerable", "source_doc": "dt documentation.pdf", "golden_answer": "<short answer>"}
+{"id": "h03", "question": "<answerable: a fact from a syllabus course (name the course or not, like a real user)>", "kind": "answerable", "source_doc": "DOC-20260729-WA0002.pdf", "golden_answer": "<short answer>"}
+{"id": "h11", "question": "<unanswerable near-miss: sounds like it belongs in one of your documents, but Ctrl+F proved the answer is absent>", "kind": "unanswerable", "source_doc": "NONE", "golden_answer": ""}

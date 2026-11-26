@@ -1,11 +1,14 @@
 import os
+import time
 from typing import List, Tuple
 
 import yaml
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 from groq import Groq
 
+from retrieval.gate import abstain_message, decide, match_sources, source_of
 from retrieval.merge import merge_results
 from retrieval.reranker import Reranker
 
@@ -15,6 +18,7 @@ PIPELINE_STAGES = [
     "chunking and indexing",
     "vector + BM25 retrieval",
     "reranking",
+    "answer gate (score floor / document ambiguity)",
     "prompt construction",
     "LLM answer generation",
     "result packaging and source tracing",
@@ -28,7 +32,7 @@ def load_prompt_template(path: str = "prompts/qa_2_basic_prompt.yaml") -> str:
 
 
 PROMPT_TEMPLATE = load_prompt_template()
-load_dotenv()
+load_dotenv(override=True)
 
 
 def get_gemini_client() -> genai.Client:
@@ -45,13 +49,40 @@ def get_groq_client() -> Groq:
     return Groq(api_key=api_key)
 
 
-def retrieve_documents(query: str):
-    return merge_results(query)
+def retrieve_documents(query: str, sources=None):
+    """sources: optional list of document names to restrict retrieval to
+    (e.g. ["OS.pptx"]). With USE_STAIR=1 the restriction is applied inside the
+    retrieval; on the plain hybrid path it is a post-filter of the merged results."""
+    # USE_STAIR=1 -> section-focused + global hybrid retrieval (see retrieval/structure_retrieval.py)
+    if os.getenv("USE_STAIR", "0") == "1":
+        from retrieval.structure_retrieval import stair_retrieve
+        return stair_retrieve(query, sources=sources)
+    docs = merge_results(query)
+    if sources:
+        known = sorted({source_of(d) for d in docs})
+        keep = set(match_sources(sources, known))
+        docs = [d for d in docs if source_of(d) in keep]
+    return docs
+
+
+_RERANKER_INSTANCE = None
+
+
+def get_reranker_instance():
+    global _RERANKER_INSTANCE
+    if _RERANKER_INSTANCE is None:
+        _RERANKER_INSTANCE = Reranker()
+    return _RERANKER_INSTANCE
 
 
 def rerank_documents(query: str, docs, top_k: int = 3):
-    reranker = Reranker()
+    reranker = get_reranker_instance()
     return reranker(query, docs, top_k=top_k)
+
+
+def rerank_documents_scored(query: str, docs, top_k=None):
+    """[(doc, score)] best-first; all candidates when top_k is None."""
+    return get_reranker_instance().rerank_scored(query, docs, top_k=top_k)
 
 
 def build_context(documents) -> str:
@@ -62,57 +93,105 @@ def build_prompt(query: str, context: str) -> str:
     return PROMPT_TEMPLATE.format(context=context, query=query)
 
 
+def _is_retryable(error: Exception) -> bool:
+    status = getattr(error, "code", None) or getattr(error, "status_code", None)
+    if status in (408, 429, 500, 502, 503, 504):
+        return True
+    text = str(error).lower()
+    return any(t in text for t in (
+        "rate limit", "quota", "resource_exhausted", "unavailable", "timeout",
+        "deadline", "overloaded", "429", "503"))
+
+
 def generate_with_gemini(prompt: str, model_name: str = None):
-    client = get_gemini_client()
-    model_name = model_name or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-    response = client.models.generate_content(
-        model=model_name,
-        contents=prompt,
+    model_name = (
+        model_name
+        or os.getenv("GEMINI_GEN_MODEL")
+        or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     )
-    return response.text, model_name
+    keys = [k for k in (os.getenv("GEMINI_API_KEY"), os.getenv("GEMINI_API_KEY_2")) if k]
+    if not keys:
+        raise ValueError("GEMINI_API_KEY is not set.")
+    config = types.GenerateContentConfig(
+        temperature=float(os.getenv("GEN_TEMPERATURE", "0.0"))
+    )
+    retries = int(os.getenv("GEMINI_RETRIES", "3"))
+    last_error = None
+    for attempt in range(retries):
+        for key in keys:
+            try:
+                client = genai.Client(api_key=key)
+                response = client.models.generate_content(
+                    model=model_name, contents=prompt, config=config
+                )
+                return response.text, model_name
+            except Exception as error:
+                last_error = error
+                if not _is_retryable(error):
+                    raise
+        time.sleep(2 * (2 ** attempt))
+    raise last_error
 
 
 def generate_with_groq(prompt: str, model_name: str = None):
     client = get_groq_client()
-    model_name = model_name or os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    model_name = model_name or os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
     response = client.chat.completions.create(
         model=model_name,
         messages=[{"role": "user", "content": prompt}],
-        reasoning_format="hidden",
-        temperature=0,
     )
     return response.choices[0].message.content, model_name
 
 
 def generate_answer(prompt: str) -> Tuple[str, str]:
+    mode = os.getenv("GENERATOR", "auto").lower()
+    if mode == "groq":
+        return generate_with_groq(prompt)
     try:
         return generate_with_gemini(prompt)
     except Exception as gemini_error:
+        if mode == "gemini":
+            raise RuntimeError(
+                f"Gemini generation failed ({gemini_error!r}); GENERATOR=gemini forbids fallback."
+            ) from gemini_error
         print(
             "Gemini failed "
             f"({type(gemini_error).__name__}); switching to Groq..."
         )
-        try:
-            return generate_with_groq(prompt)
-        except Exception as groq_error:
-            raise RuntimeError(
-                "Gemini generation failed "
-                f"({gemini_error!r}) and Groq fallback failed "
-                f"({groq_error!r})."
-            ) from groq_error
+        return generate_with_groq(prompt)
 
 
-def rag_run(query: str):
+def _env_float(name: str):
+    value = os.getenv(name, "").strip()
+    return float(value) if value else None
+
+
+def rag_run(query: str, sources=None):
+    """sources: optional document names to scope the question to (see retrieve_documents)."""
     if not query or not str(query).strip():
         raise ValueError("Query cannot be empty.")
 
     normalized_query = str(query).strip()
 
-    retrieved_docs = retrieve_documents(normalized_query)
-    ranked_docs = rerank_documents(normalized_query, retrieved_docs, top_k=3)
-    context = build_context(ranked_docs)
-    prompt = build_prompt(normalized_query, context)
-    answer, model_used = generate_answer(prompt)
+    retrieved_docs = retrieve_documents(normalized_query, sources=sources)
+    scored = rerank_documents_scored(normalized_query, retrieved_docs)  # all candidates
+
+    # Answer gate. Both thresholds are unset by default -> behaves exactly as before.
+    margin = _env_float("ROUTE_MARGIN")
+    info = decide(scored, _env_float("ABSTAIN_MIN_SCORE"), margin)
+    if info["decision"] == "ok" and margin is not None and info["runner_up"] and not sources:
+        # clear winner document: answer only from it (automatic routing)
+        scored = [(d, s) for d, s in scored if source_of(d) == info["top_source"]]
+
+    top = scored[: int(os.getenv("RERANK_TOP_K", "3"))]
+    ranked_docs = [doc for doc, _ in top]
+
+    if info["decision"] == "ok":
+        context = build_context(ranked_docs)
+        prompt = build_prompt(normalized_query, context)
+        answer, model_used = generate_answer(prompt)
+    else:  # no LLM call: saves quota and cannot hallucinate
+        answer, model_used = abstain_message(info), "abstained-by-gate"
 
     return {
         "question": normalized_query,
@@ -120,5 +199,7 @@ def rag_run(query: str):
         "model": model_used,
         "contexts": [doc.page_content for doc in ranked_docs],
         "sources": [doc.metadata.get("source", "Unknown") for doc in ranked_docs],
+        "rerank_scores": [round(float(score), 4) for _, score in top],
+        "gate": info,
         "pipeline_stages": PIPELINE_STAGES,
     }

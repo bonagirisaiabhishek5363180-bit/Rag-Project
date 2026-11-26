@@ -1,0 +1,5 @@
+{
+  "run": "stair",
+  "wrong": ["q008", "q026", "q028", "q029", "q033"],
+  "note": "Labels produced by the audit agent from the 50-question review. Verify them yourself, then edit this list. Every id not listed is treated as 'should be answered'."
+}

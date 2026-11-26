@@ -1,4 +1,5 @@
 
+import os
 import json
 import sys
 import traceback
@@ -11,8 +12,15 @@ from datetime import datetime
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-DATASET_FILE = PROJECT_ROOT / "evaluation" / "golden_dataset_50.jsonl"
-RESULTS_FILE = PROJECT_ROOT / "evaluation" / "rag_results.json"
+DATASET_FILE = PROJECT_ROOT / "evaluation" / os.getenv("GOLDEN_DATASET", "golden_dataset_50_disambiguated.jsonl")
+# RAG_VARIANT=hybrid (baseline, keeps rag_results.json) | stair
+import os
+VARIANT = os.getenv("RAG_VARIANT", "hybrid")
+if VARIANT == "stair":
+    os.environ["USE_STAIR"] = "1"
+RESULTS_FILE = PROJECT_ROOT / "evaluation" / (
+    "rag_results.json" if VARIANT == "hybrid" else f"rag_results_{VARIANT}.json"
+)
 
 # Ensure root project directory is available for imports
 if str(PROJECT_ROOT) not in sys.path:
@@ -199,7 +207,8 @@ def run_full_dataset():
         try:
             # Run the existing RAG pipeline.
             # Retrieval and generation logic remain unchanged.
-            rag_output = rag_run(question)
+            srcs = [record["source_doc"]] if os.getenv("ORACLE_SCOPE") == "1" else None
+            rag_output = rag_run(question, sources=srcs)
 
             result = normalize_result(record, rag_output)
 
