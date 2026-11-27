@@ -93,10 +93,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
+            "media-src 'self' data: blob: https: *; "
             "img-src 'self' data: blob: https: *; "
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-            "font-src 'self' https://fonts.gstatic.com; "
+            "font-src 'self' https://fonts.gstatic.com data:; "
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+            "worker-src 'self' blob:; "
+            "child-src 'self' blob:; "
             "connect-src 'self' http://localhost:* http://127.0.0.1:* https:;"
         )
         if settings.APP_ENV == "production":
