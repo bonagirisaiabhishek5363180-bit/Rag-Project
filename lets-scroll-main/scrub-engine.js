@@ -196,27 +196,48 @@ function mountLetsScroll(container, config) {
   }
 
   function loadClip(s) {
-    // Under prefers-reduced-motion we never load the clips at all — the stills stay up
-    // and simply cross-dissolve as you scroll. No scrubbed video motion, no decode cost.
     if (reduce || s.loading || !s.clip) return;
     s.loading = true;
-    // Serve the lighter mobile encode on phones when one was provided.
     const url = (isMobile() && s.clipM) ? s.clipM : s.clip;
-    fetch(url).then(r => r.ok ? r.blob() : Promise.reject(new Error('404')))
+
+    const attachVideo = (srcUrl) => {
+      if (s.video) return;
+      const v = document.createElement('video');
+      v.className = 'sw-scene__video';
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = 'auto';
+      v.setAttribute('muted', '');
+      v.setAttribute('playsinline', '');
+      v.src = srcUrl;
+      v.addEventListener('loadedmetadata', () => {
+        s.ready = true;
+        s.el.classList.add('has-clip');
+        read();
+      }, { once: true });
+      v.addEventListener('loadeddata', () => {
+        s.el.classList.add('has-clip');
+        try { v.pause(); } catch (e) {}
+        if (userReady) primeVideo(v);
+      });
+      v.addEventListener('seeked', () => {
+        s.el.classList.add('has-clip');
+      });
+      s.el.appendChild(v);
+      s.video = v;
+      s.hasClip = true;
+    };
+
+    fetch(url)
+      .then(r => (r.ok ? r.blob() : Promise.reject(new Error('404'))))
       .then(blob => {
-        const v = document.createElement('video');
-        v.className = 'sw-scene__video';
-        v.muted = true; v.playsInline = true; v.preload = 'auto';
-        v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-        v.src = URL.createObjectURL(blob);
-        v.addEventListener('loadedmetadata', () => { s.ready = true; read(); });
-        // Reveal the video (hide the still poster) only once a real frame has
-        // painted — on iOS a seeked-but-never-played muted video stays blank, so
-        // hiding the still on metadata alone would flash an empty scene.
-        v.addEventListener('seeked', () => { s.el.classList.add('has-clip'); }, { once: true });
-        v.addEventListener('loadeddata', () => { try { v.pause(); } catch (e) {} if (userReady) primeVideo(v); });
-        s.el.appendChild(v); s.video = v; s.hasClip = true;
-      }).catch(() => { s.loading = false; });
+        const blobUrl = URL.createObjectURL(blob);
+        attachVideo(blobUrl);
+      })
+      .catch(() => {
+        // Fall back to direct URL (ensures file:// protocol or CORS environments still load videos)
+        attachVideo(url);
+      });
   }
 
   function read() {
@@ -271,19 +292,25 @@ function mountLetsScroll(container, config) {
   }
 
   function raf() {
-    const eps = isMobile() ? 0.02 : 0.008;   // coarser seek step on phones = fewer decodes
+    const eps = isMobile() ? 0.02 : 0.008;
     for (let i = 0; i < NSEG; i++) {
       const s = SEGMENTS[i];
       if (!s.hasClip || !s.ready || !s.video) continue;
-      // Never queue a seek while the decoder is still resolving the last one.
-      // On phones a fast flick would otherwise pile up seeks and freeze the clip;
-      // cur keeps lerping, so we snap to the latest target the moment it's free.
-      if (s.video.seeking) continue;
+
+      // Always interpolate virtual position smoothly towards scroll target
+      s.cur += (s.target - s.cur) * (reduce ? 1 : 0.25);
+
+      // Skip GPU seek if clip is offscreen or decoder is currently processing previous frame
       if (!s.visible && Math.abs(s.cur - s.target) < 0.002) continue;
-      s.cur += (s.target - s.cur) * (reduce ? 1 : 0.18);
+      if (s.video.seeking) continue;
+
       const dur = s.video.duration || 1;
       const t = clamp(s.cur, 0, 0.999) * dur;
-      if (Math.abs(s.video.currentTime - t) > eps) { try { s.video.currentTime = t; } catch (e) {} }
+      if (Math.abs(s.video.currentTime - t) > eps) {
+        try {
+          s.video.currentTime = t;
+        } catch (e) {}
+      }
     }
     requestAnimationFrame(raf);
   }

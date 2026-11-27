@@ -205,8 +205,8 @@ function mountLetsScroll(container, config) {
     s.loading = true;
     const url = (isMobile() && s.clipM) ? s.clipM : s.clip;
 
-    const attachVideo = (blob) => {
-      if (cancelled) return;
+    const attachVideo = (srcUrl) => {
+      if (cancelled || s.video) return;
       const v = document.createElement('video');
       v.className = 'sw-scene__video';
       v.muted = true;
@@ -214,12 +214,19 @@ function mountLetsScroll(container, config) {
       v.preload = 'auto';
       v.setAttribute('muted', '');
       v.setAttribute('playsinline', '');
-      v.src = URL.createObjectURL(blob);
-      v.addEventListener('loadedmetadata', () => { s.ready = true; read(); }, { once: true });
-      v.addEventListener('seeked', () => { s.el.classList.add('has-clip'); }, { once: true });
+      v.src = srcUrl;
+      v.addEventListener('loadedmetadata', () => {
+        s.ready = true;
+        s.el.classList.add('has-clip');
+        read();
+      }, { once: true });
       v.addEventListener('loadeddata', () => {
+        s.el.classList.add('has-clip');
         try { v.pause(); } catch (e) {}
         if (userReady) primeVideo(v);
+      });
+      v.addEventListener('seeked', () => {
+        s.el.classList.add('has-clip');
       });
       s.el.appendChild(v);
       s.video = v;
@@ -230,12 +237,16 @@ function mountLetsScroll(container, config) {
       attachVideo(CLIP_BLOB_CACHE.get(url));
     } else {
       fetch(url)
-        .then(r => r.ok ? r.blob() : Promise.reject(new Error('404')))
+        .then(r => (r.ok ? r.blob() : Promise.reject(new Error('404'))))
         .then(blob => {
-          CLIP_BLOB_CACHE.set(url, blob);
-          attachVideo(blob);
+          const blobUrl = URL.createObjectURL(blob);
+          CLIP_BLOB_CACHE.set(url, blobUrl);
+          attachVideo(blobUrl);
         })
-        .catch(() => { s.loading = false; });
+        .catch(() => {
+          // Direct URL fallback if fetch is blocked or fails
+          attachVideo(url);
+        });
     }
   }
 
@@ -293,21 +304,24 @@ function mountLetsScroll(container, config) {
 
   function raf() {
     if (cancelled) return;
-    const eps = isMobile() ? 0.03 : 0.015;
+    const eps = isMobile() ? 0.02 : 0.008;
     for (let i = 0; i < NSEG; i++) {
       const s = SEGMENTS[i];
       if (!s.hasClip || !s.ready || !s.video) continue;
 
-      // CRITICAL FIX: Only seek frames if the clip is actually visible!
-      // Seeking offscreen videos saturates the GPU video decoder queue and causes scroll lag.
-      if (!s.visible) continue;
+      // Always interpolate virtual position smoothly towards scroll target
+      s.cur += (s.target - s.cur) * (reduce ? 1 : 0.25);
+
+      // Skip GPU seek if clip is offscreen or decoder is currently processing previous frame
+      if (!s.visible && Math.abs(s.cur - s.target) < 0.002) continue;
       if (s.video.seeking) continue;
 
-      s.cur += (s.target - s.cur) * (reduce ? 1 : 0.36);
       const dur = s.video.duration || 1;
       const t = clamp(s.cur, 0, 0.999) * dur;
       if (Math.abs(s.video.currentTime - t) > eps) {
-        try { s.video.currentTime = t; } catch (e) {}
+        try {
+          s.video.currentTime = t;
+        } catch (e) {}
       }
     }
     rafId = requestAnimationFrame(raf);

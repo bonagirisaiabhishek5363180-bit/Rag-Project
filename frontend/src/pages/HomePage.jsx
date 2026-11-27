@@ -8,6 +8,7 @@ export default function HomePage() {
 
   useEffect(() => {
     document.body.className = '';
+    window.scrollTo(0, 0);
 
     let cleanupScroll = null;
     if (worldRef.current) {

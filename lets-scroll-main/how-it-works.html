@@ -113,6 +113,15 @@
 
   <script>
     const revealElements = document.querySelectorAll('.reveal-on-scroll');
+    const checkImmediate = () => {
+      revealElements.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          el.classList.add('is-visible');
+        }
+      });
+    };
+    checkImmediate();
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -120,8 +129,8 @@
         }
       });
     }, {
-      threshold: 0.1,
-      rootMargin: "0px 0px -50px 0px"
+      threshold: 0.05,
+      rootMargin: "0px 0px -20px 0px"
     });
     revealElements.forEach(el => revealObserver.observe(el));
 
