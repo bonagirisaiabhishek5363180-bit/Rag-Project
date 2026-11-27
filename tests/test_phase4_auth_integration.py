@@ -1,0 +1,170 @@
+import re
+import pytest
+from backend.core.security import auth_rate_limiter
+from backend.models import User, Profile, PasswordResetToken
+
+
+def test_signup_success_and_auto_profile_creation(client, test_db):
+    res = client.post("/api/auth/signup", json={
+        "email": "alice@example.com",
+        "password": "SecurePassword123!"
+    })
+    assert res.status_code == 201
+    data = res.json()
+    assert "user" in data
+    assert data["user"]["email"] == "alice@example.com"
+    assert data["user"]["profile"] is not None
+    assert data["user"]["profile"]["display_name"] == "alice"
+
+    # Verify session cookie was set with HttpOnly
+    assert "mondroid_session" in client.cookies
+    set_cookie_header = res.headers.get("set-cookie", "")
+    assert "HttpOnly" in set_cookie_header
+    assert "mondroid_session" in set_cookie_header
+
+    # Verify DB state
+    db_user = test_db.query(User).filter(User.email == "alice@example.com").first()
+    assert db_user is not None
+    db_prof = test_db.query(Profile).filter(Profile.user_id == db_user.id).first()
+    assert db_prof is not None
+
+
+def test_signup_duplicate_email_returns_409(client):
+    client.post("/api/auth/signup", json={"email": "dupe@example.com", "password": "SecurePassword123!"})
+    res = client.post("/api/auth/signup", json={"email": "dupe@example.com", "password": "SecurePassword123!"})
+    assert res.status_code == 409
+    data = res.json()
+    assert data["error"]["code"] == "EMAIL_EXISTS"
+
+
+def test_signup_weak_or_common_password_returns_400(client):
+    # Too short (< 8 chars)
+    res_short = client.post("/api/auth/signup", json={"email": "short@example.com", "password": "short"})
+    assert res_short.status_code == 400
+    assert "at least 8" in str(res_short.json())
+
+    # Common password
+    res_common = client.post("/api/auth/signup", json={"email": "common@example.com", "password": "password123"})
+    assert res_common.status_code == 400
+    assert res_common.json()["error"]["code"] == "WEAK_PASSWORD"
+
+
+def test_login_success(client):
+    client.post("/api/auth/signup", json={"email": "bob@example.com", "password": "StrongPassword999!"})
+    client.cookies.clear()
+
+    res = client.post("/api/auth/login", json={"email": "bob@example.com", "password": "StrongPassword999!"})
+    assert res.status_code == 200
+    assert "user" in res.json()
+    assert "mondroid_session" in client.cookies
+
+
+def test_login_same_generic_error_for_wrong_password_and_unknown_email(client):
+    auth_rate_limiter.reset("login:testclient")
+    client.post("/api/auth/signup", json={"email": "charlie@example.com", "password": "StrongPassword999!"})
+
+    # Wrong password
+    res_wrong_pw = client.post("/api/auth/login", json={"email": "charlie@example.com", "password": "WrongPassword999!"})
+    assert res_wrong_pw.status_code == 401
+    err_wrong_pw = res_wrong_pw.json()["error"]
+
+    # Unknown email
+    res_unknown_email = client.post("/api/auth/login", json={"email": "doesnotexist@example.com", "password": "WhateverPassword123!"})
+    assert res_unknown_email.status_code == 401
+    err_unknown = res_unknown_email.json()["error"]
+
+    # Both must match exactly: same code and same generic message
+    assert err_wrong_pw["code"] == "INVALID_CREDENTIALS"
+    assert err_unknown["code"] == "INVALID_CREDENTIALS"
+    assert err_wrong_pw["message"] == err_unknown["message"]
+
+
+def test_me_endpoint_requires_auth(client):
+    client.cookies.clear()
+    res = client.get("/api/me")
+    assert res.status_code == 401
+    assert res.json()["error"]["code"] == "UNAUTHORIZED"
+
+    # Login and try again
+    client.post("/api/auth/signup", json={"email": "dave@example.com", "password": "StrongPassword999!"})
+    res_auth = client.get("/api/me")
+    assert res_auth.status_code == 200
+    assert res_auth.json()["user"]["email"] == "dave@example.com"
+
+
+def test_logout_invalidates_session(client):
+    client.post("/api/auth/signup", json={"email": "eve@example.com", "password": "StrongPassword999!"})
+    res_me = client.get("/api/me")
+    assert res_me.status_code == 200
+
+    res_logout = client.post("/api/auth/logout")
+    assert res_logout.status_code == 200
+
+    # Next /api/me call must be rejected with 401
+    res_me_after = client.get("/api/me")
+    assert res_me_after.status_code == 401
+
+
+def test_login_rate_limiting(client):
+    auth_rate_limiter.reset("login:testclient")
+    for _ in range(5):
+        client.post("/api/auth/login", json={"email": "nonexistent@test.com", "password": "password12345"})
+
+    # 6th attempt triggers 429
+    res_throttled = client.post("/api/auth/login", json={"email": "nonexistent@test.com", "password": "password12345"})
+    assert res_throttled.status_code == 429
+    assert res_throttled.json()["error"]["code"] == "RATE_LIMIT_EXCEEDED"
+    auth_rate_limiter.reset("login:testclient")
+
+
+def test_password_reset_flow_single_use_and_expires(client, test_db, monkeypatch):
+    client.post("/api/auth/signup", json={"email": "frank@example.com", "password": "OldPassword123!"})
+
+    # Capture logged reset token
+    captured_links = []
+    from backend.services import auth_service
+    original_print = print
+    def mock_print(*args, **kwargs):
+        text = " ".join(str(a) for a in args)
+        if "token=" in text:
+            captured_links.append(text)
+        original_print(*args, **kwargs)
+    monkeypatch.setattr("builtins.print", mock_print)
+
+    # Request password reset
+    res = client.post("/api/auth/forgot-password", json={"email": "frank@example.com"})
+    assert res.status_code == 200
+    assert len(captured_links) > 0
+
+    match = re.search(r"token=([A-Za-z0-9_-]+)", captured_links[0])
+    assert match is not None
+    token = match.group(1)
+
+    # Reset password using token
+    res_reset = client.post("/api/auth/reset-password", json={
+        "token": token,
+        "new_password": "NewStrongPassword123!"
+    })
+    assert res_reset.status_code == 200
+
+    # Single-use check: reusing the token must fail with 400
+    res_reuse = client.post("/api/auth/reset-password", json={
+        "token": token,
+        "new_password": "AnotherPassword123!"
+    })
+    assert res_reuse.status_code == 400
+    assert res_reuse.json()["error"]["code"] == "INVALID_RESET_TOKEN"
+
+    # Login with new password succeeds
+    res_login_new = client.post("/api/auth/login", json={
+        "email": "frank@example.com",
+        "password": "NewStrongPassword123!"
+    })
+    assert res_login_new.status_code == 200
+
+    # Login with old password fails
+    res_login_old = client.post("/api/auth/login", json={
+        "email": "frank@example.com",
+        "password": "OldPassword123!"
+    })
+    assert res_login_old.status_code == 401

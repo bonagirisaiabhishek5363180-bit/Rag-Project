@@ -1,0 +1,195 @@
+import io
+import logging
+import os
+import uuid
+from datetime import datetime, timezone
+from typing import Optional, Tuple
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+from PIL import Image
+
+from backend.core.config import get_settings
+from backend.core.errors import (
+    AppError,
+    PayloadTooLargeError,
+    UnsupportedMediaTypeError,
+)
+
+logger = logging.getLogger("mondroid.storage")
+
+# In-memory mock storage for testing and offline environments
+_MOCK_STORAGE: dict[str, Tuple[bytes, str]] = {}
+
+
+def detect_image_type_from_magic_bytes(header: bytes) -> str:
+    """
+    Validates file format strictly by inspecting leading magic bytes.
+    Does NOT trust file extension or the client-supplied Content-Type header.
+    Rejects SVG and all non-(JPEG/PNG/WebP) formats with 415.
+    """
+    if len(header) < 12:
+        raise UnsupportedMediaTypeError("Uploaded file is too small or corrupt.")
+
+    # Reject XML / SVG immediately
+    lowered = header[:200].lower()
+    if b"<svg" in lowered or b"<?xml" in lowered or b"<!doctype svg" in lowered:
+        raise UnsupportedMediaTypeError("SVG files are not permitted for security reasons.")
+
+    # JPEG: starts with \xFF\xD8\xFF
+    if header.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+
+    # PNG: starts with \x89PNG\r\n\x1a\n
+    if header.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+
+    # WebP: RIFF at byte 0-4 and WEBP at byte 8-12
+    if header.startswith(b"RIFF") and header[8:12] == b"WEBP":
+        return "image/webp"
+
+    raise UnsupportedMediaTypeError(
+        "Invalid image format. Only JPEG, PNG, and WebP images are permitted."
+    )
+
+
+def process_and_optimize_avatar(raw_bytes: bytes, max_size_bytes: int = 2 * 1024 * 1024) -> Tuple[bytes, str, int]:
+    """
+    1. Checks file size (max 2 MB -> 413)
+    2. Validates magic bytes (JPEG/PNG/WebP only -> 415)
+    3. Re-encodes to WebP at max 512x512
+    4. Strips EXIF metadata
+    5. Never touches local disk (all in-memory)
+    """
+    if len(raw_bytes) > max_size_bytes:
+        raise PayloadTooLargeError(
+            f"Avatar file exceeds the maximum allowed size of {max_size_bytes // (1024 * 1024)} MB."
+        )
+
+    # Magic bytes check
+    detect_image_type_from_magic_bytes(raw_bytes[:32])
+
+    try:
+        # Open in Pillow from in-memory buffer
+        img = Image.open(io.BytesIO(raw_bytes))
+        img.load()  # Force decode into memory
+    except Exception as e:
+        raise UnsupportedMediaTypeError(f"Corrupt or invalid image data: {str(e)}")
+
+    # Convert modes like P or CMYK to RGBA/RGB
+    if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+        converted = img.convert("RGBA")
+    else:
+        converted = img.convert("RGB")
+
+    # Resize to max 512x512 while preserving aspect ratio
+    max_dim = 512
+    if converted.width > max_dim or converted.height > max_dim:
+        converted.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+
+    # Strip EXIF by pasting into fresh image object
+    clean_image = Image.new(converted.mode, converted.size)
+    clean_image.paste(converted)
+
+    out_buffer = io.BytesIO()
+    # Save as WebP
+    clean_image.save(out_buffer, format="WEBP", quality=85, method=6)
+    webp_bytes = out_buffer.getvalue()
+
+    return webp_bytes, "image/webp", len(webp_bytes)
+
+
+def get_s3_client():
+    settings = get_settings()
+    if not settings.STORAGE_ACCESS_KEY_ID or not settings.STORAGE_SECRET_ACCESS_KEY:
+        # Return None to signal in-memory fallback
+        return None
+
+    cfg = Config(
+        signature_version="s3v4",
+        retries={"max_attempts": 3, "mode": "standard"},
+    )
+    return boto3.client(
+        "s3",
+        region_name=settings.STORAGE_REGION,
+        endpoint_url=settings.STORAGE_ENDPOINT_URL,
+        aws_access_key_id=settings.STORAGE_ACCESS_KEY_ID,
+        aws_secret_access_key=settings.STORAGE_SECRET_ACCESS_KEY,
+        config=cfg,
+    )
+
+
+def upload_object(key: str, data: bytes, content_type: str = "image/webp"):
+    """Uploads object bytes directly to S3 / Neon Object Storage (or in-memory mock)."""
+    settings = get_settings()
+    client = get_s3_client()
+
+    if client and settings.STORAGE_BUCKET:
+        client.put_object(
+            Bucket=settings.STORAGE_BUCKET,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+        )
+    else:
+        # In-memory mock storage (for local dev without S3 or for unit tests)
+        _MOCK_STORAGE[key] = (data, content_type)
+
+
+def delete_object(key: Optional[str]):
+    """Deletes object from storage."""
+    if not key:
+        return
+    settings = get_settings()
+    client = get_s3_client()
+
+    if client and settings.STORAGE_BUCKET:
+        try:
+            client.delete_object(Bucket=settings.STORAGE_BUCKET, Key=key)
+        except Exception as e:
+            logger.warning(f"Failed to delete S3 object {key}: {e}")
+    else:
+        _MOCK_STORAGE.pop(key, None)
+
+
+def get_object_bytes(key: str) -> Optional[Tuple[bytes, str]]:
+    """Retrieves object bytes and content-type."""
+    settings = get_settings()
+    client = get_s3_client()
+
+    if client and settings.STORAGE_BUCKET:
+        try:
+            resp = client.get_object(Bucket=settings.STORAGE_BUCKET, Key=key)
+            return resp["Body"].read(), resp.get("ContentType", "image/webp")
+        except Exception:
+            return None
+    else:
+        return _MOCK_STORAGE.get(key)
+
+
+def get_avatar_url(key: Optional[str]) -> Optional[str]:
+    """
+    Generates the avatar read URL.
+    Never stores signed URLs in the database because they expire.
+    """
+    if not key:
+        return None
+
+    settings = get_settings()
+    if settings.STORAGE_PUBLIC_URL_BASE:
+        return f"{settings.STORAGE_PUBLIC_URL_BASE.rstrip('/')}/{key}"
+
+    client = get_s3_client()
+    if client and settings.STORAGE_BUCKET:
+        try:
+            # Generate short-lived presigned URL (1 hour)
+            return client.generate_presigned_url(
+                "get_object",
+                Params={"Bucket": settings.STORAGE_BUCKET, "Key": key},
+                ExpiresIn=3600,
+            )
+        except Exception as e:
+            logger.warning(f"Error generating presigned URL for {key}: {e}")
+
+    # Fallback to local streaming endpoint
+    return f"/api/profile/avatar/view?key={key}"

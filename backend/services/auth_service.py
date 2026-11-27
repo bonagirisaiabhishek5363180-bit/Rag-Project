@@ -1,0 +1,273 @@
+import hashlib
+import logging
+import secrets
+from datetime import datetime, timedelta, timezone
+from typing import Optional, Tuple
+from sqlalchemy.orm import Session as DBSession
+from backend.core.config import get_settings
+from backend.core.errors import (
+    AppError,
+    ConflictError,
+    UnauthorizedError,
+    RateLimitExceededError,
+)
+from backend.core.security import (
+    auth_rate_limiter,
+    hash_password,
+    validate_password_strength,
+    verify_password,
+)
+from backend.models import User, Session, PasswordResetToken, Profile
+
+logger = logging.getLogger("mondroid.auth")
+
+
+def ensure_profile(db: DBSession, user: User) -> Profile:
+    """Ensures a profile row exists for the given user, creating one safely if missing."""
+    if user.profile:
+        return user.profile
+
+    # Look up directly in case relation cache is stale
+    profile = db.query(Profile).filter(Profile.user_id == user.id).first()
+    if profile:
+        return profile
+
+    profile = Profile(
+        user_id=user.id,
+        display_name=user.email.split("@")[0],
+        bio="",
+    )
+    db.add(profile)
+    db.commit()
+    db.refresh(profile)
+    return profile
+
+
+def create_user_session(db: DBSession, user: User) -> str:
+    """Generates a cryptographically secure session token and persists the session."""
+    settings = get_settings()
+    session_token = secrets.token_urlsafe(32)
+    expires_at = datetime.now(timezone.utc) + timedelta(days=settings.SESSION_EXPIRY_DAYS)
+
+    session = Session(
+        user_id=user.id,
+        session_token=session_token,
+        expires_at=expires_at,
+    )
+    db.add(session)
+    db.commit()
+    return session_token
+
+
+def signup_user(db: DBSession, email: str, password: str) -> Tuple[User, str]:
+    """
+    Registers a new user:
+    - Enforces password strength rules
+    - Checks email uniqueness
+    - Automatically creates profile row in the same transaction
+    - Creates and returns initial session token
+    """
+    email_clean = email.strip().lower()
+
+    # Validate password rules
+    is_valid, err_msg = validate_password_strength(password)
+    if not is_valid:
+        raise AppError(code="WEAK_PASSWORD", message=err_msg, status_code=400)
+
+    # Check for duplicate email
+    existing = db.query(User).filter(User.email == email_clean).first()
+    if existing:
+        raise ConflictError(code="EMAIL_EXISTS", message="A user with this email address already exists.")
+
+    hashed_pw = hash_password(password)
+
+    # Create User + Profile + Session in a single transaction
+    user = User(
+        email=email_clean,
+        hashed_password=hashed_pw,
+        email_verified=False,
+    )
+    db.add(user)
+    db.flush()  # generates user.id
+
+    # Automatically create profile
+    profile = Profile(
+        user_id=user.id,
+        display_name=email_clean.split("@")[0],
+        bio="",
+    )
+    db.add(profile)
+
+    # Create session
+    settings = get_settings()
+    session_token = secrets.token_urlsafe(32)
+    expires_at = datetime.now(timezone.utc) + timedelta(days=settings.SESSION_EXPIRY_DAYS)
+    session = Session(
+        user_id=user.id,
+        session_token=session_token,
+        expires_at=expires_at,
+    )
+    db.add(session)
+
+    db.commit()
+    db.refresh(user)
+
+    return user, session_token
+
+
+def login_user(db: DBSession, email: str, password: str, client_ip: str) -> Tuple[User, str]:
+    """
+    Authenticates a user:
+    - Enforces rate limiting
+    - Returns the EXACT SAME generic error for unknown email and wrong password
+    - Generates new session token
+    """
+    settings = get_settings()
+    rate_key = f"login:{client_ip}"
+    auth_rate_limiter.check_rate_limit(
+        key=rate_key,
+        max_attempts=settings.LOGIN_RATE_LIMIT_MAX_ATTEMPTS,
+        window_seconds=settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS,
+    )
+
+    email_clean = email.strip().lower()
+    user = db.query(User).filter(User.email == email_clean).first()
+
+    # Generic error message regardless of whether user exists or password was wrong
+    generic_err = "Invalid email or password."
+
+    if not user:
+        raise UnauthorizedError(code="INVALID_CREDENTIALS", message=generic_err)
+
+    if not verify_password(password, user.hashed_password):
+        raise UnauthorizedError(code="INVALID_CREDENTIALS", message=generic_err)
+
+    # Reset rate limit on success
+    auth_rate_limiter.reset(rate_key)
+
+    # Ensure profile row exists
+    ensure_profile(db, user)
+
+    session_token = create_user_session(db, user)
+    return user, session_token
+
+
+def logout_user(db: DBSession, session_token: Optional[str]):
+    """Invalidates the session token in the database."""
+    if not session_token:
+        return
+    db.query(Session).filter(Session.session_token == session_token).delete()
+    db.commit()
+
+
+def get_user_from_session_token(db: DBSession, session_token: Optional[str]) -> Optional[User]:
+    """Validates session token and returns the user if active and unexpired."""
+    if not session_token:
+        return None
+
+    now = datetime.now(timezone.utc)
+    session = db.query(Session).filter(
+        Session.session_token == session_token,
+        Session.expires_at > now
+    ).first()
+
+    if not session:
+        return None
+
+    user = db.query(User).filter(User.id == session.user_id).first()
+    if user:
+        ensure_profile(db, user)
+    return user
+
+
+def request_password_reset(db: DBSession, email: str, client_ip: str) -> bool:
+    """
+    Generates a single-use password reset token.
+    In development, prints the reset link directly to the console.
+    """
+    settings = get_settings()
+    rate_key = f"reset:{client_ip}"
+    auth_rate_limiter.check_rate_limit(
+        key=rate_key,
+        max_attempts=settings.LOGIN_RATE_LIMIT_MAX_ATTEMPTS,
+        window_seconds=settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS,
+    )
+
+    email_clean = email.strip().lower()
+    user = db.query(User).filter(User.email == email_clean).first()
+    if not user:
+        # Return True silently to prevent user enumeration attacks
+        return True
+
+    # Invalidate previous unused reset tokens for this user
+    db.query(PasswordResetToken).filter(
+        PasswordResetToken.user_id == user.id,
+        PasswordResetToken.used == False
+    ).delete()
+
+    raw_token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
+
+    reset_record = PasswordResetToken(
+        user_id=user.id,
+        token_hash=token_hash,
+        expires_at=expires_at,
+        used=False,
+    )
+    db.add(reset_record)
+    db.commit()
+
+    reset_link = f"{settings.FRONTEND_ORIGIN.split(',')[0].strip()}/reset-password?token={raw_token}"
+    print(f"\n[DEV AUTH] ===================================================================")
+    print(f"[DEV AUTH] Password Reset Request for: {email_clean}")
+    print(f"[DEV AUTH] Reset Link (Single-use, expires in 1h): {reset_link}")
+    print(f"[DEV AUTH] ===================================================================\n")
+    logger.info(f"[DEV AUTH] Password reset link generated for {email_clean}")
+
+    return True
+
+
+def perform_password_reset(db: DBSession, raw_token: str, new_password: str) -> User:
+    """
+    Verifies single-use reset token and updates password.
+    Invalidates the token and revokes all existing sessions.
+    """
+    is_valid, err_msg = validate_password_strength(new_password)
+    if not is_valid:
+        raise AppError(code="WEAK_PASSWORD", message=err_msg, status_code=400)
+
+    token_hash = hashlib.sha256(raw_token.strip().encode("utf-8")).hexdigest()
+    now = datetime.now(timezone.utc)
+
+    reset_record = db.query(PasswordResetToken).filter(
+        PasswordResetToken.token_hash == token_hash,
+        PasswordResetToken.used == False,
+        PasswordResetToken.expires_at > now
+    ).first()
+
+    if not reset_record:
+        raise AppError(
+            code="INVALID_RESET_TOKEN",
+            message="The password reset link is invalid or has expired. Please request a new one.",
+            status_code=400
+        )
+
+    user = db.query(User).filter(User.id == reset_record.user_id).first()
+    if not user:
+        raise AppError(code="USER_NOT_FOUND", message="User account not found.", status_code=404)
+
+    # 1. Update password
+    user.hashed_password = hash_password(new_password)
+    user.updated_at = now
+
+    # 2. Mark token used
+    reset_record.used = True
+
+    # 3. Invalidate all active sessions for this user for security
+    db.query(Session).filter(Session.user_id == user.id).delete()
+
+    db.commit()
+    db.refresh(user)
+
+    return user

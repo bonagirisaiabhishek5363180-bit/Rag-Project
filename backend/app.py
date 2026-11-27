@@ -69,4 +69,10 @@ def create_app(strict_env_validation: bool = True) -> FastAPI:
             "environment": settings.APP_ENV,
         }
 
+    # 6. Include Auth and Profile API Routers
+    from backend.routes.auth import router as auth_router
+    from backend.routes.profile import router as profile_router
+    app.include_router(auth_router)
+    app.include_router(profile_router)
+
     return app
