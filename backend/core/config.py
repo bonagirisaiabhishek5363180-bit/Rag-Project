@@ -88,7 +88,17 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins(self) -> List[str]:
-        return [o.strip() for o in self.FRONTEND_ORIGIN.split(",") if o.strip()]
+        origins = [o.strip() for o in self.FRONTEND_ORIGIN.split(",") if o.strip()]
+        defaults = [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+        ]
+        for d in defaults:
+            if d not in origins:
+                origins.append(d)
+        return origins
 
     def validate_runtime_env(self, strict: bool = True):
         """

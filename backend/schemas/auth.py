@@ -25,6 +25,7 @@ class OAuthSyncRequest(BaseModel):
     email: EmailStr = Field(..., description="OAuth user email address")
     name: Optional[str] = Field(None, description="OAuth display name")
     avatar_url: Optional[str] = Field(None, description="OAuth avatar image URL")
+    neon_token: Optional[str] = Field(None, description="Neon Auth session token or JWT for validation")
 
 
 class ProfileResponse(BaseModel):

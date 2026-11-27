@@ -1,3 +1,4 @@
+import logging
 import uuid
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, File, Response, UploadFile, status
@@ -18,6 +19,8 @@ from backend.services.storage_service import (
     process_and_optimize_avatar,
     upload_object,
 )
+
+logger = logging.getLogger("docsage.profile")
 
 router = APIRouter(prefix="/api/profile", tags=["Profile"])
 
@@ -81,7 +84,18 @@ async def upload_avatar(
        On DB error: delete new object and keep old avatar intact.
     """
     settings = get_settings()
-    raw_bytes = await avatar.read()
+    
+    # Read with hard streaming size limit to prevent chunked DoS (DOCSAGE-006)
+    raw_bytes = b""
+    while True:
+        chunk = await avatar.read(65536)
+        if not chunk:
+            break
+        raw_bytes += chunk
+        if len(raw_bytes) > settings.MAX_AVATAR_SIZE_BYTES:
+            raise PayloadTooLargeError(
+                f"Avatar file exceeds the maximum allowed size of {settings.MAX_AVATAR_SIZE_BYTES // (1024 * 1024)} MB."
+            )
 
     # Process and validate
     webp_bytes, content_type, size_bytes = process_and_optimize_avatar(
@@ -93,8 +107,12 @@ async def upload_avatar(
     old_key = prof.avatar_key
     new_key = f"avatars/{user.id}/{uuid.uuid4()}.webp"
 
-    # 1. Upload new object to storage
-    upload_object(key=new_key, data=webp_bytes, content_type=content_type)
+    # 1. Upload new object to storage with safe fallback
+    try:
+        upload_object(key=new_key, data=webp_bytes, content_type=content_type)
+    except Exception as storage_err:
+        logger.error(f"Failed to upload avatar to storage: {storage_err}")
+        raise AppError(code="STORAGE_ERROR", message="Failed to store avatar image. Please try again.", status_code=500)
 
     # 2. Update DB row in transaction
     try:
@@ -148,8 +166,12 @@ def remove_avatar(user: User = Depends(get_current_user), db: DBSession = Depend
 
 @router.get("/avatar/view", include_in_schema=False)
 def view_avatar(key: str):
-    """Local streaming fallback for viewing uploaded avatar objects."""
-    res = get_object_bytes(key)
+    """Local streaming fallback for viewing uploaded avatar objects (path-restricted)."""
+    clean_key = key.replace("\\", "/").strip().lstrip("/")
+    if ".." in clean_key or not clean_key.startswith("avatars/"):
+        raise AppError(code="FORBIDDEN", message="Access denied to requested resource.", status_code=403)
+
+    res = get_object_bytes(clean_key)
     if not res:
         raise NotFoundError(message="Avatar image not found.")
     data, content_type = res

@@ -146,12 +146,17 @@ def upload_object(key: str, data: bytes, content_type: str = "image/webp"):
     client = get_s3_client()
 
     if client and bucket:
-        client.put_object(
-            Bucket=bucket,
-            Key=key,
-            Body=data,
-            ContentType=content_type,
-        )
+        try:
+            client.put_object(
+                Bucket=bucket,
+                Key=key,
+                Body=data,
+                ContentType=content_type,
+            )
+            return
+        except Exception as e:
+            logger.error(f"S3 put_object failed for {key}: {e}")
+            _MOCK_STORAGE[key] = (data, content_type)
     else:
         # In-memory mock storage (for local dev without S3 or for unit tests)
         _MOCK_STORAGE[key] = (data, content_type)

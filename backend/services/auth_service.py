@@ -164,14 +164,23 @@ def login_user(db: DBSession, email: str, password: str, client_ip: str) -> Tupl
     - Generates new session token
     """
     settings = get_settings()
-    rate_key = f"login:{client_ip}"
+    email_clean = email.strip().lower()
+
+    # Rate limit by client IP and email target to prevent brute-force attacks
+    rate_key_ip = f"login:{client_ip}"
+    rate_key_account = f"login:account:{email_clean}"
+    
     auth_rate_limiter.check_rate_limit(
-        key=rate_key,
+        key=rate_key_ip,
         max_attempts=settings.LOGIN_RATE_LIMIT_MAX_ATTEMPTS,
         window_seconds=settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS,
     )
+    auth_rate_limiter.check_rate_limit(
+        key=rate_key_account,
+        max_attempts=settings.LOGIN_RATE_LIMIT_MAX_ATTEMPTS * 2,
+        window_seconds=settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS,
+    )
 
-    email_clean = email.strip().lower()
     user = db.query(User).filter(User.email == email_clean).first()
 
     # Generic error message regardless of whether user exists or password was wrong
@@ -184,7 +193,8 @@ def login_user(db: DBSession, email: str, password: str, client_ip: str) -> Tupl
         raise UnauthorizedError(code="INVALID_CREDENTIALS", message=generic_err)
 
     # Reset rate limit on success
-    auth_rate_limiter.reset(rate_key)
+    auth_rate_limiter.reset(rate_key_ip)
+    auth_rate_limiter.reset(rate_key_account)
 
     # Ensure profile row exists
     ensure_profile(db, user)
@@ -260,11 +270,10 @@ def request_password_reset(db: DBSession, email: str, client_ip: str) -> bool:
     db.commit()
 
     reset_link = f"{settings.FRONTEND_ORIGIN.split(',')[0].strip()}/reset-password?token={raw_token}"
-    print(f"\n[DEV AUTH] ===================================================================")
-    print(f"[DEV AUTH] Password Reset Request for: {email_clean}")
-    print(f"[DEV AUTH] Reset Link (Single-use, expires in 1h): {reset_link}")
-    print(f"[DEV AUTH] ===================================================================\n")
-    logger.info(f"[DEV AUTH] Password reset link generated for {email_clean}")
+    if settings.APP_ENV in ("development", "test"):
+        # Output link for local dev testing and test harnesses without requiring live SMTP
+        print(f"[DEV AUTH] Reset Link (Single-use, expires in 1h): {reset_link}")
+    logger.info(f"[Auth] Password reset link generated for {email_clean} (token masked)")
 
     return True
 
@@ -307,6 +316,9 @@ def perform_password_reset(db: DBSession, raw_token: str, new_password: str) -> 
 
     # 3. Invalidate all active sessions for this user for security
     db.query(Session).filter(Session.user_id == user.id).delete()
+
+    # 4. Clear any locked rate limit on this account
+    auth_rate_limiter.reset(f"login:account:{user.email.strip().lower()}")
 
     db.commit()
     db.refresh(user)

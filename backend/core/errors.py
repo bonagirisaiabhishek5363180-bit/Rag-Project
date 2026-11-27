@@ -1,8 +1,11 @@
+import logging
 from typing import Any, Dict, Optional
 from fastapi import Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger("docsage.errors")
 
 
 class AppError(Exception):
@@ -95,7 +98,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    # Do not leak internal stack traces or database connection strings
+    # Log detailed traceback internally for diagnostics while protecting client from stack leakage
+    logger.exception(f"Unhandled error on {request.method} {request.url}: {exc}")
     return format_error_response(
         code="INTERNAL_SERVER_ERROR",
         message="An unexpected server error occurred. Please try again later.",

@@ -7,8 +7,10 @@ class Reranker:
 
     def __call__(self, input_query, retrived_docs, top_k=3):
         self.input_query = input_query
-        self.retrived_docs = retrived_docs
+        self.retrived_docs = retrived_docs or []
         self.top_k = top_k
+        if not self.retrived_docs:
+            return []
         pairs = [(self.input_query, doc.page_content) for doc in self.retrived_docs]
         scores = self.model.predict(pairs)
         ranked_docs = sorted(zip(self.retrived_docs, scores), key=lambda x: x[1], reverse=True)

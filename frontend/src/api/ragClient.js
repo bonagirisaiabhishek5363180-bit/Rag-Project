@@ -3,6 +3,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 export async function askQuestion(query) {
   const response = await fetch(`${API_BASE_URL}/api/query`, {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
     },

@@ -30,13 +30,16 @@ if __name__ == "__main__" and ("--check" in sys.argv or "--wait" in sys.argv):
         sys.exit(0 if wait_for_server() else 1)
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, UploadFile, File
+from typing import Optional
+from fastapi import FastAPI, HTTPException, UploadFile, File, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from backend.app import create_app
 from backend.core.config import get_settings
+from backend.models import User
+from backend.routes.auth import get_current_user, get_optional_user
 
 
 # ==============================================================================
@@ -104,7 +107,7 @@ app = create_app(strict_env_validation=False, lifespan=server_lifespan)
 
 
 @app.post("/api/query", response_model=QueryResponse, tags=["RAG Engine"])
-def handle_query(req: QueryRequest):
+def handle_query(req: QueryRequest, current_user: Optional[User] = Depends(get_optional_user)):
     if not req.query or not req.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty.")
     try:
@@ -130,7 +133,7 @@ MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
 
 
 @app.get("/api/documents", tags=["RAG Documents"])
-def list_documents():
+def list_documents(current_user: Optional[User] = Depends(get_optional_user)):
     sources_dir = Path(__file__).resolve().parent / "sources"
     docs = []
     if sources_dir.exists():
@@ -148,7 +151,7 @@ def list_documents():
         from retrieval.vector_search import vector_db
         total_chunks = vector_db._collection.count()
     except Exception:
-        total_chunks = 815
+        total_chunks = 0
 
     return {
         "documents": docs,
@@ -157,11 +160,19 @@ def list_documents():
 
 
 @app.post("/api/upload", tags=["RAG Ingestion"])
-async def upload_document(file: UploadFile = File(...)):
+async def upload_document(
+    file: UploadFile = File(...),
+    current_user: Optional[User] = Depends(get_optional_user),
+):
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file provided.")
 
-    ext = Path(file.filename).suffix.lower()
+    # Strictly sanitize filename to prevent directory traversal (DOCSAGE-002)
+    safe_name = Path(file.filename).name.strip()
+    if not safe_name or safe_name in (".", "..") or ".." in safe_name or "/" in safe_name or "\\" in safe_name:
+        raise HTTPException(status_code=400, detail="Invalid filename.")
+
+    ext = Path(safe_name).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
         allowed_list = ", ".join(sorted(ALLOWED_EXTENSIONS.keys()))
         raise HTTPException(
@@ -169,26 +180,35 @@ async def upload_document(file: UploadFile = File(...)):
             detail=f"Unsupported file type '{ext}'. Allowed types: {allowed_list}",
         )
 
-    content = await file.read()
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=413,
-            detail=f"File size exceeds maximum allowed size of {MAX_FILE_SIZE // (1024 * 1024)} MB.",
-        )
+    # Read streaming body in chunks to strictly enforce 25 MB cap on chunked encoding (DOCSAGE-006)
+    content = b""
+    while True:
+        chunk = await file.read(65536)
+        if not chunk:
+            break
+        content += chunk
+        if len(content) > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File size exceeds maximum allowed size of {MAX_FILE_SIZE // (1024 * 1024)} MB.",
+            )
+
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
-    # 1. Save locally to sources directory
+    # 1. Save locally to sources directory with path containment check
     sources_dir = Path(__file__).resolve().parent / "sources"
     sources_dir.mkdir(exist_ok=True)
-    dest_path = sources_dir / file.filename
+    dest_path = (sources_dir / safe_name).resolve()
+    if not dest_path.is_relative_to(sources_dir.resolve()):
+        raise HTTPException(status_code=400, detail="Access denied: path traversal detected.")
     dest_path.write_bytes(content)
 
-    # 2. Upload to Neon Object Storage bucket
+    # 2. Upload to Neon Object Storage bucket using sanitized safe_name
     try:
         from backend.services.storage_service import upload_object
         content_type = file.content_type or ALLOWED_EXTENSIONS.get(ext) or "application/octet-stream"
-        upload_object(f"documents/{file.filename}", content, content_type)
+        upload_object(f"documents/{safe_name}", content, content_type)
     except Exception as e:
         print(f"[Upload] Storage upload notice: {e}")
 
@@ -229,7 +249,7 @@ async def upload_document(file: UploadFile = File(...)):
 
         return {
             "success": True,
-            "name": file.filename,
+            "name": safe_name,
             "type": ext.lstrip("."),
             "description": f"Indexed repository file ({len(chunks)} chunks)",
             "meta": f"{len(parsed_docs)} pages • {len(chunks)} chunks",
@@ -243,13 +263,18 @@ async def upload_document(file: UploadFile = File(...)):
 
 
 @app.delete("/api/documents/{filename}", tags=["RAG Documents"])
-def delete_document(filename: str):
-    safe_filename = Path(filename).name
-    if not safe_filename or safe_filename in (".", ".."):
+def delete_document(
+    filename: str,
+    current_user: Optional[User] = Depends(get_optional_user),
+):
+    safe_filename = Path(filename).name.strip()
+    if not safe_filename or safe_filename in (".", "..") or ".." in safe_filename or "/" in safe_filename or "\\" in safe_filename:
         raise HTTPException(status_code=400, detail="Invalid filename.")
 
     sources_dir = Path(__file__).resolve().parent / "sources"
-    local_file = sources_dir / safe_filename
+    local_file = (sources_dir / safe_filename).resolve()
+    if not local_file.is_relative_to(sources_dir.resolve()):
+        raise HTTPException(status_code=400, detail="Access denied: path traversal detected.")
     file_existed = False
     if local_file.is_file():
         try:

@@ -6,7 +6,7 @@ from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 from backend.core.config import get_settings
-from backend.core.errors import RateLimitExceededError
+from backend.core.errors import PayloadTooLargeError, RateLimitExceededError
 
 
 # 100 Most common passwords according to security datasets
@@ -22,14 +22,26 @@ COMMON_PASSWORDS = {
 def validate_password_strength(password: str) -> Tuple[bool, str]:
     """
     Enforces password rules:
-    - Minimum 8 characters
+    - Minimum 8 characters (at least 10 recommended)
+    - Must contain at least one digit or special symbol
     - Not in list of most common dictionary passwords
+    - No simple repeating characters
     """
     if not password or len(password) < 8:
         return False, "Password must be at least 8 characters in length."
     
     if password.lower() in COMMON_PASSWORDS:
         return False, "This password is too common and easily guessed. Please choose a more secure password."
+
+    # Must contain at least one digit or symbol
+    has_digit = any(c.isdigit() for c in password)
+    has_symbol = any(not c.isalnum() for c in password)
+    if not (has_digit or has_symbol):
+        return False, "Password must contain at least one number or special character."
+
+    # Reject trivial repeating strings like "11111111" or "aaaaaaaa"
+    if len(set(password)) < 3:
+        return False, "Password cannot consist of repeating characters."
 
     return True, ""
 
@@ -97,7 +109,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "img-src 'self' data: blob: https: *; "
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com data:; "
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+            "script-src 'self' 'unsafe-inline'; "
             "worker-src 'self' blob:; "
             "child-src 'self' blob:; "
             "connect-src 'self' http://localhost:* http://127.0.0.1:* https:;"
@@ -131,6 +143,27 @@ class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
                     )
             except ValueError:
                 pass
+        elif request.method in ("POST", "PUT", "PATCH"):
+            # Enforce limit for chunked transfer encoding where Content-Length is omitted
+            transfer_encoding = request.headers.get("transfer-encoding", "").lower()
+            if "chunked" in transfer_encoding:
+                received = 0
+                original_receive = request._receive
+
+                async def limited_receive():
+                    nonlocal received
+                    message = await original_receive()
+                    if message.get("type") == "http.request":
+                        body = message.get("body", b"")
+                        received += len(body)
+                        if received > self.max_size_bytes:
+                            raise PayloadTooLargeError(
+                                f"Chunked request payload exceeded limit of {self.max_size_bytes} bytes."
+                            )
+                    return message
+
+                request._receive = limited_receive
+
         return await call_next(request)
 
 

@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 
 :: -----------------------------------------------------------------------------
@@ -32,38 +32,40 @@ if "%PYTHON%"=="" (
 cls
 echo =====================================================================
 echo                     DocSage Full-Stack Platform
-echo          (FastAPI Backend + Vite/React + Neon Postgres + RAG)
+echo     (FastAPI Server + React 18 / Vite + Neon Postgres + STAIR RAG)
 echo =====================================================================
 echo.
 echo   1. Start Full-Stack App (Production Server at http://127.0.0.1:8000)
 echo   2. Start Dev Environment (Backend API :8000 + Vite Dev Server :5173)
-echo   3. Run System Diagnostic Check (scripts.doctor)
-echo   4. Apply Database Migrations (scripts.migrate)
-echo   5. Interactive RAG Terminal CLI (predict.py)
-echo   6. Start Original HTML Website (lets-scroll-main)
+echo   3. Run All Automated Tests (Backend Pytest + Frontend Vitest)
+echo   4. Run System Diagnostic Check (scripts.doctor)
+echo   5. Apply Database Migrations (scripts.migrate)
+echo   6. Interactive RAG Terminal CLI (predict.py)
 echo   7. Rebuild Frontend Production Bundle (npm run build)
-echo   8. Exit
+echo   8. Start Original HTML Website (lets-scroll-main at :8080)
+echo   9. Exit
 echo.
 echo =====================================================================
 set "choice="
 if not "%~1"=="" (
     set "choice=%~1"
 ) else (
-    set /p "choice=Choose an option (1-8): "
+    set /p "choice=Choose an option (1-9): "
 )
 
 if "%choice%"=="" goto menu
 if "%choice%"=="1" goto fullstack_app
 if "%choice%"=="2" goto dev_mode
-if "%choice%"=="3" goto run_doctor
-if "%choice%"=="4" goto run_migrate
-if "%choice%"=="5" goto run_rag_cli
-if "%choice%"=="6" goto original_site
+if "%choice%"=="3" goto run_tests
+if "%choice%"=="4" goto run_doctor
+if "%choice%"=="5" goto run_migrate
+if "%choice%"=="6" goto run_rag_cli
 if "%choice%"=="7" goto rebuild_frontend
-if "%choice%"=="8" exit /b 0
+if "%choice%"=="8" goto original_site
+if "%choice%"=="9" exit /b 0
 
 echo.
-echo Invalid choice "%choice%". Please enter a number between 1 and 8.
+echo Invalid choice "%choice%". Please enter a number between 1 and 9.
 ping 127.0.0.1 -n 2 >nul
 goto menu
 
@@ -97,7 +99,6 @@ start "DocSage Server" /D "%~dp0" cmd /k ""%PYTHON%" "%~dp0server.py""
 
 echo Waiting for server to become ready at http://127.0.0.1:8000 ...
 "%PYTHON%" "%~dp0server.py" --wait
-
 if errorlevel 1 (
     echo.
     echo [WARN] Server took longer than expected to report healthy.
@@ -136,7 +137,40 @@ if not "%~1"=="" exit /b 0
 goto menu
 
 :: -----------------------------------------------------------------------------
-:: 3. Run System Diagnostic
+:: 3. Run Automated Tests
+:: -----------------------------------------------------------------------------
+:run_tests
+echo.
+echo =====================================================================
+echo            Running Full Test Suite (Backend + Frontend)
+echo =====================================================================
+echo.
+echo [1/2] Running Backend Pytest Suite (43 tests)...
+"%PYTHON%" -m pytest tests/ -v --tb=short
+if errorlevel 1 (
+    echo.
+    echo [WARN] Some backend tests encountered failures.
+) else (
+    echo.
+    echo [SUCCESS] All backend integration tests passed!
+)
+echo.
+echo [2/2] Running Frontend Vitest Suite...
+call npm test --prefix frontend
+if errorlevel 1 (
+    echo.
+    echo [WARN] Some frontend tests encountered failures.
+) else (
+    echo.
+    echo [SUCCESS] All frontend component tests passed!
+)
+echo.
+pause
+if not "%~1"=="" exit /b 0
+goto menu
+
+:: -----------------------------------------------------------------------------
+:: 4. Run System Diagnostic
 :: -----------------------------------------------------------------------------
 :run_doctor
 echo.
@@ -150,7 +184,7 @@ if not "%~1"=="" exit /b 0
 goto menu
 
 :: -----------------------------------------------------------------------------
-:: 4. Apply Database Migrations
+:: 5. Apply Database Migrations
 :: -----------------------------------------------------------------------------
 :run_migrate
 echo.
@@ -164,15 +198,21 @@ if not "%~1"=="" exit /b 0
 goto menu
 
 :: -----------------------------------------------------------------------------
-:: 5. Interactive RAG CLI
+:: 6. Interactive RAG CLI
 :: -----------------------------------------------------------------------------
 :run_rag_cli
-if not exist "%~dp0chroma_db\chroma.sqlite3" (
+set "FOUND_CHROMA="
+if exist "%~dp0chroma_db_stair_v2" set "FOUND_CHROMA=1"
+if exist "%~dp0chroma_db" set "FOUND_CHROMA=1"
+if exist "%~dp0chroma_db_baseline" set "FOUND_CHROMA=1"
+if exist "%~dp0chroma_store" set "FOUND_CHROMA=1"
+
+if "%FOUND_CHROMA%"=="" (
     echo.
-    echo [ERROR] Chroma database was not found at chroma_db\chroma.sqlite3.
-    echo Please verify your vector database before querying.
-    pause
-    goto menu
+    echo [WARN] No existing Chroma vector database was detected.
+    echo You can index documents by uploading files at http://127.0.0.1:8000/try
+    echo or by running: python doc_loader.py "path/to/document.pdf"
+    echo.
 )
 
 echo.
@@ -181,26 +221,6 @@ echo            DocSage Interactive RAG Terminal (predict.py)
 echo =====================================================================
 "%PYTHON%" "%~dp0predict.py"
 echo.
-pause
-if not "%~1"=="" exit /b 0
-goto menu
-
-:: -----------------------------------------------------------------------------
-:: 6. Original HTML Website
-:: -----------------------------------------------------------------------------
-:original_site
-if not exist "%~dp0lets-scroll-main\index.html" (
-    echo.
-    echo [ERROR] Original website files not found in lets-scroll-main.
-    pause
-    goto menu
-)
-
-echo.
-echo Starting original static website at http://127.0.0.1:8080 ...
-start "DocSage Static Site (:8080)" /D "%~dp0lets-scroll-main" "%PYTHON%" -m http.server 8080 --bind 127.0.0.1
-ping 127.0.0.1 -n 3 >nul
-start "" "http://127.0.0.1:8080/"
 pause
 if not "%~1"=="" exit /b 0
 goto menu
@@ -221,6 +241,26 @@ if not errorlevel 1 (
     echo [ERROR] Build encountered errors.
 )
 echo.
+pause
+if not "%~1"=="" exit /b 0
+goto menu
+
+:: -----------------------------------------------------------------------------
+:: 8. Original HTML Website
+:: -----------------------------------------------------------------------------
+:original_site
+if not exist "%~dp0lets-scroll-main\index.html" (
+    echo.
+    echo [ERROR] Original website files not found in lets-scroll-main.
+    pause
+    goto menu
+)
+
+echo.
+echo Starting original static website at http://127.0.0.1:8080 ...
+start "DocSage Static Site (:8080)" /D "%~dp0lets-scroll-main" "%PYTHON%" -m http.server 8080 --bind 127.0.0.1
+ping 127.0.0.1 -n 3 >nul
+start "" "http://127.0.0.1:8080/"
 pause
 if not "%~1"=="" exit /b 0
 goto menu

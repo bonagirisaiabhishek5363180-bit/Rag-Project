@@ -4,32 +4,13 @@ import Footer from '../components/Footer';
 import { askQuestion } from '../api/ragClient';
 import { renderFormattedContent } from '../utils/formatMarkdown';
 
-const DEFAULT_INDEXED_DOCS = [
-  {
-    name: 'DOC-20260729-WA0002.pdf',
-    type: 'pdf',
-    description: 'CSE Curriculum & Syllabus',
-    meta: '52 pages • 428 chunks',
-  },
-  {
-    name: 'dt documentation.pdf',
-    type: 'pdf',
-    description: 'Design Thinking & Innovation Manual',
-    meta: '18 pages • 146 chunks',
-  },
-  {
-    name: 'OS.pptx',
-    type: 'pptx',
-    description: 'Operating Systems Architecture & Concepts',
-    meta: '35 slides • 241 chunks',
-  },
-];
+const DEFAULT_INDEXED_DOCS = [];
 
 const STARTER_PROMPTS = [
-  'What is the main purpose of the House Price Predictor AI system?',
-  'What are the topics covered in Unit III?',
-  'What machine learning models are used for property price valuation?',
-  'Which factors are identified as affecting property valuation?',
+  'What are the key concepts and summaries covered in the documents?',
+  'Can you provide a structured executive summary?',
+  'What methodology or workflow is outlined?',
+  'What are the main conclusions and takeaways?',
 ];
 
 const RAG_PHASES = [
@@ -40,24 +21,24 @@ const RAG_PHASES = [
 
 const FEATURED_EXPLORATIONS = [
   {
-    category: 'AI Project Architecture',
-    prompt: 'What is the main purpose of the House Price Predictor AI system?',
-    tag: 'dt documentation.pdf',
+    category: 'Executive Summary',
+    prompt: 'What are the key concepts and summaries covered in the documents?',
+    tag: 'Overview',
   },
   {
-    category: 'Course Curriculum',
-    prompt: 'What are the topics covered in Unit III?',
-    tag: 'DOC-Syllabus.pdf',
+    category: 'Detailed Analysis',
+    prompt: 'Can you provide a structured executive summary?',
+    tag: 'Analysis',
   },
   {
-    category: 'Machine Learning',
-    prompt: 'What machine learning models are used for property price valuation?',
-    tag: 'Innovation',
+    category: 'Process & Methods',
+    prompt: 'What methodology or workflow is outlined?',
+    tag: 'Workflow',
   },
   {
-    category: 'Property Valuation',
-    prompt: 'Which factors are identified as affecting property valuation?',
-    tag: 'Analytics',
+    category: 'Key Findings',
+    prompt: 'What are the main conclusions and takeaways?',
+    tag: 'Findings',
   },
 ];
 
@@ -66,7 +47,7 @@ export default function TryPage() {
     {
       role: 'system',
       content:
-        "Welcome to **DocSage RAG Studio**. I have indexed your knowledge base across syllabus, design thinking, and operating system materials (815 verified chunks).\n\nAsk any question, or select one of the suggested starter prompts below to explore grounded answers with verifiable source citations.",
+        "Welcome to **DocSage RAG Studio**.\n\nUpload documents (PDF, PPTX, TXT, DOCX) to the knowledge base on the left to start querying your materials with verified citations.",
       model: 'docsage-engine',
       sources: [],
       contexts: [],
@@ -82,8 +63,8 @@ export default function TryPage() {
   const [expandedChunkIndex, setExpandedChunkIndex] = useState(null);
   const [mobileTab, setMobileTab] = useState('chat'); // 'chat' or 'docs'
   const [isDragging, setIsDragging] = useState(false);
-  const [indexedDocs, setIndexedDocs] = useState(DEFAULT_INDEXED_DOCS);
-  const [totalChunks, setTotalChunks] = useState(815);
+  const [indexedDocs, setIndexedDocs] = useState([]);
+  const [totalChunks, setTotalChunks] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const [deletingDoc, setDeletingDoc] = useState(null);
@@ -97,18 +78,16 @@ export default function TryPage() {
     window.scrollTo(0, 0);
 
     // Fetch live indexed documents and chunk statistics
-    fetch('/api/documents')
+    fetch('/api/documents', { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data?.documents && data.documents.length > 0) {
-          setIndexedDocs(data.documents);
-        }
-        if (data?.total_chunks) {
-          setTotalChunks(data.total_chunks);
-        }
+        setIndexedDocs(data?.documents || []);
+        setTotalChunks(data?.total_chunks || 0);
       })
       .catch((err) => {
         console.info('Using local document cache:', err);
+        setIndexedDocs([]);
+        setTotalChunks(0);
       });
   }, []);
 
@@ -183,7 +162,9 @@ export default function TryPage() {
       {
         role: 'system',
         content:
-          `Conversation reset. You can ask any new question across the **${totalChunks} indexed chunks**, or click a starter prompt below.`,
+          totalChunks > 0
+            ? `Conversation reset. You can ask any new question across the **${totalChunks} indexed chunks**, or click a starter prompt below.`
+            : 'Conversation reset. Upload a document to start asking questions across your verified materials.',
         model: 'docsage-engine',
         sources: [],
         contexts: [],
@@ -203,6 +184,7 @@ export default function TryPage() {
     try {
       const response = await fetch('/api/upload', {
         method: 'POST',
+        credentials: 'include',
         body: formData,
       });
 
@@ -295,6 +277,7 @@ export default function TryPage() {
     try {
       const response = await fetch(`/api/documents/${encodeURIComponent(docName)}`, {
         method: 'DELETE',
+        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -370,8 +353,14 @@ export default function TryPage() {
             <div className="doc-list" role="list">
               <div className="doc-list__title">INDEXED REPOSITORIES</div>
 
-              {indexedDocs.map((doc, idx) => (
-                <div key={idx} className="doc-item" role="listitem">
+              {indexedDocs.length === 0 ? (
+                <div className="doc-empty-state" style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--sw-ink-soft, #A4A29B)', fontSize: '13px' }}>
+                  <p style={{ margin: '0 0 4px', fontWeight: 500, color: 'var(--sw-ink, #F1F0EB)' }}>No documents indexed yet</p>
+                  <p style={{ margin: 0, fontSize: '11px', opacity: 0.8 }}>Upload a document below to populate your knowledge base.</p>
+                </div>
+              ) : (
+                indexedDocs.map((doc, idx) => (
+                  <div key={idx} className="doc-item" role="listitem">
                   <div className={`doc-icon-wrap ${doc.type}`}>
                     {doc.type === 'pdf' ? (
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -419,7 +408,7 @@ export default function TryPage() {
                     )}
                   </button>
                 </div>
-              ))}
+              )))}
             </div>
 
             {/* Upload Zone with Drag & Drop */}
@@ -547,23 +536,26 @@ export default function TryPage() {
                 <div className="empty-chat-hero">
                   <h3 className="empty-chat-title">Explore Grounded Knowledge</h3>
                   <p className="empty-chat-desc">
-                    DocSage queries 815 pre-indexed chunks using dense vector embeddings and lexical BM25 matching.
-                    Select any topic below to run a verifiable test query:
+                    {totalChunks > 0
+                      ? `DocSage queries ${totalChunks} verified chunks using dense vector embeddings and lexical BM25 matching.`
+                      : 'Upload a document (PDF, PPTX, TXT, DOCX) to the knowledge base on the left to start querying.'}
                   </p>
-                  <div className="empty-cards-grid">
-                    {FEATURED_EXPLORATIONS.map((item, fIdx) => (
-                      <button
-                        key={fIdx}
-                        type="button"
-                        className="empty-prompt-card"
-                        onClick={() => handleSend(item.prompt)}
-                        disabled={loading}
-                      >
-                        <span className="empty-prompt-tag">{item.tag}</span>
-                        <span className="empty-prompt-text">{item.prompt}</span>
-                      </button>
-                    ))}
-                  </div>
+                  {totalChunks > 0 && (
+                    <div className="empty-cards-grid">
+                      {FEATURED_EXPLORATIONS.map((item, fIdx) => (
+                        <button
+                          key={fIdx}
+                          type="button"
+                          className="empty-prompt-card"
+                          onClick={() => handleSend(item.prompt)}
+                          disabled={loading}
+                        >
+                          <span className="empty-prompt-tag">{item.tag}</span>
+                          <span className="empty-prompt-text">{item.prompt}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
