@@ -242,6 +242,74 @@ async def upload_document(file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail=f"Failed to process and index document: {str(e)}")
 
 
+@app.delete("/api/documents/{filename}", tags=["RAG Documents"])
+def delete_document(filename: str):
+    safe_filename = Path(filename).name
+    if not safe_filename or safe_filename in (".", ".."):
+        raise HTTPException(status_code=400, detail="Invalid filename.")
+
+    sources_dir = Path(__file__).resolve().parent / "sources"
+    local_file = sources_dir / safe_filename
+    file_existed = False
+    if local_file.is_file():
+        try:
+            local_file.unlink()
+            file_existed = True
+        except Exception as e:
+            print(f"[Delete] Local file removal error: {e}")
+
+    # Remove from Neon Object Storage if present
+    try:
+        from backend.services.storage_service import delete_object
+        delete_object(f"documents/{safe_filename}")
+    except Exception as se:
+        print(f"[Delete] Storage removal notice: {se}")
+
+    deleted_chunks = 0
+    total_chunks = 0
+    try:
+        from retrieval.vector_search import vector_db
+        from retrieval.structure_retrieval import get_index
+        from retrieval.bm25_search import refresh_bm25
+
+        all_data = vector_db._collection.get(include=["metadatas"])
+        ids_to_delete = []
+        if all_data and "ids" in all_data and "metadatas" in all_data:
+            for doc_id, meta in zip(all_data["ids"], all_data["metadatas"]):
+                if not meta:
+                    continue
+                source = str(meta.get("source", ""))
+                if os.path.basename(source) == safe_filename or safe_filename in source:
+                    ids_to_delete.append(doc_id)
+
+        if ids_to_delete:
+            vector_db._collection.delete(ids=ids_to_delete)
+            deleted_chunks = len(ids_to_delete)
+
+        try:
+            get_index(refresh=True)
+        except Exception as ie:
+            print(f"[Delete] Structure index refresh notice: {ie}")
+        try:
+            refresh_bm25()
+        except Exception as be:
+            print(f"[Delete] BM25 refresh notice: {be}")
+
+        total_chunks = vector_db._collection.count()
+    except Exception as e:
+        print(f"[Delete] Vector store deletion notice: {e}")
+
+    if not file_existed and deleted_chunks == 0:
+        raise HTTPException(status_code=404, detail=f"Document '{safe_filename}' not found in knowledge base.")
+
+    return {
+        "success": True,
+        "filename": safe_filename,
+        "deleted_chunks": deleted_chunks,
+        "total_chunks": total_chunks,
+    }
+
+
 # ==============================================================================
 # Frontend Static Asset Serving
 # ==============================================================================

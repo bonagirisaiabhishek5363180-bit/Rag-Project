@@ -40,3 +40,33 @@ def test_upload_rejects_unsupported_extension(client):
     data = response.json()
     msg = data.get("error", {}).get("message") or data.get("detail", "")
     assert "unsupported file type" in msg.lower()
+
+
+def test_delete_document_not_found(client):
+    response = client.delete("/api/documents/non_existent_file_987654.pdf")
+    assert response.status_code == 404
+    data = response.json()
+    msg = data.get("error", {}).get("message") or data.get("detail", "")
+    assert "not found" in msg.lower()
+
+
+def test_delete_document_success(client, tmp_path):
+    from pathlib import Path
+    sources_dir = Path("sources")
+    sources_dir.mkdir(exist_ok=True)
+    test_file = sources_dir / "temp_unit_test_doc.txt"
+    test_file.write_text("DocSage deletion test content")
+
+    try:
+        response = client.delete("/api/documents/temp_unit_test_doc.txt")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["success"] is True
+        assert data["filename"] == "temp_unit_test_doc.txt"
+        assert "deleted_chunks" in data
+        assert "total_chunks" in data
+        assert not test_file.exists()
+    finally:
+        if test_file.exists():
+            test_file.unlink()
+

@@ -86,6 +86,7 @@ export default function TryPage() {
   const [totalChunks, setTotalChunks] = useState(815);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
+  const [deletingDoc, setDeletingDoc] = useState(null);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -280,6 +281,53 @@ export default function TryPage() {
     }
   };
 
+  const handleDeleteDoc = async (docName, e) => {
+    e.stopPropagation();
+    if (
+      !window.confirm(
+        `Are you sure you want to remove "${docName}" from the knowledge base?\n\nThis will permanently remove its vector embeddings and search index.`
+      )
+    ) {
+      return;
+    }
+
+    setDeletingDoc(docName);
+    try {
+      const response = await fetch(`/api/documents/${encodeURIComponent(docName)}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.error?.message || errorData.detail || `Deletion failed with status code ${response.status}`
+        );
+      }
+
+      const result = await response.json();
+
+      setIndexedDocs((prev) => prev.filter((d) => d.name !== docName));
+      if (result.total_chunks !== undefined) {
+        setTotalChunks(result.total_chunks);
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'system',
+          content: `🗑️ Successfully removed **${docName}** from the knowledge base (${result.deleted_chunks || 0} chunks removed). Active index now has **${result.total_chunks} verified chunks**.`,
+          model: 'docsage-engine',
+          sources: [],
+          contexts: [],
+        },
+      ]);
+    } catch (err) {
+      alert(`Failed to remove document: ${err.message}`);
+    } finally {
+      setDeletingDoc(null);
+    }
+  };
+
   return (
     <>
       <Navbar style={{ background: 'var(--sw-bg)', borderBottom: '1px solid var(--border)' }} />
@@ -346,6 +394,30 @@ export default function TryPage() {
                     <span className="doc-desc">{doc.description}</span>
                     <span className="doc-meta">{doc.meta}</span>
                   </div>
+                  <button
+                    type="button"
+                    className="doc-delete-btn"
+                    onClick={(e) => handleDeleteDoc(doc.name, e)}
+                    disabled={deletingDoc === doc.name}
+                    title={`Remove ${doc.name} from knowledge base`}
+                    aria-label={`Remove ${doc.name} from knowledge base`}
+                  >
+                    {deletingDoc === doc.name ? (
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                      </svg>
+                    ) : (
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                      </svg>
+                    )}
+                  </button>
                 </div>
               ))}
             </div>
@@ -438,8 +510,8 @@ export default function TryPage() {
                   type="button"
                   className="btn-clear-chat"
                   onClick={handleClearChat}
-                  title="Clear conversation"
-                  aria-label="Clear chat conversation"
+                  title="Reset conversation (clears chat messages)"
+                  aria-label="Reset conversation history"
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <polyline points="3 6 5 6 21 6"></polyline>

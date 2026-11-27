@@ -1202,6 +1202,40 @@ body.page-try {
   flex-direction: column;
   gap: 3px;
   overflow: hidden;
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--sw-ink-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+  opacity: 0.6;
+  margin-left: auto;
+}
+
+.doc-item:hover .doc-delete-btn {
+  opacity: 1;
+}
+
+.doc-delete-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #EF4444;
+}
+
+.doc-delete-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .doc-name {
