@@ -38,14 +38,16 @@ export default function HowItWorksPage() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            steps.forEach((s) => s.classList.remove('is-active'));
-            entry.target.classList.add('is-active');
+            const idx = Array.from(steps).indexOf(entry.target);
+            if (idx !== -1) {
+              setSelectedStage(idx);
+            }
           }
         });
       },
       {
-        threshold: 0.8,
-        rootMargin: '-20% 0px -20% 0px',
+        threshold: 0.5,
+        rootMargin: '-10% 0px -10% 0px',
       }
     );
     steps.forEach((step) => stepObserver.observe(step));

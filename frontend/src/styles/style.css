@@ -200,6 +200,7 @@ a {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-right: 28px;
   font-family: var(--sw-font-display);
   font-weight: 600;
   font-size: 1.25rem;
@@ -224,7 +225,7 @@ a {
   display: flex;
   align-items: center;
   gap: clamp(14px, 1.8vw, 30px);
-  margin-left: clamp(20px, 3vw, 44px);
+  margin-left: 0;
   flex-wrap: nowrap;
 }
 

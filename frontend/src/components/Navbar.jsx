@@ -104,7 +104,7 @@ export default function Navbar({ showBuiltFor = false, style }) {
         </div>
 
         <div className="nav-right">
-          {showBuiltFor && (
+          {showBuiltFor && !user && (
             <span className="built-for">
               Built for<br />deeper understanding.
             </span>

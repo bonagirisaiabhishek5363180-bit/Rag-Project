@@ -25,7 +25,7 @@ def bm25_search(query):
         return []
     tokenized_query = query.lower().split()
     doc_scores = bm25.get_scores(tokenized_query)
-    top_n = 3
+    top_n = 8
     top_n_indices = sorted(range(len(doc_scores)), key=lambda i: doc_scores[i], reverse=True)[:top_n]
     retrieved_docs = []
     for i in top_n_indices:

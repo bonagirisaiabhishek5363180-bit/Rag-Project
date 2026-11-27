@@ -12,6 +12,7 @@ class GeminiKeyRotationTests(unittest.TestCase):
         {
             "GEMINI_API_KEY": "primary-test-key",
             "GEMINI_API_KEY_2": "secondary-test-key",
+            "GENERATOR": "auto",
         },
     )
     @patch.object(rag_pipe_line, "generate_with_groq")
@@ -43,6 +44,7 @@ class GeminiKeyRotationTests(unittest.TestCase):
         {
             "GEMINI_API_KEY": "primary-test-key",
             "GEMINI_API_KEY_2": "secondary-test-key",
+            "GENERATOR": "auto",
         },
     )
     @patch.object(

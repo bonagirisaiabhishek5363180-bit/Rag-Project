@@ -45,7 +45,7 @@ BOILERPLATE_PREFIXES = (
 )
 COURSE_LEVEL_PREFIXES = ("text book", "textbook", "reference book", "references")
 
-MIN_SECTION_CHARS = 40
+MIN_SECTION_CHARS = 120
 MAX_HEADING_WORDS = 12
 
 
@@ -123,7 +123,7 @@ def extract_sections(pages, source):
         text = "\n".join(buf).strip()
         if len(text) >= MIN_SECTION_CHARS:
             spans.append((dict(state), buf_page, text))
-        buf, buf_page = [], None
+            buf, buf_page = [], None
 
     i = 0
     while i < len(lines):
@@ -147,6 +147,8 @@ def extract_sections(pages, source):
             m_num
             and len(m_num.group("title").split()) <= MAX_HEADING_WORDS
             and m_num.group("title").count(",") == 0
+            and m_num.group("title").count("/") == 0
+            and not any(code in m_num.group("title") for code in ("CNF", "RAC", "WL", "₹", "Rs.", "ID:", "GST", "Date*"))
             and not m_num.group("title").endswith(".")
         ):
             flush()
@@ -180,10 +182,9 @@ def extract_sections(pages, source):
                     state.update({"chapter": line.title(), "section": "", "subsection": ""})
                 heading = True
 
-        if not heading:
-            if buf_page is None:
-                buf_page = page
-            buf.append(line)
+        if buf_page is None:
+            buf_page = page
+        buf.append(line)
         i += 1
     flush()
 

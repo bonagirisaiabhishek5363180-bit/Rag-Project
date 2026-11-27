@@ -183,8 +183,8 @@ export default function TryPage() {
         role: 'system',
         content:
           totalChunks > 0
-            ? `Conversation reset. You can ask any new question across the **${totalChunks} indexed chunks**, or click a starter prompt below.`
-            : 'Conversation reset. Upload a document to start asking questions across your verified materials.',
+            ? `🔄 **Conversation reset.** You can ask any new question across the **${totalChunks} indexed chunks**, or click a starter prompt below.`
+            : '🔄 **Conversation reset.** Upload a document to start asking questions across your verified materials.',
         model: 'docsage-engine',
         sources: [],
         contexts: [],
@@ -194,7 +194,7 @@ export default function TryPage() {
     setTimeout(() => {
       setResetSuccess(false);
       inputRef.current?.focus();
-    }, 1500);
+    }, 2000);
   };
 
   const handleFileUpload = async (file) => {

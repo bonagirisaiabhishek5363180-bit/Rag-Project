@@ -199,7 +199,14 @@ def rag_run(query: str, sources=None):
         # clear winner document: answer only from it (automatic routing)
         scored = [(d, s) for d, s in scored if source_of(d) == info["top_source"]]
 
-    top = scored[: int(os.getenv("RERANK_TOP_K", "3"))]
+    k_env = int(os.getenv("RERANK_TOP_K", "6"))
+    # If candidate pool is small (<= 15 chunks, e.g. 1-3 page documents/tickets),
+    # pass all candidates to guarantee complete context coverage for all questions.
+    # For larger document collections, take top k_env reranked chunks.
+    if len(scored) <= 15:
+        top = scored
+    else:
+        top = scored[:k_env]
     ranked_docs = [doc for doc, _ in top]
 
     if info["decision"] == "ok":
