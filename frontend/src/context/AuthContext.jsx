@@ -15,6 +15,28 @@ export function AuthProvider({ children }) {
       setUser(data.user);
       setAuthError(null);
     } catch (err) {
+      // If local session is not found, check if Neon Auth has an active session (e.g. from Google OAuth)
+      try {
+        const neonSession = await neonAuth.getSession();
+        if (neonSession?.data?.user) {
+          const nu = neonSession.data.user;
+          setUser({
+            id: nu.id,
+            email: nu.email,
+            email_verified: nu.emailVerified ?? true,
+            created_at: nu.createdAt,
+            profile: {
+              display_name: nu.name || nu.email.split('@')[0],
+              avatar_url: nu.image || null,
+            },
+          });
+          setAuthError(null);
+          return;
+        }
+      } catch (nErr) {
+        // Ignore Neon Auth session check error in offline/local dev
+      }
+
       setUser(null);
       // 401 is normal for unauthenticated guests
       if (err.status !== 401) {
@@ -71,11 +93,33 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const signInWithGoogle = async () => {
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const callbackURL = `${window.location.origin}/dashboard`;
+      await neonAuth.signIn.social({
+        provider: 'google',
+        callbackURL,
+      });
+    } catch (err) {
+      setAuthError(err.message || 'Failed to initiate Google sign-in.');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const logout = async () => {
     try {
       await api.auth.logout();
     } catch (err) {
       console.warn('Logout network error:', err);
+    }
+    try {
+      await neonAuth.signOut();
+    } catch (err) {
+      console.warn('Neon signOut notice:', err);
     } finally {
       setUser(null);
     }
@@ -99,6 +143,7 @@ export function AuthProvider({ children }) {
         authError,
         signup,
         login,
+        signInWithGoogle,
         logout,
         refreshProfile,
         setUser,

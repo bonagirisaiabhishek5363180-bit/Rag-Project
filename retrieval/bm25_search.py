@@ -8,6 +8,17 @@ documents=all_docs["documents"]
 metadata=all_docs["metadatas"]
 tokenized_docs=[doc.lower().split() for doc in documents]
 bm25=BM25Okapi(tokenized_docs)
+
+def refresh_bm25():
+    """Reloads BM25 index after new documents are ingested into vector_db."""
+    global all_docs, documents, metadata, tokenized_docs, bm25
+    all_docs = vector_db.get()
+    documents = all_docs["documents"]
+    metadata = all_docs["metadatas"]
+    tokenized_docs = [doc.lower().split() for doc in documents]
+    bm25 = BM25Okapi(tokenized_docs)
+    return bm25
+
 def bm25_search(query):
     tokenized_query=query.lower().split()
     doc_scores=bm25.get_scores(tokenized_query)

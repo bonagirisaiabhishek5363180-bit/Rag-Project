@@ -30,7 +30,7 @@ if __name__ == "__main__" and ("--check" in sys.argv or "--wait" in sys.argv):
         sys.exit(0 if wait_for_server() else 1)
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -113,6 +113,133 @@ def handle_query(req: QueryRequest):
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+ALLOWED_EXTENSIONS = {
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".md": "text/markdown",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".doc": "application/msword",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".ppt": "application/vnd.ms-powerpoint",
+    ".csv": "text/csv",
+}
+
+MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
+
+
+@app.get("/api/documents", tags=["RAG Documents"])
+def list_documents():
+    sources_dir = Path(__file__).resolve().parent / "sources"
+    docs = []
+    if sources_dir.exists():
+        for f in sorted(sources_dir.iterdir()):
+            if f.is_file() and f.suffix.lower() in ALLOWED_EXTENSIONS:
+                ext = f.suffix.lower().lstrip(".")
+                size_kb = round(f.stat().st_size / 1024, 1)
+                docs.append({
+                    "name": f.name,
+                    "type": ext,
+                    "description": f"Repository source file ({size_kb} KB)",
+                    "meta": f"{size_kb} KB",
+                })
+    try:
+        from retrieval.vector_search import vector_db
+        total_chunks = vector_db._collection.count()
+    except Exception:
+        total_chunks = 815
+
+    return {
+        "documents": docs,
+        "total_chunks": total_chunks,
+    }
+
+
+@app.post("/api/upload", tags=["RAG Ingestion"])
+async def upload_document(file: UploadFile = File(...)):
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file provided.")
+
+    ext = Path(file.filename).suffix.lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        allowed_list = ", ".join(sorted(ALLOWED_EXTENSIONS.keys()))
+        raise HTTPException(
+            status_code=415,
+            detail=f"Unsupported file type '{ext}'. Allowed types: {allowed_list}",
+        )
+
+    content = await file.read()
+    if len(content) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail=f"File size exceeds maximum allowed size of {MAX_FILE_SIZE // (1024 * 1024)} MB.",
+        )
+    if len(content) == 0:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+
+    # 1. Save locally to sources directory
+    sources_dir = Path(__file__).resolve().parent / "sources"
+    sources_dir.mkdir(exist_ok=True)
+    dest_path = sources_dir / file.filename
+    dest_path.write_bytes(content)
+
+    # 2. Upload to Neon Object Storage bucket
+    try:
+        from backend.services.storage_service import upload_object
+        content_type = file.content_type or ALLOWED_EXTENSIONS.get(ext) or "application/octet-stream"
+        upload_object(f"documents/{file.filename}", content, content_type)
+    except Exception as e:
+        print(f"[Upload] Storage upload notice: {e}")
+
+    # 3. Parse and chunk the document
+    try:
+        from doc_loader import load_document
+        from langchain_text_splitters import RecursiveCharacterTextSplitter
+        from retrieval.structure import structure_split
+        from retrieval.vector_search import vector_db
+        from retrieval.structure_retrieval import get_index
+        from retrieval.bm25_search import refresh_bm25
+
+        parsed_docs = load_document(str(dest_path))
+        if not parsed_docs:
+            raise HTTPException(status_code=422, detail="Could not extract any readable content from document.")
+
+        structure_aware = os.getenv("STRUCTURE_AWARE", "1") == "1"
+        if structure_aware:
+            chunks = structure_split(parsed_docs, chunk_size=800, chunk_overlap=150)
+        else:
+            splitter = RecursiveCharacterTextSplitter(
+                chunk_size=800, chunk_overlap=150, separators=["\n\n", "\n", ",", ".", " ", ""]
+            )
+            chunks = splitter.split_documents(parsed_docs)
+
+        if chunks:
+            vector_db.add_documents(chunks)
+            try:
+                get_index(refresh=True)
+            except Exception as ie:
+                print(f"[Upload] Index refresh notice: {ie}")
+            try:
+                refresh_bm25()
+            except Exception as be:
+                print(f"[Upload] BM25 refresh notice: {be}")
+
+        total_count = vector_db._collection.count()
+
+        return {
+            "success": True,
+            "name": file.filename,
+            "type": ext.lstrip("."),
+            "description": f"Indexed repository file ({len(chunks)} chunks)",
+            "meta": f"{len(parsed_docs)} pages • {len(chunks)} chunks",
+            "chunks": len(chunks),
+            "total_chunks": total_count,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to process and index document: {str(e)}")
 
 
 # ==============================================================================

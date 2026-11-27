@@ -4,7 +4,7 @@ import Footer from '../components/Footer';
 import { askQuestion } from '../api/ragClient';
 import { renderFormattedContent } from '../utils/formatMarkdown';
 
-const INDEXED_DOCS = [
+const DEFAULT_INDEXED_DOCS = [
   {
     name: 'DOC-20260729-WA0002.pdf',
     type: 'pdf',
@@ -82,13 +82,33 @@ export default function TryPage() {
   const [expandedChunkIndex, setExpandedChunkIndex] = useState(null);
   const [mobileTab, setMobileTab] = useState('chat'); // 'chat' or 'docs'
   const [isDragging, setIsDragging] = useState(false);
+  const [indexedDocs, setIndexedDocs] = useState(DEFAULT_INDEXED_DOCS);
+  const [totalChunks, setTotalChunks] = useState(815);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     document.body.className = 'page-try';
     window.scrollTo(0, 0);
+
+    // Fetch live indexed documents and chunk statistics
+    fetch('/api/documents')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.documents && data.documents.length > 0) {
+          setIndexedDocs(data.documents);
+        }
+        if (data?.total_chunks) {
+          setTotalChunks(data.total_chunks);
+        }
+      })
+      .catch((err) => {
+        console.info('Using local document cache:', err);
+      });
   }, []);
 
   useEffect(() => {
@@ -162,13 +182,77 @@ export default function TryPage() {
       {
         role: 'system',
         content:
-          "Conversation reset. You can ask any new question across the **815 indexed chunks**, or click a starter prompt below.",
+          `Conversation reset. You can ask any new question across the **${totalChunks} indexed chunks**, or click a starter prompt below.`,
         model: 'docsage-engine',
         sources: [],
         contexts: [],
       },
     ]);
     setError(null);
+  };
+
+  const handleFileUpload = async (file) => {
+    if (!file || uploading) return;
+    setUploading(true);
+    setUploadError(null);
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.error?.message || errorData.detail || `Upload failed with status code ${response.status}`
+        );
+      }
+
+      const result = await response.json();
+
+      setIndexedDocs((prev) => [
+        {
+          name: result.name,
+          type: result.type,
+          description: result.description,
+          meta: result.meta,
+        },
+        ...prev.filter((d) => d.name !== result.name),
+      ]);
+
+      if (result.total_chunks) {
+        setTotalChunks(result.total_chunks);
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'system',
+          content: `✅ Successfully ingested **${result.name}** into the knowledge base (${result.chunks} new chunks generated). Total index size is now **${result.total_chunks} verified chunks**.\n\nYou can now ask questions about this document!`,
+          model: 'docsage-engine',
+          sources: [result.name],
+          contexts: [],
+        },
+      ]);
+    } catch (err) {
+      setUploadError(err.message || 'Failed to upload document.');
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleFileInputChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleFileUpload(file);
+    }
   };
 
   const handleDragOver = (e) => {
@@ -184,7 +268,16 @@ export default function TryPage() {
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragging(false);
-    alert('Document ingestion via drag & drop is active. Custom repository uploads are processed locally.');
+    const file = e.dataTransfer?.files?.[0];
+    if (file) {
+      handleFileUpload(file);
+    }
+  };
+
+  const handleUploadBoxClick = () => {
+    if (!uploading) {
+      fileInputRef.current?.click();
+    }
   };
 
   return (
@@ -210,7 +303,7 @@ export default function TryPage() {
             className={`tab-btn ${mobileTab === 'docs' ? 'active' : ''}`}
             onClick={() => setMobileTab('docs')}
           >
-            Knowledge Base ({INDEXED_DOCS.length})
+            Knowledge Base ({indexedDocs.length})
           </button>
         </div>
 
@@ -220,7 +313,7 @@ export default function TryPage() {
             <div className="try-sidebar__header">
               <div className="sidebar-title-row">
                 <h3>Knowledge Base</h3>
-                <span className="doc-count-badge">815 Chunks</span>
+                <span className="doc-count-badge">{totalChunks} Chunks</span>
               </div>
               <p>Hybrid vector + BM25 indexed sources</p>
             </div>
@@ -229,7 +322,7 @@ export default function TryPage() {
             <div className="doc-list" role="list">
               <div className="doc-list__title">INDEXED REPOSITORIES</div>
 
-              {INDEXED_DOCS.map((doc, idx) => (
+              {indexedDocs.map((doc, idx) => (
                 <div key={idx} className="doc-item" role="listitem">
                   <div className={`doc-icon-wrap ${doc.type}`}>
                     {doc.type === 'pdf' ? (
@@ -258,35 +351,76 @@ export default function TryPage() {
             </div>
 
             {/* Upload Zone with Drag & Drop */}
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileInputChange}
+              accept=".pdf,.pptx,.ppt,.txt,.md,.docx,.doc,.csv"
+              style={{ display: 'none' }}
+              aria-hidden="true"
+            />
             <div
-              className={`upload-box ${isDragging ? 'is-dragging' : ''}`}
+              className={`upload-box ${isDragging ? 'is-dragging' : ''} ${uploading ? 'is-uploading' : ''}`}
               tabIndex="0"
               role="button"
               aria-label="Upload document area"
+              onClick={handleUploadBoxClick}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleUploadBoxClick();
+                }
+              }}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
             >
               <div className="upload-icon-circle">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="17 8 12 3 7 8"></polyline>
-                  <line x1="12" y1="3" x2="12" y2="15"></line>
-                </svg>
+                {uploading ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true">
+                    <line x1="12" y1="2" x2="12" y2="6"></line>
+                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                    <line x1="2" y1="12" x2="6" y2="12"></line>
+                    <line x1="18" y1="12" x2="22" y2="12"></line>
+                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                  </svg>
+                ) : (
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                )}
               </div>
-              <p className="upload-title">{isDragging ? 'Drop File to Ingest' : 'Ingest New File'}</p>
-              <p className="upload-subtitle">PDF, PPTX, TXT, or MD</p>
+              <p className="upload-title">
+                {uploading
+                  ? 'Ingesting & Indexing...'
+                  : isDragging
+                  ? 'Drop File to Ingest'
+                  : 'Ingest New File'}
+              </p>
+              <p className="upload-subtitle">
+                {uploading ? 'Processing vector embeddings' : 'PDF, PPTX, TXT, MD, DOCX'}
+              </p>
             </div>
+            {uploadError && (
+              <div style={{ margin: '-10px 20px 14px 20px', padding: '8px 10px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '6px', color: '#EF4444', fontSize: '11px', textAlign: 'center' }}>
+                ⚠️ {uploadError}
+              </div>
+            )}
           </aside>
 
           {/* Right Main Area: Chat & Retrieval */}

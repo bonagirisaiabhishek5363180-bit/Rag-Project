@@ -255,3 +255,57 @@
   background: var(--sw-accent, #D7FF4F);
   transition: width 0.2s ease;
 }
+
+/* Google Social Auth Button & Divider */
+.btn-google {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--surface-raised, #1A1A17);
+  border: 1px solid var(--border, rgba(241, 240, 235, 0.15));
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sw-ink, #F1F0EB);
+  font-family: var(--sw-font-body, 'Inter', sans-serif);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 4px;
+}
+
+.btn-google:hover:not(:disabled) {
+  background: rgba(241, 240, 235, 0.06);
+  border-color: rgba(241, 240, 235, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-google:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 18px 0;
+  color: var(--sw-ink-muted, #71706A);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid var(--border, rgba(241, 240, 235, 0.1));
+}
+
+.auth-divider span {
+  padding: 0 12px;
+}
+

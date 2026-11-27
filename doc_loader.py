@@ -24,8 +24,13 @@ def load_document(file_path):
         loader = PyPDFLoader(file_path)
     elif file_extension == '.csv':
         loader = CSVLoader(file_path)
-    elif file_extension == '.txt':
-        loader = TextLoader(file_path)
+    elif file_extension in ['.txt', '.md']:
+        try:
+            loader = TextLoader(file_path, encoding='utf-8')
+            return loader.load()
+        except Exception:
+            loader = TextLoader(file_path, autodetect_encoding=True)
+            return loader.load()
     elif file_extension in ['.docx', '.doc']:
         loader = UnstructuredWordDocumentLoader(file_path)
     elif file_extension in ['.pptx', '.ppt']:
