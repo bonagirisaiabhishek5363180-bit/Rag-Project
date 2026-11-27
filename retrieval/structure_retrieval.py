@@ -25,7 +25,7 @@ from rank_bm25 import BM25Okapi
 
 from retrieval.gate import match_sources
 from retrieval.merge import merge_results
-from retrieval.vector_search import vector_db
+import retrieval.vector_search as vs
 
 TOP_SECTIONS = int(os.getenv("STAIR_TOP_SECTIONS", "3"))
 SECTION_VEC_K = int(os.getenv("STAIR_SECTION_VEC_K", "6"))
@@ -55,7 +55,7 @@ def _rrf(rank_lists):
 
 
 def _embedder():
-    emb = getattr(vector_db, "embeddings", None) or getattr(vector_db, "_embedding_function", None)
+    emb = getattr(vs.vector_db, "embeddings", None) or getattr(vs.vector_db, "_embedding_function", None)
     if emb is None:
         from langchain_huggingface import HuggingFaceEmbeddings
         emb = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
@@ -64,7 +64,7 @@ def _embedder():
 
 class _Index:
     def __init__(self):
-        data = vector_db.get(include=["documents", "metadatas"])
+        data = vs.vector_db.get(include=["documents", "metadatas"])
         self.texts = data["documents"] or []
         self.metas = [m or {} for m in (data["metadatas"] or [])]
         self.sections = {}  # sid -> dict(path, source, legacy, idxs)
@@ -141,7 +141,7 @@ def _scoped_global(query, idx, allowed_sources, qv):
     flt = ({"source": allowed_sources[0]} if len(allowed_sources) == 1
            else {"source": {"$in": list(allowed_sources)}})
     docs = []
-    for d in vector_db.similarity_search_by_vector(qv, k=3, filter=flt):
+    for d in vs.vector_db.similarity_search_by_vector(qv, k=3, filter=flt):
         d.metadata = {**d.metadata, "stair_origin": "scoped_vec"}
         docs.append(d)
     allowed = {i for i, m in enumerate(idx.metas) if m.get("source") in allowed_sources}
@@ -171,7 +171,7 @@ def stair_retrieve(query, sources=None):
         for sid in sids:
             sec = idx.sections[sid]
             flt = {"source": sec["source"]} if sec["legacy"] else {"section_id": sid}
-            for d in vector_db.similarity_search_by_vector(qv, k=per, filter=flt):
+            for d in vs.vector_db.similarity_search_by_vector(qv, k=per, filter=flt):
                 d.metadata = {**d.metadata, "stair_origin": "section_vec"}
                 section_docs.append(d)
         allowed = {i for sid in sids for i in idx.sections[sid]["idxs"]}

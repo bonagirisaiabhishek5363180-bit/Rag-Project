@@ -13,7 +13,12 @@ bm25 = BM25Okapi(tokenized_docs) if tokenized_docs else None
 def refresh_bm25():
     """Reloads BM25 index after new documents are ingested into vector_db."""
     global all_docs, documents, metadata, tokenized_docs, bm25
-    all_docs = vector_db.get()
+    try:
+        from retrieval.vector_search import refresh_vector_db
+        vdb = refresh_vector_db()
+    except Exception:
+        vdb = vector_db
+    all_docs = vdb.get()
     documents = all_docs.get("documents", []) or []
     metadata = all_docs.get("metadatas", []) or []
     tokenized_docs = [doc.lower().split() for doc in documents] if documents else []

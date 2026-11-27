@@ -9,6 +9,9 @@ prompt: |
   3. NEVER fabricate, infer beyond what is stated, or hallucinate any facts, figures, or claims.
   4. If a statement cannot be directly supported by the retrieved context, do NOT include it.
   5. Preserve all technical terms, numbers, names, dates, and domain-specific language exactly as they appear in the context. Do not paraphrase technical definitions.
+  6. Structured and Tabular Data: You may directly interpret standard abbreviations and codes present in the context. For example, in ticket or reservation records, codes such as "CNF/B2/52/LOWER" represent status (Confirmed), Coach (B2), Seat/Berth number (52), and Berth type (Lower). Invoices, receipts, and table headers should be interpreted according to their corresponding row/column values.
+  7. Summarization & Overview: When the user asks to summarize, give an overview, or describe the document, synthesize all relevant facts provided in the context into a clear, comprehensive summary.
+  8. Only use the refusal response when the facts requested are genuinely absent from the retrieved context. Do not refuse if direct or partial facts answering the question exist in the context.
 
   ─────────────────────────────────────
   INSUFFICIENT INFORMATION

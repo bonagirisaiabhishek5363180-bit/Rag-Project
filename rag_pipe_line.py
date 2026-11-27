@@ -86,7 +86,10 @@ def rerank_documents_scored(query: str, docs, top_k=None):
 
 
 def build_context(documents) -> str:
-    return "\n".join(doc.page_content for doc in documents)
+    parts = []
+    for i, doc in enumerate(documents, start=1):
+        parts.append(f"[{i}] {doc.page_content.strip()}")
+    return "\n\n".join(parts)
 
 
 def build_prompt(query: str, context: str) -> str:
@@ -199,14 +202,8 @@ def rag_run(query: str, sources=None):
         # clear winner document: answer only from it (automatic routing)
         scored = [(d, s) for d, s in scored if source_of(d) == info["top_source"]]
 
-    k_env = int(os.getenv("RERANK_TOP_K", "6"))
-    # If candidate pool is small (<= 15 chunks, e.g. 1-3 page documents/tickets),
-    # pass all candidates to guarantee complete context coverage for all questions.
-    # For larger document collections, take top k_env reranked chunks.
-    if len(scored) <= 15:
-        top = scored
-    else:
-        top = scored[:k_env]
+    # Strictly enforce top 3 results sources
+    top = scored[:3]
     ranked_docs = [doc for doc, _ in top]
 
     if info["decision"] == "ok":
@@ -220,9 +217,9 @@ def rag_run(query: str, sources=None):
         "question": normalized_query,
         "answer": answer,
         "model": model_used,
-        "contexts": [doc.page_content for doc in ranked_docs],
-        "sources": [doc.metadata.get("source", "Unknown") for doc in ranked_docs],
-        "rerank_scores": [round(float(score), 4) for _, score in top],
+        "contexts": [doc.page_content for doc in ranked_docs[:3]],
+        "sources": [doc.metadata.get("source", "Unknown") for doc in ranked_docs[:3]],
+        "rerank_scores": [round(float(score), 4) for _, score in top[:3]],
         "gate": info,
         "pipeline_stages": PIPELINE_STAGES,
     }

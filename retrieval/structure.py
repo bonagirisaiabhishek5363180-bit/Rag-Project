@@ -30,7 +30,19 @@ CHAPTER_RE = re.compile(
 NUMBERED_RE = re.compile(
     r"^(?P<num>\d{1,2}(?:\.\d{1,2}){0,2})[.)]?\s+(?P<title>[A-Z][^\n]{2,90})$"
 )
-ALLCAPS_RE = re.compile(r"^[A-Z][A-Z0-9 &/\-()]{5,70}$")
+ALLCAPS_RE = re.compile(r"^[A-Z][A-Z0-9 &/\-()]{2,70}$")
+
+
+def _is_table_or_ticket_line(line: str) -> bool:
+    """Detect lines with airport/station codes, table rows, or ticket headers to prevent false chapter splits."""
+    if re.search(r"\([A-Z0-9]{2,6}\)", line):
+        return True
+    low = line.lower()
+    return any(marker in low for marker in (
+        "pnr", "gstin", "sac code", "cnf", "rac", "wl", "₹", "rs.", "total fare",
+        "ticket fare", "passenger details", "payment details", "booking date",
+        "departure*", "arrival*", "train no"
+    ))
 # course code + name, e.g. "20CE32071-GREEN BUILDINGS (OPEN ELECTIVE-I)"
 COURSE_CODE_RE = re.compile(
     r"^(?P<code>\d{2}[A-Z]{2,4}\d{3,6})\s*[-\u2013\u2014:]?\s*(?P<name>[A-Za-z][A-Za-z &/'-]{2,60})"
@@ -128,8 +140,9 @@ def extract_sections(pages, source):
     i = 0
     while i < len(lines):
         page, line = lines[i]
-        words = len(line.split())
-        m_chap = CHAPTER_RE.match(line) if words <= MAX_HEADING_WORDS else None
+        clean_heading = line.strip(" :-\u2013\u2014.")
+        words = len(clean_heading.split())
+        m_chap = CHAPTER_RE.match(clean_heading) if words <= MAX_HEADING_WORDS else None
         m_num = NUMBERED_RE.match(line)
         heading = None
 
@@ -166,20 +179,25 @@ def extract_sections(pages, source):
             state.update({"title": f"{m_code.group('code')} {name}", "chapter": "",
                           "section": "", "subsection": ""})
             heading = True
-        elif ALLCAPS_RE.match(line) and 1 < words <= 8 and not line.isdigit():
-            if _is_course_level(line):
+        elif (
+            ALLCAPS_RE.match(clean_heading)
+            and 1 <= words <= 8
+            and not clean_heading.isdigit()
+            and not _is_table_or_ticket_line(line)
+        ):
+            if _is_course_level(clean_heading):
                 flush()
                 state["chapter"], state["subsection"] = "", ""
-                state["section"] = line.title().replace("(S)", "(s)")
+                state["section"] = clean_heading.title().replace("(S)", "(s)")
                 heading = True
-            elif not _is_boilerplate(line):
+            elif not _is_boilerplate(clean_heading):
                 flush()
                 ahead = lines[i + 1:i + 1 + LOOKAHEAD_FOR_UNIT]
                 if any(CHAPTER_RE.match(l) for _, l in ahead):  # a Unit/Chapter follows -> course/doc title
-                    state.update({"title": line.title(), "chapter": "",
+                    state.update({"title": clean_heading.title(), "chapter": "",
                                   "section": "", "subsection": ""})
                 else:  # plain ALL-CAPS heading (e.g. "LIST OF EXPERIMENTS"): label, not a title
-                    state.update({"chapter": line.title(), "section": "", "subsection": ""})
+                    state.update({"chapter": clean_heading.title(), "section": "", "subsection": ""})
                 heading = True
 
         if buf_page is None:
@@ -192,6 +210,8 @@ def extract_sections(pages, source):
     for n, (st, page, text) in enumerate(spans):
         parts = [p for p in (st["title"], st["chapter"], st["section"], st["subsection"]) if p]
         leaf = parts[-1] if parts else stem
+        path_str = " > ".join(parts) if parts else stem
+        is_bp = any(b in path_str.lower() for b in ("instruction", "terms", "condition", "refund", "helpline", "disclaimer", "cancellation"))
         meta = {
             "source": str(source),
             "doc_name": stem,
@@ -200,9 +220,10 @@ def extract_sections(pages, source):
             "section": st["section"],
             "subsection": st["subsection"],
             "leaf_title": leaf,
-            "section_path": " > ".join(parts) if parts else stem,
+            "section_path": path_str,
             "section_id": f"{stem}::{n:04d}",
             "page": page if page is not None else -1,
+            "is_boilerplate": is_bp,
         }
         sections.append(Document(page_content=text, metadata=meta))
 
@@ -213,7 +234,8 @@ def extract_sections(pages, source):
                 "source": str(source), "doc_name": stem, "doc_title": "",
                 "chapter": "", "section": "", "subsection": "",
                 "leaf_title": stem, "section_path": stem,
-                "section_id": f"{stem}::0000", "page": -1}))
+                "section_id": f"{stem}::0000", "page": -1,
+                "is_boilerplate": False}))
     return sections
 
 
@@ -221,7 +243,7 @@ def make_header(meta: dict) -> str:
     return f"[{meta.get('doc_name', 'document')} | {meta.get('section_path', '')}]"
 
 
-def structure_split(documents, chunk_size=800, chunk_overlap=150):
+def structure_split(documents, chunk_size=1000, chunk_overlap=150):
     """Drop-in replacement for splitter.split_documents(documents)."""
     by_source, order = {}, []
     for d in documents:
@@ -240,9 +262,19 @@ def structure_split(documents, chunk_size=800, chunk_overlap=150):
     chunks = []
     for src in order:
         for section in extract_sections(by_source[src], src):
-            for chunk in splitter.split_documents([section]):
-                chunk.page_content = f"{make_header(chunk.metadata)}\n{chunk.page_content}"
+            # For cohesive single-page structured forms, tickets, or compact sections (<= 2200 chars),
+            # keep the section intact so table rows, labels, and values are never separated.
+            if len(section.page_content) <= 2200:
+                chunk = Document(
+                    page_content=f"{make_header(section.metadata)}\n{section.page_content.strip()}",
+                    metadata=dict(section.metadata),
+                )
                 chunks.append(chunk)
+            else:
+                for chunk in splitter.split_documents([section]):
+                    chunk.metadata = dict(section.metadata)
+                    chunk.page_content = f"{make_header(chunk.metadata)}\n{chunk.page_content.strip()}"
+                    chunks.append(chunk)
     return chunks
 
 
