@@ -68,7 +68,7 @@ export default function HowItWorksPage() {
             Built for deeper<br />understanding.
           </h1>
           <p className="product-hero__body">
-            Explore the internal RAG architecture that powers Mondroid's retrieval and synthesis engine.
+            Explore the internal RAG architecture that powers DocSage's retrieval and synthesis engine.
           </p>
         </header>
 

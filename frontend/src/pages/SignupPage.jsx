@@ -65,7 +65,7 @@ export default function SignupPage() {
         <div className="auth-card">
           <div className="auth-header">
             <h1 className="auth-title">Create your account</h1>
-            <p className="auth-subtitle">Join Mondroid with secure Postgres-backed auth</p>
+            <p className="auth-subtitle">Join DocSage with secure Postgres-backed auth</p>
           </div>
 
           {serverError && (

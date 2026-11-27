@@ -19,7 +19,7 @@ from backend.core.security import (
 )
 from backend.models import User, Session, PasswordResetToken, Profile
 
-logger = logging.getLogger("mondroid.auth")
+logger = logging.getLogger("docsage.auth")
 
 
 def ensure_profile(db: DBSession, user: User) -> Profile:

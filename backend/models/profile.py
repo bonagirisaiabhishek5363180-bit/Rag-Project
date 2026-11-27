@@ -1,8 +1,12 @@
+from __future__ import annotations
 from datetime import datetime
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.models.base import Base, utc_now
+
+if TYPE_CHECKING:
+    from backend.models.user import User
 
 
 class Profile(Base):

@@ -28,7 +28,7 @@ export default function Navbar({ showBuiltFor = false, style }) {
         <Link
           to="/"
           className="logo"
-          aria-label="Mondroid — Return to homepage"
+          aria-label="DocSage — Return to homepage"
           onClick={closeMobile}
           style={{ textDecoration: 'none', color: 'inherit' }}
         >
@@ -42,7 +42,7 @@ export default function Navbar({ showBuiltFor = false, style }) {
           >
             <path d="M4 16L12 4L20 16H16L12 10L8 16H4Z" fill="currentColor" />
           </svg>
-          <span>mondroid</span>
+          <span>docsage</span>
         </Link>
 
         <div className={`nav-links ${mobileOpen ? 'mobile-open' : ''}`}>

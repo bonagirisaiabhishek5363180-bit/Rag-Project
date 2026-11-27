@@ -28,7 +28,7 @@ export default function HomePage() {
             body: 'Ask questions across your documents and get accurate, context-aware answers powered by RAG.',
             tags: [],
             cta: {
-              primary: { label: 'Try Mondroid ↗', href: '/try' },
+              primary: { label: 'Try DocSage ↗', href: '/try' },
               secondary: { label: 'Explore ↓', href: '#f-step-1' },
             },
           },

@@ -32,7 +32,7 @@ class Settings(BaseSettings):
         default="",
         description="Secret key used for signing session tokens (min 32 characters)"
     )
-    SESSION_COOKIE_NAME: str = Field(default="mondroid_session", description="Cookie name for auth session")
+    SESSION_COOKIE_NAME: str = Field(default="docsage_session", description="Cookie name for auth session")
     SESSION_EXPIRY_DAYS: int = Field(default=14, description="Session expiration in days")
 
     # Neon PostgreSQL database

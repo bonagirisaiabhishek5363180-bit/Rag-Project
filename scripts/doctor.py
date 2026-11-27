@@ -39,7 +39,7 @@ def print_check(name: str, passed: bool, message: str, fix: str = ""):
 
 def run_doctor() -> bool:
     print("\n" + "=" * 70)
-    print(f"{Colors.CYAN}{Colors.BOLD}   Mondroid Full-Stack Architecture Diagnostic (Doctor){Colors.RESET}")
+    print(f"{Colors.CYAN}{Colors.BOLD}   DocSage Full-Stack Architecture Diagnostic (Doctor){Colors.RESET}")
     print("=" * 70)
 
     settings = get_settings()

@@ -17,10 +17,10 @@ def test_signup_success_and_auto_profile_creation(client, test_db):
     assert data["user"]["profile"]["display_name"] == "alice"
 
     # Verify session cookie was set with HttpOnly
-    assert "mondroid_session" in client.cookies
+    assert "docsage_session" in client.cookies
     set_cookie_header = res.headers.get("set-cookie", "")
     assert "HttpOnly" in set_cookie_header
-    assert "mondroid_session" in set_cookie_header
+    assert "docsage_session" in set_cookie_header
 
     # Verify DB state
     db_user = test_db.query(User).filter(User.email == "alice@example.com").first()
@@ -56,7 +56,7 @@ def test_login_success(client):
     res = client.post("/api/auth/login", json={"email": "bob@example.com", "password": "StrongPassword999!"})
     assert res.status_code == 200
     assert "user" in res.json()
-    assert "mondroid_session" in client.cookies
+    assert "docsage_session" in client.cookies
 
 
 def test_login_same_generic_error_for_wrong_password_and_unknown_email(client):

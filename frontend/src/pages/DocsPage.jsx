@@ -96,7 +96,7 @@ export default function DocsPage() {
           <section id="intro">
             <h1>Documentation</h1>
             <p>
-              Mondroid is an advanced Retrieval-Augmented Generation (RAG) system built to turn static document
+              DocSage is an advanced Retrieval-Augmented Generation (RAG) system built to turn static document
               repositories into an interactive, highly precise knowledge graph.
             </p>
             <p>This documentation outlines the core concepts, architecture, and deployment constraints of the system.</p>
@@ -116,7 +116,7 @@ export default function DocsPage() {
           <section id="architecture">
             <h2>Architecture</h2>
             <p>
-              Mondroid implements an advanced two-stage retrieval pipeline. It uses ChromaDB for persistent vector
+              DocSage implements an advanced two-stage retrieval pipeline. It uses ChromaDB for persistent vector
               storage and a local BM25 index for keyword tracking. This hybrid approach guarantees both semantic
               understanding and exact-match precision.
             </p>
@@ -157,7 +157,7 @@ export default function DocsPage() {
           <section id="generation">
             <h2>Generation</h2>
             <p>
-              The top-K chunks are injected into the generation prompt. Mondroid uses Gemini models for high-quality
+              The top-K chunks are injected into the generation prompt. DocSage uses Gemini models for high-quality
               reasoning and synthesis, with an automatic fallback mechanism to Groq to guarantee low-latency responses.
             </p>
           </section>

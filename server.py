@@ -29,17 +29,14 @@ if __name__ == "__main__" and ("--check" in sys.argv or "--wait" in sys.argv):
     if "--wait" in sys.argv:
         sys.exit(0 if wait_for_server() else 1)
 
-from fastapi import HTTPException
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from backend.app import create_app
 from backend.core.config import get_settings
-
-# Initialize application with validated foundation
-settings = get_settings()
-app = create_app(strict_env_validation=False)
 
 
 # ==============================================================================
@@ -78,13 +75,32 @@ def get_rag_runner():
 def _warmup_rag():
     try:
         get_rag_runner()
-    except Exception as e:
+    except Exception:
         pass
 
 
-@app.on_event("startup")
-def startup_event():
+@asynccontextmanager
+async def server_lifespan(app_instance: FastAPI):
+    # Auto-initialize SQLite tables for local dev
+    try:
+        from backend.core.db import get_runtime_engine
+        from backend.models.base import Base
+        import backend.models.user  # noqa: F401
+        import backend.models.profile  # noqa: F401
+        engine = get_runtime_engine()
+        if "sqlite" in str(engine.url):
+            Base.metadata.create_all(bind=engine)
+    except Exception:
+        pass
+
+    # Warmup RAG in background thread
     threading.Thread(target=_warmup_rag, daemon=True).start()
+    yield
+
+
+# Initialize application with validated foundation and lifespan handler
+settings = get_settings()
+app = create_app(strict_env_validation=False, lifespan=server_lifespan)
 
 
 @app.post("/api/query", response_model=QueryResponse, tags=["RAG Engine"])
@@ -136,7 +152,7 @@ if DIST_DIR.exists():
 if __name__ == "__main__":
     import uvicorn
     print("\n" + "=" * 55)
-    print("  Mondroid Server running at: http://127.0.0.1:8000")
+    print("  DocSage Server running at: http://127.0.0.1:8000")
     print("  Full-Stack Auth, Profile & RAG Engine Active")
     print("  Press Ctrl+C to stop the server")
     print("=" * 55 + "\n")

@@ -37,7 +37,7 @@ class ConflictError(AppError):
 
 class PayloadTooLargeError(AppError):
     def __init__(self, message: str = "File or payload exceeds maximum allowed size", code: str = "PAYLOAD_TOO_LARGE"):
-        super().__init__(code=code, message=message, status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
+        super().__init__(code=code, message=message, status_code=getattr(status, "HTTP_413_CONTENT_TOO_LARGE", 413))
 
 
 class UnsupportedMediaTypeError(AppError):

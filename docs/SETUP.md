@@ -1,6 +1,6 @@
 # Full-Stack Authentication, Profile & Neon Setup Guide
 
-This guide covers setting up, configuring, testing, and troubleshooting the Mondroid full-stack application (FastAPI backend + React Vite frontend + Neon Serverless Postgres + S3-compatible Object Storage).
+This guide covers setting up, configuring, testing, and troubleshooting the DocSage full-stack application (FastAPI backend + React Vite frontend + Neon Serverless Postgres + S3-compatible Object Storage).
 
 ---
 
@@ -11,7 +11,7 @@ Neon provides serverless PostgreSQL with scale-to-zero compute and instant branc
 ### Step 1: Create a Neon Account & Project
 1. Navigate to [Neon Console](https://console.neon.tech/) and sign up for a free tier account.
 2. Click **Create Project**.
-3. Choose a project name (e.g. `mondroid-production`) and select your preferred AWS region (e.g., `aws-us-east-2`).
+3. Choose a project name (e.g. `docsage-production`) and select your preferred AWS region (e.g., `aws-us-east-2`).
 4. Click **Create Project**. Neon will generate your root database `neondb` and default role.
 
 ### Step 2: Retrieve Pooled & Direct Connection Strings
@@ -40,7 +40,7 @@ Neon supports instant copy-on-write database branches for testing without impact
 
 Profile pictures are uploaded to S3-compatible object storage (Neon Object Storage, AWS S3, Cloudflare R2, or MinIO). Image bytes are **never** stored in Postgres.
 
-1. Create a private bucket (e.g. `mondroid-avatars`).
+1. Create a private bucket (e.g. `docsage-avatars`).
 2. Generate an Access Key ID and Secret Access Key with `s3:PutObject`, `s3:GetObject`, and `s3:DeleteObject` permissions.
 3. Configure the bucket name and credentials in `.env`.
 > **Note for Local Offline Development**: If storage credentials are omitted, the application automatically defaults to an in-memory storage mock. You can develop and run tests without external AWS/S3 accounts.
@@ -58,7 +58,7 @@ All configuration is loaded from a local `.env` file (which is git-ignored). A t
 | `PORT` | No | Backend listening port | Config | `8000` |
 | `FRONTEND_ORIGIN` | Yes | Allowed frontend origin for CORS | Frontend URL | `http://localhost:5173` |
 | `SESSION_SECRET` | Yes | 32+ character random secret for signing | `openssl rand -hex 32` | `c3a8e998781...f3` |
-| `SESSION_COOKIE_NAME` | No | Cookie name for session identifier | Config | `mondroid_session` |
+| `SESSION_COOKIE_NAME` | No | Cookie name for session identifier | Config | `docsage_session` |
 | `SESSION_EXPIRY_DAYS`| No | Session lifetime in days | Config (default: 14) | `14` |
 | `DATABASE_URL` | Yes | Neon pooled connection string for runtime queries | Neon Dashboard (pooled) | `postgresql://...@ep-...-pooler.../neondb?sslmode=require` |
 | `DATABASE_URL_UNPOOLED`| Yes | Neon direct unpooled connection string for migrations | Neon Dashboard (unpooled)| `postgresql://...@ep-.../neondb?sslmode=require` |
@@ -66,7 +66,7 @@ All configuration is loaded from a local `.env` file (which is git-ignored). A t
 | `DB_CONNECT_TIMEOUT_SECONDS` | No | Timeout for initial PostgreSQL connection | Config (default: 10s) | `10` |
 | `DB_MAX_RETRIES` | No | Cold-start retry attempts | Config (default: 3) | `3` |
 | `DB_INITIAL_RETRY_DELAY_SECONDS` | No | Backoff delay between cold-start retries | Config (default: 1.0s) | `1.0` |
-| `STORAGE_BUCKET` | No | S3 / Neon bucket name | S3 / Neon Console | `mondroid-avatars` |
+| `STORAGE_BUCKET` | No | S3 / Neon bucket name | S3 / Neon Console | `docsage-avatars` |
 | `STORAGE_REGION` | No | AWS / S3 region | AWS Console | `us-east-2` |
 | `STORAGE_ENDPOINT_URL` | No | Custom S3 endpoint URL (if using R2/Neon/MinIO) | Storage Provider | `https://s3.us-east-2.amazonaws.com` |
 | `STORAGE_ACCESS_KEY_ID` | No | S3 access key ID | IAM / Provider | `AKIAIOSFODNN7EXAMPLE` |
@@ -139,7 +139,7 @@ This matrix maps each critical full-stack failure mode to its exact diagnostic s
 | **3** | **Database Credentials Committed** | Leaked secrets alerts, compromised database credentials. | `.env` tracked by Git or passwords hardcoded in source. | `.gitignore` explicitly ignores `.env` and `.env.*` while allowing only `.env.example`. Test `test_env_example_lists_all_read_variables` verifies that `.env.example` has no real secrets. |
 | **4** | **CORS Blocking Requests with Credentials** | Browser console: `CORS policy: The value of the 'Access-Control-Allow-Origin' header in the response must not be the wildcard '*' when credentials mode is 'include'`. | CORS configured with `allow_origins=["*"]` while frontend uses `credentials: 'include'`. | In `backend/app.py`, CORS explicitly binds `settings.allowed_origins` (e.g. `http://localhost:5173`). Wildcard `*` is prohibited when `allow_credentials=True`. |
 | **5** | **Cookie Not Sent on Subsequent Requests** | API returns `401 Unauthorized` on `/api/me` or `/api/profile` immediately after successful login. | Frontend fetch/axios call omitted `credentials: 'include'`, or cookie lacked `SameSite=lax/none` and `Secure`. | `frontend/src/api/client.js` enforces `credentials: 'include'` on all requests. `backend/core/security.py` configures `HttpOnly=True`, `SameSite=lax` (or `none` in cross-site production with `Secure=True`). |
-| **6** | **Local Storage Used for Tokens** | Token stolen via XSS injection; session persists across browser cleans. | JWT or session token stored in browser `localStorage` or `sessionStorage`. | Mondroid stores session identifiers solely in `HttpOnly; SameSite=Lax` cookies. JavaScript cannot access the session token via `document.cookie` or XSS. |
+| **6** | **Local Storage Used for Tokens** | Token stolen via XSS injection; session persists across browser cleans. | JWT or session token stored in browser `localStorage` or `sessionStorage`. | DocSage stores session identifiers solely in `HttpOnly; SameSite=Lax` cookies. JavaScript cannot access the session token via `document.cookie` or XSS. |
 | **7** | **Plaintext / Reversible Passwords Stored** | Security vulnerability; database breach leaks cleartext passwords. | Passwords saved without hashing or with weak MD5/SHA-1. | `backend/core/security.py` uses `bcrypt` with salt rounds = 12. Password strength validation rejects passwords under 8 characters and checks against the top 100 common dictionary passwords. |
 | **8** | **Single-Session Lock-in / Cannot Log Out** | User clicks logout, but refreshing the page or using the token still allows access. | Logout endpoint only cleared the client cookie without revoking the session row in the database. | `backend/services/auth_service.py:revoke_session` removes the session row from the `sessions` table in Postgres and sets `Max-Age=0` on the cookie. |
 | **9** | **Reset Token Reuse / No Expiration** | A password reset link can be used repeatedly or indefinitely. | Token missing an expiration timestamp or not marked `used=True` upon redemption. | `backend/models/user.py:PasswordResetToken` tracks `expires_at` (1 hour) and `used: bool`. The service validates single-use in a database transaction and immediately invalidates upon successful password update. |

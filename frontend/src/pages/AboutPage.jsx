@@ -20,9 +20,9 @@ export default function AboutPage() {
         <article className="about-content">
           <h1 className="reveal-on-scroll">The Project</h1>
 
-          <h2 className="reveal-on-scroll">What is Mondroid?</h2>
+          <h2 className="reveal-on-scroll">What is DocSage?</h2>
           <p className="reveal-on-scroll">
-            Mondroid is an advanced Retrieval-Augmented Generation (RAG) system. At its core, it is a bridge between
+            DocSage is an advanced Retrieval-Augmented Generation (RAG) system. At its core, it is a bridge between
             static text repositories and intelligent synthesis, designed to parse complex documents and answer questions
             with high precision and citations.
           </p>
@@ -44,7 +44,7 @@ export default function AboutPage() {
 
           <h2 className="reveal-on-scroll">The Technology</h2>
           <p className="reveal-on-scroll">
-            Mondroid leverages a hybrid retrieval architecture. It uses ChromaDB for dense vector embeddings and BM25 for
+            DocSage leverages a hybrid retrieval architecture. It uses ChromaDB for dense vector embeddings and BM25 for
             sparse keyword matching. These streams are merged and rescored using a CrossEncoder model, guaranteeing that
             the context provided to the final generative layer (powered by models like Gemini) is of the highest possible
             quality.

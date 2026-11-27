@@ -9,7 +9,7 @@ export default function Footer() {
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M4 16L12 4L20 16H16L12 10L8 16H4Z" fill="currentColor" />
           </svg>
-          mondroid
+          docsage
         </div>
         <div className="footer-links">
           <Link to="/product">Product</Link>
@@ -19,7 +19,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        &copy; 2026 Mondroid. All rights reserved.
+        &copy; 2026 DocSage. All rights reserved.
       </div>
     </footer>
   );

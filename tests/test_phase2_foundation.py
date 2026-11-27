@@ -13,7 +13,7 @@ def test_health_check_returns_200():
     assert res.status_code == 200
     data = res.json()
     assert data["status"] == "ok"
-    assert data["service"] == "mondroid-api"
+    assert data["service"] == "docsage-api"
 
     res_api = client.get("/api/health")
     assert res_api.status_code == 200

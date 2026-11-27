@@ -16,7 +16,7 @@ from backend.core.errors import (
     UnsupportedMediaTypeError,
 )
 
-logger = logging.getLogger("mondroid.storage")
+logger = logging.getLogger("docsage.storage")
 
 # In-memory mock storage for testing and offline environments
 _MOCK_STORAGE: dict[str, Tuple[bytes, str]] = {}

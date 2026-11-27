@@ -11,10 +11,10 @@ def run_migrations(target_revision: str = "head"):
         print("ERROR: Cannot run migrations: neither DATABASE_URL_UNPOOLED nor DATABASE_URL is set.")
         sys.exit(1)
 
-    print(f"[Mondroid DB] Running migrations against target: {target_revision}...")
+    print(f"[DocSage DB] Running migrations against target: {target_revision}...")
     alembic_cfg = Config("alembic.ini")
     command.upgrade(alembic_cfg, target_revision)
-    print("[Mondroid DB] Migrations successfully applied!")
+    print("[DocSage DB] Migrations successfully applied!")
 
 
 if __name__ == "__main__":

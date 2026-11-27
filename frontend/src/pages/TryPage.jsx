@@ -66,8 +66,8 @@ export default function TryPage() {
     {
       role: 'system',
       content:
-        "Welcome to **Mondroid RAG Studio**. I have indexed your knowledge base across syllabus, design thinking, and operating system materials (815 verified chunks).\n\nAsk any question, or select one of the suggested starter prompts below to explore grounded answers with verifiable source citations.",
-      model: 'mondroid-engine',
+        "Welcome to **DocSage RAG Studio**. I have indexed your knowledge base across syllabus, design thinking, and operating system materials (815 verified chunks).\n\nAsk any question, or select one of the suggested starter prompts below to explore grounded answers with verifiable source citations.",
+      model: 'docsage-engine',
       sources: [],
       contexts: [],
     },
@@ -163,7 +163,7 @@ export default function TryPage() {
         role: 'system',
         content:
           "Conversation reset. You can ask any new question across the **815 indexed chunks**, or click a starter prompt below.",
-        model: 'mondroid-engine',
+        model: 'docsage-engine',
         sources: [],
         contexts: [],
       },
@@ -341,7 +341,7 @@ export default function TryPage() {
                 <div className="empty-chat-hero">
                   <h3 className="empty-chat-title">Explore Grounded Knowledge</h3>
                   <p className="empty-chat-desc">
-                    Mondroid queries 815 pre-indexed chunks using dense vector embeddings and lexical BM25 matching.
+                    DocSage queries 815 pre-indexed chunks using dense vector embeddings and lexical BM25 matching.
                     Select any topic below to run a verifiable test query:
                   </p>
                   <div className="empty-cards-grid">
@@ -399,7 +399,7 @@ export default function TryPage() {
                     ) : (
                       <>
                         <div className="msg-header-row">
-                          {msg.role === 'system' && msg.model && msg.model !== 'mondroid-engine' && (
+                          {msg.role === 'system' && msg.model && msg.model !== 'docsage-engine' && (
                             <span className="model-badge">
                               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>

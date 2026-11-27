@@ -24,12 +24,12 @@ export default function ProductPage() {
             Knowledge,<br />with context.
           </h1>
           <p className="product-hero__body">
-            Mondroid turns your documents into a searchable knowledge system that can retrieve,
+            DocSage turns your documents into a searchable knowledge system that can retrieve,
             rank, and synthesize relevant information.
           </p>
           <div>
             <Link to="/try" className="btn-primary" style={{ display: 'inline-block' }}>
-              Try Mondroid ↗
+              Try DocSage ↗
             </Link>
           </div>
         </header>
@@ -41,7 +41,7 @@ export default function ProductPage() {
           </h2>
           <p className="problem-desc reveal-on-scroll">
             Knowledge is distributed across documents, reports, research papers, and
-            scattered notes. Mondroid allows you to ask questions across your entire document
+            scattered notes. DocSage allows you to ask questions across your entire document
             repository, surfacing the exact context needed to answer complex questions instantly.
           </p>
         </section>
@@ -90,7 +90,7 @@ export default function ProductPage() {
           <p className="problem-desc reveal-on-scroll" style={{ margin: '0 auto 48px auto' }}>Your knowledge is already there.</p>
           <div className="reveal-on-scroll">
             <Link to="/try" className="btn-primary" style={{ display: 'inline-block' }}>
-              Try Mondroid ↗
+              Try DocSage ↗
             </Link>
           </div>
         </section>

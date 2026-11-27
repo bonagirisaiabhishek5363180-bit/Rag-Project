@@ -7,7 +7,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session as DBSession, sessionmaker
 from backend.core.config import get_settings
 
-logger = logging.getLogger("mondroid.db")
+logger = logging.getLogger("docsage.db")
 
 
 def normalize_db_url(url: str) -> str:
@@ -40,7 +40,7 @@ def create_db_engine(url: Optional[str] = None, unpooled: bool = False) -> Engin
         if settings.APP_ENV == "test":
             url = "sqlite:///:memory:"
         elif settings.APP_ENV != "production":
-            url = "sqlite:///./mondroid_local.db"
+            url = "sqlite:///./docsage_local.db"
             logger.info("DATABASE_URL not set. Defaulting to local SQLite database: %s", url)
         else:
             raise ValueError("DATABASE_URL is not configured.")

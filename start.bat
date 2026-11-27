@@ -14,7 +14,7 @@ if not exist "%PYTHON%" (
 :menu
 echo.
 echo ===================================================
-echo               Mondroid RAG Project
+echo               DocSage RAG Project
 echo ===================================================
 echo  1. Start React Web App (Frontend + RAG API)
 echo  2. Start Original HTML Website (lets-scroll-main)
@@ -44,16 +44,16 @@ if not exist "%~dp0frontend\dist\index.html" (
 "%PYTHON%" "%~dp0server.py" --check >nul 2>&1
 if not errorlevel 1 (
     echo.
-    echo Mondroid Server is already running at http://127.0.0.1:8000/
+    echo DocSage Server is already running at http://127.0.0.1:8000/
     echo Opening browser...
     start "" "http://127.0.0.1:8000/"
     goto menu
 )
 
 echo.
-echo Starting Mondroid Server...
-echo Close the "Mondroid Server" window to stop the server.
-start "Mondroid Server" /D "%~dp0" cmd /k ""%PYTHON%" "%~dp0server.py""
+echo Starting DocSage Server...
+echo Close the "DocSage Server" window to stop the server.
+start "DocSage Server" /D "%~dp0" cmd /k ""%PYTHON%" "%~dp0server.py""
 
 echo Waiting for server to become ready at http://127.0.0.1:8000 ...
 "%PYTHON%" "%~dp0server.py" --wait
@@ -61,7 +61,7 @@ echo Waiting for server to become ready at http://127.0.0.1:8000 ...
 if errorlevel 1 (
     echo.
     echo Server took longer than expected to start.
-    echo Check the "Mondroid Server" window for any error messages.
+    echo Check the "DocSage Server" window for any error messages.
     pause
     goto menu
 )

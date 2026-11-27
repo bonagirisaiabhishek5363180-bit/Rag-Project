@@ -1,8 +1,8 @@
 {
-  "name": "mondroid-fullstack",
+  "name": "docsage-fullstack",
   "version": "1.0.0",
   "private": true,
-  "description": "Mondroid Full-stack Auth + Profile + Neon Setup with RAG Engine",
+  "description": "DocSage Full-stack Auth + Profile + Neon Setup with RAG Engine",
   "scripts": {
     "dev:backend": "python server.py",
     "dev:frontend": "npm run dev --prefix frontend",
