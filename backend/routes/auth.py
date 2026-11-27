@@ -10,6 +10,7 @@ from backend.models import User
 from backend.schemas.auth import (
     ForgotPasswordRequest,
     LoginRequest,
+    OAuthSyncRequest,
     ProfileResponse,
     ResetPasswordRequest,
     SignupRequest,
@@ -22,6 +23,7 @@ from backend.services.auth_service import (
     perform_password_reset,
     request_password_reset,
     signup_user,
+    sync_oauth_user,
 )
 
 router = APIRouter(prefix="/api", tags=["Authentication"])
@@ -92,6 +94,18 @@ def signup(payload: SignupRequest, response: Response, db: DBSession = Depends(g
 def login(payload: LoginRequest, request: Request, response: Response, db: DBSession = Depends(get_db)):
     client_ip = get_client_ip(request)
     user, session_token = login_user(db, email=payload.email, password=payload.password, client_ip=client_ip)
+    set_session_cookie(response, session_token)
+    return {"user": serialize_user(user)}
+
+
+@router.post("/auth/oauth-sync", status_code=status.HTTP_200_OK)
+def oauth_sync(payload: OAuthSyncRequest, response: Response, db: DBSession = Depends(get_db)):
+    user, session_token = sync_oauth_user(
+        db,
+        email=payload.email,
+        name=payload.name,
+        avatar_url=payload.avatar_url,
+    )
     set_session_cookie(response, session_token)
     return {"user": serialize_user(user)}
 

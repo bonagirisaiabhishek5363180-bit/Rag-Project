@@ -91,6 +91,7 @@ export const api = {
   auth: {
     signup: (body) => request('/api/auth/signup', { method: 'POST', body }),
     login: (body) => request('/api/auth/login', { method: 'POST', body }),
+    oauthSync: (body) => request('/api/auth/oauth-sync', { method: 'POST', body }),
     logout: () => request('/api/auth/logout', { method: 'POST' }),
     getMe: () => request('/api/me', { method: 'GET' }),
     forgotPassword: (body) => request('/api/auth/forgot-password', { method: 'POST', body }),

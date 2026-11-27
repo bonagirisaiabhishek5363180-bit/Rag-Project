@@ -23,7 +23,12 @@ export default function ProfilePage() {
 
   const fileInputRef = useRef(null);
 
-  // Sync profile details when user loads
+  // Clear any stale error messages and sync profile details when user loads
+  useEffect(() => {
+    setServerError('');
+    setSuccessMessage('');
+  }, []);
+
   useEffect(() => {
     if (user?.profile) {
       setDisplayName(user.profile.display_name || '');

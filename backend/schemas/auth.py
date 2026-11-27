@@ -21,6 +21,12 @@ class ResetPasswordRequest(BaseModel):
     new_password: str = Field(..., min_length=8, description="New password (min 8 characters)")
 
 
+class OAuthSyncRequest(BaseModel):
+    email: EmailStr = Field(..., description="OAuth user email address")
+    name: Optional[str] = Field(None, description="OAuth display name")
+    avatar_url: Optional[str] = Field(None, description="OAuth avatar image URL")
+
+
 class ProfileResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

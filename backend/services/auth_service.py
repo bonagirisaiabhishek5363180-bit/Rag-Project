@@ -115,6 +115,47 @@ def signup_user(db: DBSession, email: str, password: str) -> Tuple[User, str]:
     return user, session_token
 
 
+def sync_oauth_user(
+    db: DBSession,
+    email: str,
+    name: Optional[str] = None,
+    avatar_url: Optional[str] = None,
+) -> Tuple[User, str]:
+    """
+    Finds or creates an OAuth user (e.g. from Google via Neon Auth)
+    and establishes a valid local session with httpOnly cookie.
+    """
+    email_clean = email.strip().lower()
+    user = db.query(User).filter(User.email == email_clean).first()
+
+    if not user:
+        user = User(
+            email=email_clean,
+            hashed_password=hash_password(secrets.token_urlsafe(32)),
+            email_verified=True,
+        )
+        db.add(user)
+        db.flush()
+
+        profile = Profile(
+            user_id=user.id,
+            display_name=name.strip() if name and name.strip() else email_clean.split("@")[0],
+            bio="",
+        )
+        db.add(profile)
+        db.commit()
+        db.refresh(user)
+    else:
+        prof = ensure_profile(db, user)
+        if name and name.strip() and (not prof.display_name or prof.display_name == email_clean.split("@")[0]):
+            prof.display_name = name.strip()
+            db.commit()
+            db.refresh(prof)
+
+    session_token = create_user_session(db, user)
+    return user, session_token
+
+
 def login_user(db: DBSession, email: str, password: str, client_ip: str) -> Tuple[User, str]:
     """
     Authenticates a user:

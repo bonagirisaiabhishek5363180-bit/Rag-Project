@@ -20,6 +20,29 @@ export function AuthProvider({ children }) {
         const neonSession = await neonAuth.getSession();
         if (neonSession?.data?.user) {
           const nu = neonSession.data.user;
+          // Synchronize with local backend to create/retrieve user & issue docsage_session cookie
+          try {
+            const syncRes = await api.auth.oauthSync({
+              email: nu.email,
+              name: nu.name || nu.email.split('@')[0],
+              avatar_url: nu.image || null,
+            });
+            if (syncRes?.user) {
+              const mergedUser = {
+                ...syncRes.user,
+                profile: {
+                  ...syncRes.user.profile,
+                  avatar_url: syncRes.user.profile?.avatar_url || nu.image || null,
+                },
+              };
+              setUser(mergedUser);
+              setAuthError(null);
+              return;
+            }
+          } catch (syncErr) {
+            console.warn('OAuth sync notice:', syncErr);
+          }
+
           setUser({
             id: nu.id,
             email: nu.email,
