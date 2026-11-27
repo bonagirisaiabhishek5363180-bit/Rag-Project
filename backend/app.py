@@ -1,0 +1,72 @@
+import logging
+import sys
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from backend.core.config import get_settings
+from backend.core.errors import register_error_handlers
+from backend.core.security import RequestSizeLimitMiddleware, SecurityHeadersMiddleware
+
+
+# Configure structured logging without sensitive credentials
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    handlers=[logging.StreamHandler(sys.stdout)]
+)
+logger = logging.getLogger("mondroid.api")
+
+
+def create_app(strict_env_validation: bool = True) -> FastAPI:
+    """
+    Factory function to create and configure the FastAPI application.
+    Validates required environment variables at boot.
+    """
+    settings = get_settings()
+
+    # Fail fast if required environment variables are missing
+    if strict_env_validation:
+        settings.validate_runtime_env(strict=True)
+
+    app = FastAPI(
+        title="Mondroid API",
+        version="1.0.0",
+        docs_url="/api/docs" if settings.APP_ENV != "production" else None,
+        redoc_url=None,
+    )
+
+    # 1. CORS Configuration (Explicit origins, never '*' with credentials)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.allowed_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["*"],
+    )
+
+    # 2. Security Headers (Helmet equivalent)
+    app.add_middleware(SecurityHeadersMiddleware)
+
+    # 3. Request Payload Size Limit
+    app.add_middleware(RequestSizeLimitMiddleware, max_size_bytes=settings.MAX_REQUEST_SIZE_BYTES)
+
+    # 4. Standardized JSON error handlers: { "error": { "code", "message" } }
+    register_error_handlers(app)
+
+    # 5. Core Health Check Endpoints
+    @app.get("/health", tags=["System"])
+    def root_health():
+        return {
+            "status": "ok",
+            "service": "mondroid-api",
+            "environment": settings.APP_ENV,
+        }
+
+    @app.get("/api/health", tags=["System"])
+    def api_health():
+        return {
+            "status": "ok",
+            "service": "mondroid-api",
+            "environment": settings.APP_ENV,
+        }
+
+    return app
