@@ -75,4 +75,18 @@ def create_app(strict_env_validation: bool = True) -> FastAPI:
     app.include_router(auth_router)
     app.include_router(profile_router)
 
+    # 7. Initialize SQLite tables automatically on startup for local dev
+    @app.on_event("startup")
+    def on_startup_db_init():
+        from backend.core.db import get_runtime_engine
+        from backend.models.base import Base
+        import backend.models.user  # noqa: F401
+        import backend.models.profile  # noqa: F401
+        try:
+            engine = get_runtime_engine()
+            if "sqlite" in str(engine.url):
+                Base.metadata.create_all(bind=engine)
+        except Exception as e:
+            logger.warning(f"Could not auto-create tables on startup: {e}")
+
     return app

@@ -13,5 +13,8 @@
     "test": "pytest",
     "test:frontend": "npm run test --prefix frontend",
     "test:e2e": "npx playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
   }
 }

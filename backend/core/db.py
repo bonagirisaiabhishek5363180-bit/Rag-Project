@@ -35,10 +35,13 @@ def create_db_engine(url: Optional[str] = None, unpooled: bool = False) -> Engin
         else:
             url = settings.DATABASE_URL
 
-    if not url:
+    if not url or not url.strip():
         # If in test mode with no explicit DB, allow in-memory sqlite
         if settings.APP_ENV == "test":
             url = "sqlite:///:memory:"
+        elif settings.APP_ENV != "production":
+            url = "sqlite:///./mondroid_local.db"
+            logger.info("DATABASE_URL not set. Defaulting to local SQLite database: %s", url)
         else:
             raise ValueError("DATABASE_URL is not configured.")
 

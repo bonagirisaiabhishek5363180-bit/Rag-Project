@@ -135,3 +135,9 @@ Desktop.ini
 *.log
 *.tmp
 test.py
+*.db
+*.sqlite
+*.sqlite3
+test-results/
+playwright-report/
+tests/__tmp__/
