@@ -16,5 +16,9 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11"
   }
 }

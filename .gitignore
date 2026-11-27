@@ -141,3 +141,4 @@ test.py
 test-results/
 playwright-report/
 tests/__tmp__/
+.neon
