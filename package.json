@@ -1,0 +1,17 @@
+{
+  "name": "mondroid-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mondroid Full-stack Auth + Profile + Neon Setup with RAG Engine",
+  "scripts": {
+    "dev:backend": "python server.py",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "db:migrate": "python -m scripts.migrate",
+    "db:reset:test": "python -m scripts.reset_test_db",
+    "doctor": "python -m scripts.doctor",
+    "test": "pytest",
+    "test:frontend": "npm run test --prefix frontend",
+    "test:e2e": "npx playwright test"
+  }
+}
