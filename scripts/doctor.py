@@ -1,6 +1,11 @@
 import os
 import sys
 import uuid
+from pathlib import Path
+
+# Ensure repo root is on sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import httpx
 from sqlalchemy import text, inspect
 from alembic.config import Config

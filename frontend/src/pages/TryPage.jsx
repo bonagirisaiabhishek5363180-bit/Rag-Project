@@ -26,10 +26,10 @@ const DEFAULT_INDEXED_DOCS = [
 ];
 
 const STARTER_PROMPTS = [
-  'What is an Operating System and its main functions?',
-  'Explain Design Thinking principles and stages',
+  'What is the main purpose of the House Price Predictor AI system?',
   'What are the topics covered in Unit III?',
-  'Compare preemptive and non-preemptive scheduling',
+  'What machine learning models are used for property price valuation?',
+  'Which factors are identified as affecting property valuation?',
 ];
 
 const RAG_PHASES = [
@@ -40,24 +40,24 @@ const RAG_PHASES = [
 
 const FEATURED_EXPLORATIONS = [
   {
-    category: 'Operating Systems',
-    prompt: 'What is an Operating System and what are its core functions?',
-    tag: 'Systems',
+    category: 'AI Project Architecture',
+    prompt: 'What is the main purpose of the House Price Predictor AI system?',
+    tag: 'dt documentation.pdf',
   },
   {
-    category: 'Design Thinking',
-    prompt: 'Explain the 5 stages of the Design Thinking process with examples.',
+    category: 'Course Curriculum',
+    prompt: 'What are the topics covered in Unit III?',
+    tag: 'DOC-Syllabus.pdf',
+  },
+  {
+    category: 'Machine Learning',
+    prompt: 'What machine learning models are used for property price valuation?',
     tag: 'Innovation',
   },
   {
-    category: 'Process Management',
-    prompt: 'Compare preemptive vs non-preemptive CPU scheduling algorithms.',
-    tag: 'Architecture',
-  },
-  {
-    category: 'Course Syllabus',
-    prompt: 'What topics and practical modules are covered in Unit III?',
-    tag: 'Curriculum',
+    category: 'Property Valuation',
+    prompt: 'Which factors are identified as affecting property valuation?',
+    tag: 'Analytics',
   },
 ];
 
