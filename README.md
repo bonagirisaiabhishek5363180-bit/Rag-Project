@@ -1,12 +1,37 @@
-# Structure-Aware Hierarchical RAG (STAIR) with Confidence-Gated Retrieval
+# DocSage: Structure-Aware Hierarchical RAG (STAIR) with Confidence-Gated Retrieval
 
-A Retrieval-Augmented Generation (RAG) system engineered to eliminate two pervasive failure modes of standard hybrid RAG in technical and multi-document domains:
-1. **Silent Refusals on Structured Layouts**: Arbitrary character chunking breaking tables, syllabus units, and slide hierarchies, causing retrievers to miss context and LLMs to answer *"I do not have enough information"* (38% baseline failure rate on unstructured chunking).
-2. **Cross-Document Semantic Bleed**: Large omnibus documents (e.g., a 300-page curriculum syllabus) drowning out compact documents (e.g., slide decks or project specifications) on generic queries like *"What objective concerns user interfaces?"*.
+DocSage is a Retrieval-Augmented Generation (RAG) system engineered to reduce silent refusals on structured layouts (tables, syllabi, slides) and mitigate cross-document semantic bleed in technical and multi-document domains.
+The system implements Structure-Aware Information Retrieval (STAIR) principles (inspired by hierarchical document representation research, e.g., Chen et al., *STAIR: Structure-Aware Information Retrieval*) paired with a two-stage cross-encoder confidence gate to balance grounded retrieval precision with generation coverage.
 
 ---
 
-## Benchmark Results
+## Executive Benchmark Summary
+
+| Evaluation Benchmark | Sample Size ($N$) | Generator Model | Baseline Hybrid | STAIR + Answer Gate | Primary Finding |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Information Retrieval (Recall@5)** | 50 | N/A (Retriever only) | 90.0% | **92.0%** (+2.0%) | Top-5 retrieval is strong in both systems; STAIR preserves logical section boundaries. |
+| **Same-Generator End-to-End** | 50 | `qwen/qwen3.8-27b` | 38/50 (76.0%) correct | **42/50 (84.0%)** correct | +4 correct answers (+8.0%), which is modest and well within noise on $N=50$. Saved 6 LLM calls. |
+| **Development Exploration (Multi-Model)** | 50 | `gemini-3.1-flash-lite` | 29/50 (58.0%) correct | **43/50 (86.0%)** correct | *Not directly comparable.* Baseline suffered 19 prompt refusals on fragmented chunks. |
+| **Held-Out Generalization (Frozen Gate)** | 20 | `gemini-3.1-flash-lite` | — | 6/10 answerable correct (60.0%) | Gate prevented hallucinations on unanswerable queries, but answerable coverage dropped from 86% to 60%. |
+| **Hard Near-Miss Unanswerable** | 10 | `gemini-3.1-flash-lite` | 10/10 refused (prompt) | 9/10 refused (3 gate, 6 prompt) | Gate rejected 3 vocabulary-sparse queries early; 1 vocabulary-dense query passed gate and caused a distractor answer (`hn02`). |
+
+### Quick Links
+- [Detailed Benchmark Results](#detailed-benchmark-results)
+  - [1. Information Retrieval Metrics & Efficiency](#1-information-retrieval-metrics-recallk-mrr--efficiency)
+  - [2. Same-Generator Benchmark](#2-same-generator-benchmark-controlling-for-the-generator)
+  - [3. Development Exploration Runs](#3-development-exploration-runs-50-questions--exploratory-multi-model)
+  - [4. Held-Out Generalization Check](#4-held-out-generalization-check-20-questions--frozen-gate)
+  - [5. Hard Near-Miss Unanswerable Benchmark](#5-hard-near-miss-unanswerable-benchmark-10-questions--high-vocabulary-overlap)
+- [Production Resilience: Failover & Fallback Architecture](#production-resilience-failover--fallback-architecture)
+- [Limitations & Honest Discussion](#limitations--honest-discussion)
+- [Core Architecture](#core-architecture)
+- [Reproduction & Verification Commands](#reproduction--verification-commands)
+- [Full-Stack Web Application (DocSage)](#full-stack-web-application-docsage)
+- [Quickstart Guide](#quickstart-guide)
+
+---
+
+## Detailed Benchmark Results
 
 ### 1. Information Retrieval Metrics (Recall@k, MRR) & Efficiency
 
@@ -18,11 +43,16 @@ Evaluated on the $N = 50$ disambiguated golden evaluation set comparing standard
 | **Recall@1** | 84.0% | **88.0%** | **+4.0%** |
 | **Recall@3** | 88.0% | **90.0%** | **+2.0%** |
 | **Recall@5** | 90.0% | **92.0%** | **+2.0%** |
-| **Doc-Level Recall@1** | 84.0% | **88.0%** | **+4.0%** |
-| **Doc-Level Recall@3** | 212.0% | **234.0%** | **+22.0%** |
-| **Doc-Level Recall@5** | 290.0% | **344.0%** | **+54.0%** |
 | **Avg. Retrieval Latency** | 44.4 ms | 1053.3 ms | +1008.9 ms (multi-section sweep) |
 | **Avg. Cross-Encoder Rerank Latency** | 415.4 ms | 566.2 ms | +150.8 ms |
+
+#### Defining a Retrieval "Hit" vs. Why the Baseline Refused
+- **"Hit" Definition**: In this retrieval benchmark, a "hit" is defined as any candidate chunk in the top-$k$ that originates from the gold target document and section. Under this definition, standard hybrid retrieval already achieves a high **90.0% Recall@5**.
+- **Resolving the Apparent Contradiction**: If baseline retrieval placed relevant chunks in the top 5 for 90% of questions, why did the baseline end-to-end pipeline refuse 24–38% of questions depending on the generator?
+  - Empirical error analysis reveals that refusals were **not primarily caused by retriever misses**.
+  - Rather, refusals were driven by the generation prompt's hyper-strict refusal clause: *"If the retrieved context does not contain enough information to fully answer the question, respond EXACTLY with: 'I could not find enough information...'"*.
+  - When naive fixed-size character chunking splits a table, course unit, or slide across chunk boundaries, the retriever returns a partial fragment. Even though the fragment counts as a retrieval "hit", the LLM strictly adheres to the prompt constraint and refuses to answer because key columns or concluding sentences are missing.
+  - STAIR addresses this problem by keeping structural units (Markdown tables, syllabus units, section breadcrumbs) intact so the LLM receives complete semantic units.
 
 #### Latency & Cost Profile
 - **End-to-End Latency**: Mean 4.94 s per answered query (retrieval + reranking + generation).
@@ -32,9 +62,9 @@ Evaluated on the $N = 50$ disambiguated golden evaluation set comparing standard
 
 ---
 
-### 2. Same-Generator Benchmark (Eliminating the Generator Confound)
+### 2. Same-Generator Benchmark (Controlling for the Generator)
 
-To eliminate generator bias, both Baseline Hybrid and STAIR + Answer Gate were rerun across all $N = 50$ questions using the **exact same generator** (`qwen/qwen3.8-27b` via Groq) with frozen gate thresholds (`ROUTE_MARGIN=3.5`, `ABSTAIN_MIN_SCORE=-3.0`):
+To isolate retrieval and gating performance from model variance, both Baseline Hybrid and STAIR + Answer Gate were evaluated across all $N = 50$ questions using the **exact same generator** (`qwen/qwen3.8-27b` via Groq) with frozen gate thresholds (`ROUTE_MARGIN=3.5`, `ABSTAIN_MIN_SCORE=-3.0`):
 
 | Metric ($N = 50$) | Baseline Hybrid (`qwen/qwen3.8-27b`) | STAIR + Answer Gate (`qwen/qwen3.8-27b`) | Delta |
 | :--- | :---: | :---: | :---: |
@@ -44,42 +74,44 @@ To eliminate generator bias, both Baseline Hybrid and STAIR + Answer Gate were r
 | **LLM Calls Made** | 50 | **44** (6 abstained at gate) | **-6 calls saved** |
 
 - **Generator Verification**: Baseline: `Counter({'qwen/qwen3.8-27b': 50})`. STAIR: `Counter({'qwen/qwen3.8-27b': 44, 'abstained-by-gate': 6})`.
-- **Finding**: When evaluating on the identical generator, STAIR + Answer Gate unlocked 4 previously refused questions into verified correct answers (+8.0% coverage) while preventing cross-document bleed and saving 6 LLM calls.
+- **Honest Finding on Generator Impact**:
+  - The choice of generator had a larger impact on correctness than the retrieval method: switching the baseline generator from `gemini-3.1-flash-lite` to `qwen/qwen3.8-27b` raised correct answers from 29 to 38 (+9).
+  - On the same Qwen generator, STAIR plus the gate added 4 more correct answers (42 vs 38), which is modest and well within sample noise on 50 questions.
+  - Both systems had 0 wrong answers on this run (0.0%), so this test did not demonstrate a difference in cross-document bleed on this particular dataset; the primary gain was unlocking 4 answers previously refused due to fragmented chunks while saving 6 LLM calls via early gate abstention.
 
 ---
 
-### 3. Development Set (50 questions) — Initial Multi-Model Run
+### 3. Development Exploration Runs (50 questions — Exploratory Multi-Model)
 
-For complete audit continuity, the initial development exploration runs (which used Gemini Flash Lite models) are reported below:
+> **Note**: *The runs in this table are not directly comparable due to differing generator models and development iterations. They are preserved for historical audit continuity.*
 
-| Out of 50 | Baseline hybrid (`gemini-3.5-flash-lite`) | STAIR (structure-aware, `gemini-3.1-flash-lite`) | STAIR + answer gate* (`gemini-3.1-flash-lite`) |
+| Out of 50 | Baseline hybrid (`gemini-3.1-flash-lite`) | STAIR (`gemini-3.1-flash-lite`) | STAIR + answer gate* (`gemini-3.1-flash-lite`) |
 |---|---|---|---|
 | Correct | 29 | 44 | 43 |
 | Wrong (answered from wrong doc/course) | 2 | 5 | 0 |
 | Refused / abstained | 19 | 1 | 7 |
 
-\* *Note: Gate thresholds (`ROUTE_MARGIN=3.5`, `ABSTAIN_MIN_SCORE=-3.0`) were calibrated against the 5 known wrong answers of this set.*
+\* *Gate thresholds (`ROUTE_MARGIN=3.5`, `ABSTAIN_MIN_SCORE=-3.0`) were calibrated against the 5 known wrong answers of this initial exploration set.*
 
 ---
 
 ### 4. Held-Out Generalization Check (20 questions — Frozen Gate)
 
-20 questions authored before inspecting outputs: 10 answerable, 10 unanswerable (zero-overlap terms):
-- **Generator**: `gemini-3.5-flash-lite` (pinned).
+20 questions authored before inspecting outputs: 10 answerable, 10 unanswerable (zero-overlap terms), evaluated with `gemini-3.1-flash-lite` and frozen gate thresholds:
 
 | Held-out (frozen gate) | $n$ | Correct | Wrong | Refused |
 |---|---|---|---|---|
 | Answerable | 10 | 6 | 0 | 4 |
 | Unanswerable (zero vocabulary overlap) | 10 | – | 0 (invented) | 10 |
 
-- **Coverage Drop**: Coverage fell from 86.0% (43/50) in-sample to 60.0% (6/10) held-out. The gate successfully keeps incorrect answers out, but costs coverage on borderline questions.
-- **Target $\le 0.07$ Hallucination**: **NOT established** (95% Wilson confidence interval upper bound is 0.390 on $n=6$ answered queries).
+- **Coverage Drop**: Coverage fell from 86.0% (43/50) in-sample to 60.0% (6/10) on held-out answerable questions. While the gate prevented hallucinations, it rejected borderline answerable queries.
+- **Target $\le 0.07$ Hallucination**: **NOT established** (the 95% Wilson confidence interval upper bound is 0.390 on $n=6$ answered queries).
 
 ---
 
 ### 5. Hard Near-Miss Unanswerable Benchmark (10 questions — High Vocabulary Overlap)
 
-To stress-test the system beyond simple zero-overlap unanswerables (where keywords like "PostgreSQL" or "Docker" never appear in the corpus), 10 **hard near-miss queries** were authored with heavy lexical overlap with existing documents (e.g., asking for Unit VI of Green Buildings when only 5 units exist, or asking for Unit V of the 20CS12001 lab syllabus):
+To test system boundaries beyond zero-overlap queries, 10 **hard near-miss queries** were authored with high lexical overlap to existing documents (e.g., requesting "Unit VI" of a 5-unit syllabus):
 
 | Query ID | Question & Distractor Mechanism | Baseline Hybrid | STAIR + Answer Gate | Gate Decision |
 | :--- | :--- | :---: | :---: | :---: |
@@ -95,17 +127,17 @@ To stress-test the system beyond simple zero-overlap unanswerables (where keywor
 | `hn10` | Task scheduling latency in microseconds for RTOS | Refused (Prompt) | Refused (Prompt) | `ok` |
 
 - **Rejection Rates**:
-  - Baseline Hybrid: **10/10 (100.0%)** rejected via prompt constraint (*"I do not have enough information"*).
+  - Baseline Hybrid: **10/10 (100.0%)** rejected via prompt constraint (*"I could not find enough information..."*).
   - STAIR + Confidence Gate: **9/10 (90.0%)** rejected (3 caught early by the gate's score floor with **0 LLM calls**, 6 refused by prompt).
 - **Empirical Failure Analysis (`hn02`)**:
   - On `hn02`, STAIR retrieved course outcome text from an adjacent course syllabus section mentioning environmental sustainability. Because the cross-encoder assigned the section an acceptable score, it passed the gate and the LLM synthesized an answer attributing that outcome to Unit V.
-  - **Key Insight**: Score-floor gates easily catch vocabulary-sparse questions ($<-6.0$). For vocabulary-dense near-misses, the gate allows candidates through, shifting the defense to prompt grounding instructions.
+  - **Key Insight**: Score-floor gates reliably intercept vocabulary-sparse questions ($<-6.0$). For vocabulary-dense near-misses, the gate allows candidates through, shifting the defense to negative prompt constraints and strict grounding.
 
 ---
 
 ## Production Resilience: Failover & Fallback Architecture
 
-To operate reliably on free-tier APIs without unexpected crashes or silent hangs, `rag_pipe_line.py` implements a resilient multi-tier fallback architecture:
+To operate reliably on free-tier APIs without unexpected crashes or silent hangs, `rag_pipe_line.py` implements a multi-tier fallback architecture:
 
 ```
                           [ LLM Answer Generation ]
@@ -142,17 +174,18 @@ To operate reliably on free-tier APIs without unexpected crashes or silent hangs
 1. **Dead-Key Caching**: When a Gemini key returns `403 PERMISSION_DENIED` or `401 UNAUTHENTICATED`, it is added to `_DEAD_GEMINI_KEYS` in memory so subsequent queries fail over immediately in $0\text{ ms}$ without repeated HTTP timeouts.
 2. **Seamless Fallback**: If all Gemini keys fail, execution automatically falls back to Groq open-weight models (`qwen/qwen3.8-27b`).
 3. **TPM Exponential Backoff**: Automatically catches Groq 429 rate limit spikes and retries with progressive backoff ($3.5\text{ s}, 7.0\text{ s}, 10.5\text{ s}$).
-4. **Verified by Unit Tests**: Fully covered under [`tests/test_provider_failover.py`](file:///c:/Users/HP/Downloads/rag%20backup/Rag%20Project/tests/test_provider_failover.py).
+4. **Verified by Unit Tests**: Covered under [tests/test_provider_failover.py](tests/test_provider_failover.py).
 
 ---
 
 ## Limitations & Honest Discussion
 
 - **Small Sample Sizes ($N = 50 + 20 + 10$)**: Wilson confidence intervals remain wide. A hallucination rate of $\le 0.07$ is **not established**.
-- **Coverage vs. Precision Trade-off**: The confidence gate eliminates wrong answers in-sample, but held-out coverage dropped to 60.0% (6/10) because borderline answerable questions were refused.
-- **Vulnerability to Vocabulary-Dense Near-Misses**: As shown in the hard near-miss benchmark, queries that share high lexical overlap with syllabus units can bypass cross-encoder score floors (`hn02`), relying entirely on the LLM's adherence to negative constraints.
+- **Coverage vs. Precision Trade-off**: The confidence gate reduces wrong answers in-sample, but held-out coverage dropped to 60.0% (6/10) because borderline answerable questions were refused.
+- **Vulnerability to Vocabulary-Dense Near-Misses**: As demonstrated in `hn02`, queries with high lexical overlap can bypass cross-encoder score floors, placing reliance on LLM prompt adherence.
 - **In-Sample Gate Tuning**: `ROUTE_MARGIN=3.5` and `ABSTAIN_MIN_SCORE=-3.0` were tuned on the 5 known wrong answers from the 50-question dev set.
-- **Layout-Specific Heuristics**: STAIR's section extraction is tailored to academic syllabi, slide decks, and markdown specs. Documents with different structures fall back to standard chunking.
+- **Layout-Specific Heuristics**: STAIR's section extraction is tailored to academic syllabi, slide decks, and markdown specs. Documents with differing structures fall back to standard chunking.
+- **Testing Scope**: Automated browser end-to-end testing (e.g., Playwright/Cypress) is not currently implemented; verification relies on backend pytest integration suites (43 tests), frontend vitest component suites (5 tests), and manual staging browser testing.
 
 ---
 
@@ -218,9 +251,9 @@ python evaluation/run_heldout.py --score
 
 ---
 
-## Full-Stack Web Application Platform (DocSage)
+## Full-Stack Web Application (DocSage)
 
-In addition to the core RAG research and evaluation engine, DocSage includes an enterprise full-stack web application powered by **Neon Serverless PostgreSQL**, **Neon Managed Better Auth**, and **Neon Object Storage**:
+In addition to the core RAG research and evaluation engine, DocSage includes a full-stack web application powered by **Neon Serverless PostgreSQL**, **Neon Managed Better Auth**, and **Neon Object Storage**:
 
 ```
                        [ DocSage Web Platform ]
@@ -239,31 +272,31 @@ In addition to the core RAG research and evaluation engine, DocSage includes an 
 ```
 
 ### Full-Stack Architecture & Security Features
-- **Frontend SPA**: React 18 with Vite, React Router v7 (`react-router-dom@7.18.7` with **0 npm vulnerabilities**), custom Space Grotesk dark design tokens, and live query streaming interface.
-- **Managed & Local Authentication**: Dual-track auth supporting HttpOnly session cookies (`docsage_session`) and Google OAuth social sign-in via Neon's Managed Better Auth SDK (`@neon/auth`) routed through our transparent backend proxy (`/api/neon-auth/*`).
-- **Persistent Object Storage**: Profile avatars and documents stored in branch-aware Neon Object Storage (`uploads` bucket) via boto3. Generates secure, short-lived 1-hour presigned URLs.
-- **Comprehensive Security Hardening**:
-  - Content-Security-Policy with `'unsafe-eval'` strictly removed; nosniff, DENY frame options, and referrer policy enforced.
-  - Dual-key sliding window rate-limiting (IP + Account Email) to prevent brute-force attacks.
+- **Frontend SPA**: React 18 with Vite, React Router v7 (`react-router-dom@7.18.7` with 0 npm audit vulnerabilities), custom Space Grotesk dark design tokens, and live query streaming interface.
+- **Managed & Local Authentication**: Dual-track auth supporting HttpOnly session cookies (`docsage_session`) and Google OAuth social sign-in via Neon's Managed Better Auth SDK (`@neon/auth`) routed through a transparent backend proxy (`/api/neon-auth/*`).
+- **Persistent Object Storage**: Profile avatars and documents stored in branch-aware Neon Object Storage (`uploads` bucket) via boto3 with secure, short-lived 1-hour presigned URLs.
+- **Security Controls**:
+  - Content-Security-Policy with `'unsafe-eval'` removed; nosniff, DENY frame options, and referrer policy enforced.
+  - Dual-key sliding window rate-limiting (IP + Account Email) on auth endpoints, and IP-based rate limiting on `/api/query`.
   - Automatic EXIF metadata stripping from uploaded avatars via Pillow re-encoding to 512x512 WebP.
-  - Strict path traversal barriers with `is_relative_to` containment verification and basename sanitization.
-  - Hard streaming request caps (5 MB general, 2 MB avatars) to prevent chunked transfer encoding DoS.
+  - Path traversal checks with `is_relative_to` containment verification and basename sanitization.
+  - Streaming request caps (5 MB general, 2 MB avatars) to prevent chunked transfer encoding DoS.
   - Zero-state guarded BM25 and Cross-Encoder retrieval preventing `ZeroDivisionError` on empty document databases.
 
 ### Quality & Audit Verification
 
-DocSage has undergone an exhaustive cross-functional engineering, QA, accessibility, and cybersecurity audit with **100% test pass rate**:
+DocSage verification and security audit findings are documented in the audit log:
 
-- **Backend Pytest Suite**: **43 / 43 tests passed** (`pytest tests/ -v --tb=short`)
-- **Frontend Vitest Suite**: **5 / 5 tests passed** (`npm test` in `frontend/`)
-- **Supply Chain Security**: **0 vulnerabilities** (`npm audit`)
-- **Audit Report**: Documented in [`full_audit_report.md`](file:///C:/Users/HP/.gemini/antigravity/brain/9795cc79-b21f-4999-b623-e4bc60987109/full_audit_report.md) with **READY** deployment readiness decision.
+- **Backend Pytest Suite**: 43 backend tests passing (`pytest tests/ -v --tb=short`)
+- **Frontend Vitest Suite**: 5 frontend tests passing (`npm test` in `frontend/`)
+- **Supply Chain Security**: 0 vulnerabilities (`npm audit`)
+- **Audit Report**: Detailed findings and architecture review available in [docs/audit_report.md](docs/audit_report.md).
 
 ---
 
-### Quickstart Guide
+## Quickstart Guide
 
-#### 1. Interactive Control Launcher
+### 1. Interactive Control Launcher
 Double-click `start.bat` or run from terminal:
 ```bash
 # Interactive menu:
@@ -281,9 +314,9 @@ start.bat 8   # Start Original HTML Website (lets-scroll-main at :8080)
 start.bat 9   # Exit
 ```
 
-#### 2. Development & Test Scripts
+### 2. Development & Test Scripts
 ```bash
-# Run full automated test suite
+# Run automated test suites
 pytest tests/ -v --tb=short   # 43 Backend pytest integration tests
 npm test --prefix frontend    # 5 Frontend Vitest component tests
 
@@ -298,4 +331,3 @@ npm run build --prefix frontend
 python -m scripts.doctor      # Comprehensive architecture diagnostic
 python -m scripts.migrate     # Apply latest PostgreSQL migrations
 ```
-

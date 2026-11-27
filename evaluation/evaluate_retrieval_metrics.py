@@ -87,11 +87,13 @@ def evaluate_retrieval_variant(dataset: List[dict], use_stair: bool) -> dict:
 
         # Evaluate ranks
         first_rel_rank = 0
+        first_doc_rank = 0
         for rank, (doc, score) in enumerate(ranked, start=1):
             doc_matches = target_doc.lower() in source_of(doc).lower() or source_of(doc).lower() in target_doc.lower()
             rel = is_relevant(doc, target_doc, golden, course_code)
 
-            if doc_matches and rank <= 5:
+            if doc_matches and first_doc_rank == 0 and rank <= 5:
+                first_doc_rank = rank
                 for k in [1, 3, 5]:
                     if rank <= k:
                         doc_recalls[k] += 1
