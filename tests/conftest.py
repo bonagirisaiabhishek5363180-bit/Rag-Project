@@ -1,4 +1,7 @@
+import os
 import pytest
+
+os.environ["APP_ENV"] = "test"
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool

@@ -215,3 +215,67 @@ python evaluation/calibrate_gate.py
 # 6. Run held-out evaluation runner (frozen gate)
 python evaluation/run_heldout.py --score
 ```
+
+---
+
+## Full-Stack Web Application Platform (DocSage)
+
+In addition to the core RAG research and evaluation engine, DocSage includes a production-grade full-stack web application powered by **Neon Lakebase Postgres**, **Neon Managed Better Auth**, and **Neon Object Storage**:
+
+```
+                       [ DocSage Web Platform ]
+                                   │
+         ┌─────────────────────────┴─────────────────────────┐
+         ▼                                                   ▼
+[ React + Vite Frontend ]                           [ FastAPI Backend Server ]
+(Space Grotesk UI, Auth, Dashboard,                 (REST API, Auth Handlers, S3,
+ Try Studio, Profile Avatar Uploads)                 Session Cookies, RAG Engine)
+         │                                                   │
+         ├─────────────────────────┬─────────────────────────┤
+         ▼                         ▼                         ▼
+ [ Neon Managed Auth ]     [ Neon Lakebase PG ]     [ Neon Object Storage ]
+ (Better Auth SDK,         (PostgreSQL 18,           (S3-compatible bucket 'uploads',
+  `neon_auth` schema)       Alembic migrations)       Files SDK / boto3)
+```
+
+### Full-Stack Architecture Features
+- **Frontend SPA**: React 18 with Vite, React Router 6, custom Space Grotesk dark design tokens, and live query streaming interface.
+- **Managed Authentication**: Integrated with Neon's Managed Better Auth SDK (`@neon/auth`) backed by the `neon_auth` schema in Lakebase Postgres.
+- **Persistent Object Storage**: Profile avatars and documents stored in branch-aware Neon Object Storage (`uploads` bucket) via the unified `files-sdk`.
+- **Stateless Backend**: FastAPI with SQLAlchemy session management, Alembic migrations, rate limiting, and CORS preflight handling.
+
+### Quickstart Guide
+
+#### 1. Interactive Control Launcher
+Double-click `start.bat` or run from terminal:
+```bash
+# Interactive menu:
+start.bat
+
+# Or direct commands:
+start.bat 1   # Production Server (FastAPI + Built React SPA at http://127.0.0.1:8000)
+start.bat 2   # Development Mode (Backend API :8000 + Vite HMR :5173)
+start.bat 3   # System Health Diagnostic (scripts.doctor)
+start.bat 4   # Database Migrations (scripts.migrate)
+start.bat 5   # Interactive RAG CLI (predict.py)
+```
+
+#### 2. Development Scripts (`npm`)
+```bash
+# Run backend development server
+npm run dev:backend
+
+# Run Vite frontend dev server with live reload
+npm run dev:frontend
+
+# Build frontend production bundle
+npm run build
+
+# Run automated test suites
+npm test                      # 33 Backend pytest integration tests
+npm run test:frontend         # 5 Frontend Vitest component tests
+npm run test:neon:auth        # Live Neon Auth signup and read-back test
+npm run test:neon:storage     # Live Neon Object Storage upload & list test
+npm run doctor                # Comprehensive system architecture diagnostic
+```
+

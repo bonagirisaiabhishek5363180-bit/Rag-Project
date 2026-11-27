@@ -35,6 +35,16 @@ class Settings(BaseSettings):
     SESSION_COOKIE_NAME: str = Field(default="docsage_session", description="Cookie name for auth session")
     SESSION_EXPIRY_DAYS: int = Field(default=14, description="Session expiration in days")
 
+    # Neon Auth (Managed Better Auth)
+    NEON_AUTH_BASE_URL: Optional[str] = Field(
+        default=None,
+        description="Neon Managed Better Auth URL"
+    )
+    NEON_AUTH_JWKS_URL: Optional[str] = Field(
+        default=None,
+        description="Neon Auth JWKS endpoint for JWT verification"
+    )
+
     # Neon PostgreSQL database
     # DATABASE_URL is the pooled connection string (-pooler host) for runtime
     DATABASE_URL: str = Field(
@@ -112,6 +122,12 @@ _SETTINGS_INSTANCE: Optional[Settings] = None
 
 def get_settings() -> Settings:
     global _SETTINGS_INSTANCE
+    current_env = os.getenv("APP_ENV")
+    if _SETTINGS_INSTANCE is not None and current_env and _SETTINGS_INSTANCE.APP_ENV != current_env:
+        _SETTINGS_INSTANCE = None
+
     if _SETTINGS_INSTANCE is None:
         _SETTINGS_INSTANCE = Settings()
+        if os.getenv("PYTEST_CURRENT_TEST") or current_env == "test":
+            _SETTINGS_INSTANCE.APP_ENV = "test"
     return _SETTINGS_INSTANCE

@@ -101,20 +101,29 @@ def process_and_optimize_avatar(raw_bytes: bytes, max_size_bytes: int = 2 * 1024
 
 def get_s3_client():
     settings = get_settings()
-    if not settings.STORAGE_ACCESS_KEY_ID or not settings.STORAGE_SECRET_ACCESS_KEY:
+    if settings.APP_ENV == "test":
+        return None
+
+    access_key = settings.STORAGE_ACCESS_KEY_ID or os.getenv("AWS_ACCESS_KEY_ID")
+    secret_key = settings.STORAGE_SECRET_ACCESS_KEY or os.getenv("AWS_SECRET_ACCESS_KEY")
+    endpoint = settings.STORAGE_ENDPOINT_URL or os.getenv("AWS_ENDPOINT_URL_S3")
+    region = settings.STORAGE_REGION or os.getenv("AWS_REGION") or "us-east-1"
+
+    if not access_key or not secret_key:
         # Return None to signal in-memory fallback
         return None
 
     cfg = Config(
         signature_version="s3v4",
+        s3={"addressing_style": "path"},
         retries={"max_attempts": 3, "mode": "standard"},
     )
     return boto3.client(
         "s3",
-        region_name=settings.STORAGE_REGION,
-        endpoint_url=settings.STORAGE_ENDPOINT_URL,
-        aws_access_key_id=settings.STORAGE_ACCESS_KEY_ID,
-        aws_secret_access_key=settings.STORAGE_SECRET_ACCESS_KEY,
+        region_name=region,
+        endpoint_url=endpoint,
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
         config=cfg,
     )
 
@@ -122,11 +131,12 @@ def get_s3_client():
 def upload_object(key: str, data: bytes, content_type: str = "image/webp"):
     """Uploads object bytes directly to S3 / Neon Object Storage (or in-memory mock)."""
     settings = get_settings()
+    bucket = settings.STORAGE_BUCKET or "uploads"
     client = get_s3_client()
 
-    if client and settings.STORAGE_BUCKET:
+    if client and bucket:
         client.put_object(
-            Bucket=settings.STORAGE_BUCKET,
+            Bucket=bucket,
             Key=key,
             Body=data,
             ContentType=content_type,
@@ -141,11 +151,12 @@ def delete_object(key: Optional[str]):
     if not key:
         return
     settings = get_settings()
+    bucket = settings.STORAGE_BUCKET or "uploads"
     client = get_s3_client()
 
-    if client and settings.STORAGE_BUCKET:
+    if client and bucket:
         try:
-            client.delete_object(Bucket=settings.STORAGE_BUCKET, Key=key)
+            client.delete_object(Bucket=bucket, Key=key)
         except Exception as e:
             logger.warning(f"Failed to delete S3 object {key}: {e}")
     else:

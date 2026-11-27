@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { api } from '../api/client';
+import { neonAuth } from '../api/neonAuth';
 
 const AuthContext = createContext(null);
 
@@ -32,6 +33,18 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setAuthError(null);
     try {
+      // Register with Neon Managed Better Auth SDK
+      try {
+        await neonAuth.signUp.email({
+          email,
+          password,
+          name: email.split('@')[0],
+        });
+      } catch (neonErr) {
+        // Log info without failing local flow if offline
+        console.info('Neon Managed Auth note:', neonErr);
+      }
+
       const res = await api.auth.signup({ email, password });
       setUser(res.user);
       return res.user;
