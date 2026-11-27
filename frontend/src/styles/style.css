@@ -1405,6 +1405,12 @@ body.page-try {
   box-shadow: 0 0 8px var(--sw-accent);
 }
 
+.chat-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .btn-clear-chat {
   display: inline-flex;
   align-items: center;
@@ -1412,11 +1418,14 @@ body.page-try {
   background: transparent;
   border: 1px solid var(--border);
   color: var(--sw-ink-soft);
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: var(--radius-sm);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  cursor: pointer;
+  user-select: none;
+  pointer-events: auto;
+  transition: all var(--transition-fast);
 }
 
 .btn-clear-chat:hover {
@@ -1427,6 +1436,12 @@ body.page-try {
 
 .btn-clear-chat:active {
   transform: scale(0.96);
+}
+
+.btn-clear-chat.is-success {
+  border-color: var(--sw-accent);
+  color: var(--sw-accent);
+  background: rgba(215, 255, 79, 0.08);
 }
 
 /* Starter Prompts Bar */

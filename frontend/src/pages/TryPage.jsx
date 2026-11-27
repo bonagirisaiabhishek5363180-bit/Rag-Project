@@ -72,6 +72,8 @@ export default function TryPage() {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const fileInputRef = useRef(null);
+  const abortControllerRef = useRef(null);
+  const [resetSuccess, setResetSuccess] = useState(false);
 
   useEffect(() => {
     document.body.className = 'page-try';
@@ -111,6 +113,11 @@ export default function TryPage() {
     const query = (queryText || inputQuery).trim();
     if (!query || loading) return;
 
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    abortControllerRef.current = new AbortController();
+
     setLastQuery(query);
     setInputQuery('');
     setError(null);
@@ -118,7 +125,7 @@ export default function TryPage() {
     setLoading(true);
 
     try {
-      const data = await askQuestion(query);
+      const data = await askQuestion(query, abortControllerRef.current.signal);
       setMessages((prev) => [
         ...prev,
         {
@@ -131,6 +138,9 @@ export default function TryPage() {
         },
       ]);
     } catch (err) {
+      if (err.name === 'AbortError') {
+        return;
+      }
       console.error(err);
       setError(err.message || 'Failed to retrieve answer');
       setMessages((prev) => [
@@ -158,6 +168,16 @@ export default function TryPage() {
   };
 
   const handleClearChat = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setLoading(false);
+    setLoadingPhaseIndex(0);
+    setInputQuery('');
+    setLastQuery('');
+    setError(null);
+    setExpandedChunkIndex(null);
     setMessages([
       {
         role: 'system',
@@ -170,7 +190,11 @@ export default function TryPage() {
         contexts: [],
       },
     ]);
-    setError(null);
+    setResetSuccess(true);
+    setTimeout(() => {
+      setResetSuccess(false);
+      inputRef.current?.focus();
+    }, 1500);
   };
 
   const handleFileUpload = async (file) => {
@@ -497,16 +521,27 @@ export default function TryPage() {
               <div className="chat-header__actions">
                 <button
                   type="button"
-                  className="btn-clear-chat"
+                  className={`btn-clear-chat ${resetSuccess ? 'is-success' : ''}`}
                   onClick={handleClearChat}
-                  title="Reset conversation (clears chat messages)"
-                  aria-label="Reset conversation history"
+                  title="Reset conversation and query engine (clears chat messages and cancels active queries)"
+                  aria-label="Reset conversation history and query engine"
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  </svg>
-                  <span>Reset</span>
+                  {resetSuccess ? (
+                    <>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                      <span>Reset!</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                      <span>Reset</span>
+                    </>
+                  )}
                 </button>
               </div>
             </header>

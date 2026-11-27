@@ -1,6 +1,6 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
-export async function askQuestion(query) {
+export async function askQuestion(query, signal) {
   const response = await fetch(`${API_BASE_URL}/api/query`, {
     method: 'POST',
     credentials: 'include',
@@ -8,6 +8,7 @@ export async function askQuestion(query) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ query }),
+    signal,
   });
 
   if (!response.ok) {
