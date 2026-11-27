@@ -114,6 +114,7 @@ def get_s3_client():
     if is_test_environment():
         return None
 
+    settings = get_settings()
     access_key = settings.STORAGE_ACCESS_KEY_ID or os.getenv("AWS_ACCESS_KEY_ID")
     secret_key = settings.STORAGE_SECRET_ACCESS_KEY or os.getenv("AWS_SECRET_ACCESS_KEY")
     endpoint = settings.STORAGE_ENDPOINT_URL or os.getenv("AWS_ENDPOINT_URL_S3")
