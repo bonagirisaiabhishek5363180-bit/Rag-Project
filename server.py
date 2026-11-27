@@ -31,15 +31,18 @@ if __name__ == "__main__" and ("--check" in sys.argv or "--wait" in sys.argv):
 
 from contextlib import asynccontextmanager
 from typing import Optional
-from fastapi import FastAPI, HTTPException, UploadFile, File, Depends
+from fastapi import FastAPI, HTTPException, UploadFile, File, Depends, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from backend.app import create_app
 from backend.core.config import get_settings
+from backend.core.security import SimpleRateLimiter
+from backend.core.errors import RateLimitExceededError
 from backend.models import User
-from backend.routes.auth import get_current_user, get_optional_user
+from backend.routes.auth import get_current_user, get_optional_user, get_client_ip
+
 
 
 # ==============================================================================
@@ -106,10 +109,27 @@ settings = get_settings()
 app = create_app(strict_env_validation=False, lifespan=server_lifespan)
 
 
+rag_rate_limiter = SimpleRateLimiter()
+
+
 @app.post("/api/query", response_model=QueryResponse, tags=["RAG Engine"])
-def handle_query(req: QueryRequest, current_user: Optional[User] = Depends(get_optional_user)):
+def handle_query(
+    req: QueryRequest,
+    request: Request,
+    current_user: Optional[User] = Depends(get_optional_user),
+):
     if not req.query or not req.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty.")
+
+    # Rate limiting: 60 req/min for authenticated users, 20 req/min for anonymous IP
+    client_ip = get_client_ip(request)
+    rate_key = f"rag:user:{current_user.id}" if current_user else f"rag:ip:{client_ip}"
+    max_attempts = 60 if current_user else 20
+    try:
+        rag_rate_limiter.check_rate_limit(rate_key, max_attempts=max_attempts, window_seconds=60)
+    except RateLimitExceededError as rle:
+        raise HTTPException(status_code=429, detail=f"Rate limit exceeded: {rle}")
+
     try:
         rag = get_rag_runner()
         result = rag(req.query.strip())

@@ -7,7 +7,7 @@ from langchain_core.documents import Document
 all_docs = vector_db.get()
 documents = all_docs.get("documents", []) or []
 metadata = all_docs.get("metadatas", []) or []
-tokenized_docs = [doc.lower().split() for doc in documents] if documents else []
+tokenized_docs = [doc.lower().split() for doc in documents if doc] if documents else []
 bm25 = BM25Okapi(tokenized_docs) if tokenized_docs else None
 
 def refresh_bm25():
@@ -18,10 +18,10 @@ def refresh_bm25():
         vdb = refresh_vector_db()
     except Exception:
         vdb = vector_db
-    all_docs = vdb.get()
-    documents = all_docs.get("documents", []) or []
-    metadata = all_docs.get("metadatas", []) or []
-    tokenized_docs = [doc.lower().split() for doc in documents] if documents else []
+    all_docs = vdb.get() if vdb else {}
+    documents = (all_docs.get("documents") or []) if all_docs else []
+    metadata = (all_docs.get("metadatas") or []) if all_docs else []
+    tokenized_docs = [doc.lower().split() for doc in documents if doc] if documents else []
     bm25 = BM25Okapi(tokenized_docs) if tokenized_docs else None
     return bm25
 

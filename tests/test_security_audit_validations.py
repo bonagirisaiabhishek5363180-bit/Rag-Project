@@ -96,3 +96,25 @@ def test_csp_header_has_no_unsafe_eval(client):
     res = client.get("/health")
     csp = res.headers.get("content-security-policy", "")
     assert "'unsafe-eval'" not in csp
+
+
+def test_rag_query_rate_limiting():
+    """DOCSAGE-011: Verify rate limiting on /api/query endpoint."""
+    import pytest
+    from server import rag_rate_limiter
+    from backend.core.errors import RateLimitExceededError
+
+    test_key = "rag:ip:test_rate_client"
+    rag_rate_limiter.reset(test_key)
+
+    try:
+        # 20 allowed within 60 seconds
+        for _ in range(20):
+            rag_rate_limiter.check_rate_limit(test_key, max_attempts=20, window_seconds=60)
+
+        # 21st must raise RateLimitExceededError
+        with pytest.raises(RateLimitExceededError):
+            rag_rate_limiter.check_rate_limit(test_key, max_attempts=20, window_seconds=60)
+    finally:
+        rag_rate_limiter.reset(test_key)
+
