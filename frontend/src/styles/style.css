@@ -181,9 +181,8 @@ a {
   left: 0;
   width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 24px 48px;
+  padding: 16px clamp(20px, 3.5vw, 48px);
   box-sizing: border-box;
   z-index: 1000;
   backdrop-filter: blur(12px);
@@ -208,6 +207,8 @@ a {
   color: var(--sw-ink);
   text-decoration: none;
   transition: opacity var(--transition-fast);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .logo:hover {
@@ -216,12 +217,15 @@ a {
 
 .logo svg {
   color: var(--sw-accent);
+  flex-shrink: 0;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 36px;
+  gap: clamp(14px, 1.8vw, 30px);
+  margin-left: clamp(20px, 3vw, 44px);
+  flex-wrap: nowrap;
 }
 
 .nav-links a {
@@ -233,6 +237,7 @@ a {
   letter-spacing: 0.02em;
   padding: 6px 0;
   position: relative;
+  white-space: nowrap;
 }
 
 .nav-links a:hover,
@@ -254,7 +259,20 @@ a {
 .nav-right {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 14px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.nav-user-name {
+  font-size: 14px;
+  font-weight: 500;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 .built-for {
@@ -263,6 +281,24 @@ a {
   text-align: right;
   line-height: 1.4;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.desktop-only {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 1200px) {
+  .built-for {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .nav-user-name {
+    max-width: 90px;
+  }
 }
 
 .btn-primary {
@@ -322,6 +358,10 @@ a {
     padding: 16px 20px;
   }
 
+  .desktop-only {
+    display: none !important;
+  }
+
   .mobile-toggle {
     display: flex;
   }
@@ -336,6 +376,7 @@ a {
     top: 100%;
     left: 0;
     width: 100%;
+    margin-left: 0;
     background: #0C0C0B;
     border-bottom: 1px solid var(--border);
     flex-direction: column;

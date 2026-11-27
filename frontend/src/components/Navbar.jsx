@@ -103,7 +103,7 @@ export default function Navbar({ showBuiltFor = false, style }) {
           )}
         </div>
 
-        <div className="nav-right" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="nav-right">
           {showBuiltFor && (
             <span className="built-for">
               Built for<br />deeper understanding.
@@ -122,7 +122,7 @@ export default function Navbar({ showBuiltFor = false, style }) {
                   textDecoration: 'none',
                   color: 'var(--sw-ink, #F1F0EB)',
                 }}
-                title="View Profile"
+                title={displayName}
               >
                 {avatarUrl ? (
                   <img
@@ -134,6 +134,7 @@ export default function Navbar({ showBuiltFor = false, style }) {
                       borderRadius: '50%',
                       objectFit: 'cover',
                       border: '1.5px solid var(--sw-accent, #D7FF4F)',
+                      flexShrink: 0,
                     }}
                   />
                 ) : (
@@ -150,12 +151,13 @@ export default function Navbar({ showBuiltFor = false, style }) {
                       fontSize: '12px',
                       fontWeight: 600,
                       color: 'var(--sw-accent, #D7FF4F)',
+                      flexShrink: 0,
                     }}
                   >
                     {displayName.charAt(0).toUpperCase()}
                   </div>
                 )}
-                <span style={{ fontSize: '14px', fontWeight: 500 }} className="desktop-only">
+                <span className="nav-user-name desktop-only" title={displayName}>
                   {displayName}
                 </span>
               </Link>
@@ -171,6 +173,8 @@ export default function Navbar({ showBuiltFor = false, style }) {
                   fontSize: '13px',
                   cursor: 'pointer',
                   transition: 'all 0.2s ease',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.borderColor = 'var(--color-error, #EF4444)';
