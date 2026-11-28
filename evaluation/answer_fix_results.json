@@ -1,0 +1,179 @@
+{
+  "summary": {
+    "before": {
+      "n": 2,
+      "errors": 0,
+      "answerable_n": 2,
+      "unanswerable_n": 0,
+      "answerable_refusal_rate": 0.0,
+      "unanswerable_abstain_rate": null,
+      "unanswerable_answered": 0,
+      "invalid_citation_rate": 0.0,
+      "unsupported_number_rate": 0.0,
+      "mean_support_score": 0.9,
+      "golden_token_recall": 0.676,
+      "fallback_rate": 0.0,
+      "latency_p50_ms": 55052.4,
+      "latency_p95_ms": 1902.7
+    },
+    "after": {
+      "n": 2,
+      "errors": 0,
+      "answerable_n": 2,
+      "unanswerable_n": 0,
+      "answerable_refusal_rate": 0.0,
+      "unanswerable_abstain_rate": null,
+      "unanswerable_answered": 0,
+      "invalid_citation_rate": 0.0,
+      "unsupported_number_rate": 0.0,
+      "mean_support_score": 1.0,
+      "golden_token_recall": 0.955,
+      "fallback_rate": 0.0,
+      "latency_p50_ms": 2044.2,
+      "latency_p95_ms": 1941.7
+    }
+  },
+  "records": {
+    "before": [
+      {
+        "id": "q001",
+        "set": "golden50",
+        "question": "What is the main purpose of the House Price Predictor AI system?",
+        "answerable": true,
+        "golden": "It is designed to estimate residential and commercial property prices using machine learning and data-driven techniques.",
+        "config": "before",
+        "answer": "The House Price Predictor\u202fAI system is designed to provide accurate, automated estimates of residential and commercial property prices using machine\u2011learning models, thereby democratizing reliable real\u2011estate valuation and eliminating manual guesswork. [3][1][5]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The House Price Predictor\u202fAI system is designed to provide accurate, automated estimates of residential and commercial property prices using machine\u2011learning models, thereby democratizing reliable rea"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 55052.37019999913,
+        "error": null
+      },
+      {
+        "id": "q002",
+        "set": "golden50",
+        "question": "What property details can users provide to receive price predictions?",
+        "answerable": true,
+        "golden": "Users can provide details such as location, area, number of rooms, and amenities.",
+        "config": "before",
+        "answer": "- **Location** \u2013 the geographic area of the property.  \n- **Area** \u2013 the size of the property (e.g., square footage or square meters).  \n- **Number of rooms** \u2013 how many rooms the property contains.  \n- **Amenities** \u2013 additional features or facilities of the property.  \n- **Infrastructure** \u2013 surrounding infrastructure that can influence value.  \n\n[1][5]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 0.8,
+          "claims": 5,
+          "supported_claims": 4,
+          "unsupported_claims": [
+            "Infrastructure** \u2013 surrounding infrastructure that can influence value."
+          ],
+          "uncited_claims": [
+            "Location** \u2013 the geographic area of the property.",
+            "Area** \u2013 the size of the property (e.g., square footage or square meters).",
+            "Number of rooms** \u2013 how many rooms the property contains.",
+            "Amenities** \u2013 additional features or facilities of the property."
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 1902.7112000003399,
+        "error": null
+      }
+    ],
+    "after": [
+      {
+        "id": "q001",
+        "set": "golden50",
+        "question": "What is the main purpose of the House Price Predictor AI system?",
+        "answerable": true,
+        "golden": "It is designed to estimate residential and commercial property prices using machine learning and data-driven techniques.",
+        "config": "after",
+        "answer": "The House\u202fPrice\u202fPredictor\u202fAI is designed to estimate residential and commercial property prices accurately by using automated predictive analytics and machine\u2011learning models, providing instant, data\u2011driven price predictions for users. [3][1]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The House\u202fPrice\u202fPredictor\u202fAI is designed to estimate residential and commercial property prices accurately by using automated predictive analytics and machine\u2011learning models, providing instant, data\u2011"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 1941.678299997875,
+        "error": null
+      },
+      {
+        "id": "q002",
+        "set": "golden50",
+        "question": "What property details can users provide to receive price predictions?",
+        "answerable": true,
+        "golden": "Users can provide details such as location, area, number of rooms, and amenities.",
+        "config": "after",
+        "answer": "Users can provide the following property details to receive price predictions: location, area, number of rooms, amenities, and infrastructure. [1][3][5]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Users can provide the following property details to receive price predictions: location, area, number of rooms, amenities, and infrastructure."
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 2044.2380999993475,
+        "error": null
+      }
+    ]
+  }
+}

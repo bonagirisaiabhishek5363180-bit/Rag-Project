@@ -142,6 +142,7 @@ def profile_pipeline_latency_and_cost(dataset: List[dict], num_samples: int = 10
         res = rag_pipe_line.rag_run(q)
         t_end = time.perf_counter()
         total_latencies.append((t_end - t_start) * 1000)
+        time.sleep(1.5)
 
         # Estimate tokens (approx 1 token = 4 chars)
         contexts_text = "\n".join(res.get("contexts", []))

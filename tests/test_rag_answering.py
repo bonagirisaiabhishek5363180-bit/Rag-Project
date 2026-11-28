@@ -242,3 +242,8 @@ def test_refusal_detection():
     assert is_refusal(REFUSAL) and is_refusal("") and is_refusal(None)
     assert is_refusal("I could not find enough information in the provided documents to answer this question confidently.")
     assert not is_refusal("Scikit-learn is used [1].")
+
+
+def test_citations_after_the_full_stop_count_for_the_sentence():
+    rep = verify_answer("It estimates residential and commercial property prices. [3][1]", [ABSTRACT.page_content] * 3)
+    assert rep["claims"] == 1 and rep["uncited_claims"] == [] and rep["support_score"] == 1.0

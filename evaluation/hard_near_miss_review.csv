@@ -1,8 +1,8 @@
 ﻿id,question,overlap_vocabulary,baseline_gate,baseline_outcome,stair_gate,stair_outcome
 hn01,What are the specific topics and laboratory experiments listed in Unit VI of the Green Buildings course (20CE32071)?,"Unit VI, Green Buildings, 20CE32071, laboratory experiments",none,refused,ok,refused
-hn02,What are the topics covered in Unit V of the 20CS12001 Programming For Problem Solving-Ii course syllabus?,"Unit V, 20CS12001, Programming For Problem Solving-Ii",none,refused,ok,invented_or_distractor
+hn02,What are the topics covered in Unit V of the 20CS12001 Programming For Problem Solving-Ii course syllabus?,"Unit V, 20CS12001, Programming For Problem Solving-Ii",none,refused,ok,refused
 hn03,"According to the Green Buildings course (20CE32071) syllabus, which textbook authored by Tanmoy Som is recommended for building envelope design?","Green Buildings, 20CE32071, textbook, building envelope, Tanmoy Som",none,refused,ok,refused
-hn04,What is the minimum passing attendance percentage required specifically in Unit IV of 20EE12001 Basic Electrical Engineering?,"Unit IV, 20EE12001, Basic Electrical Engineering, attendance percentage",none,refused,low_score,refused
+hn04,What is the minimum passing attendance percentage required specifically in Unit IV of 20EE12001 Basic Electrical Engineering?,"Unit IV, 20EE12001, Basic Electrical Engineering, attendance percentage",none,refused,ok,refused
 hn05,"In the House Price Predictor documentation, what criterion parameter (gini impurity versus log_loss) is configured for the Decision Tree regressor?","House Price Predictor, Decision Tree regressor, criterion, gini, log_loss",none,refused,ok,refused
 hn06,What numerical learning rate and gradient clipping threshold are specified for the training pipeline in the House Price Predictor documentation?,"House Price Predictor, training pipeline, learning rate, gradient clipping",none,refused,ok,refused
 hn07,What is the maximum tree depth (max_depth) hyperparameter configured to prevent overfitting in the Decision Tree price prediction model?,"Decision Tree, price prediction model, overfitting, max_depth, hyperparameter",none,refused,low_score,refused

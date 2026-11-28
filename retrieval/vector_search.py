@@ -16,7 +16,8 @@ chroma_dir = os.getenv("CHROMA_DIR", default_chroma)
 def _create():
     from langchain_chroma import Chroma
     from langchain_huggingface import HuggingFaceEmbeddings
-    db = Chroma(persist_directory=chroma_dir, embedding_function=HuggingFaceEmbeddings(model_name=EMBED_MODEL))
+    target_dir = os.getenv("CHROMA_DIR", default_chroma)
+    db = Chroma(persist_directory=target_dir, embedding_function=HuggingFaceEmbeddings(model_name=EMBED_MODEL))
     ret = db.as_retriever(search_type="mmr", search_kwargs={"k": 8, "fetch_k": 25})
     return db, ret
 

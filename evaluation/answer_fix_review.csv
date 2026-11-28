@@ -1,0 +1,9 @@
+id,set,answerable,question,golden,before_answer,after_answer,before_label,after_label
+q001,golden50,True,What is the main purpose of the House Price Predictor AI system?,It is designed to estimate residential and commercial property prices using machine learning and data-driven techniques.,"The House Price Predictor AI system is designed to provide accurate, automated estimates of residential and commercial property prices using machine‑learning models, thereby democratizing reliable real‑estate valuation and eliminating manual guesswork. [3][1][5]","The House Price Predictor AI is designed to estimate residential and commercial property prices accurately by using automated predictive analytics and machine‑learning models, providing instant, data‑driven price predictions for users. [3][1]",,
+q002,golden50,True,What property details can users provide to receive price predictions?,"Users can provide details such as location, area, number of rooms, and amenities.","- **Location** – the geographic area of the property.  
+- **Area** – the size of the property (e.g., square footage or square meters).  
+- **Number of rooms** – how many rooms the property contains.  
+- **Amenities** – additional features or facilities of the property.  
+- **Infrastructure** – surrounding infrastructure that can influence value.  
+
+[1][5]","Users can provide the following property details to receive price predictions: location, area, number of rooms, amenities, and infrastructure. [1][3][5]",,

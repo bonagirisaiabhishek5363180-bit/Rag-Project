@@ -37,6 +37,9 @@ import sys
 import time
 from pathlib import Path
 
+from dotenv import load_dotenv
+load_dotenv(override=True)
+
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE.parent))
 
@@ -124,7 +127,7 @@ def summarize(records):
         "golden_token_recall": round(statistics.mean(recall), 3) if recall else None,
         "fallback_rate": rate(answered, lambda r: len([t for t in r["trace"] if "provider" in t]) > 1),
         "latency_p50_ms": round(lat[len(lat) // 2], 1) if lat else None,
-        "latency_p95_ms": round(lat[int(len(lat) * 0.95) - 1], 1) if lat else None,
+        "latency_p95_ms": round(lat[min(len(lat) - 1, int(round(0.95 * (len(lat) - 1))))], 1) if lat else None,
     }
 
 
@@ -135,6 +138,8 @@ def main():
     ap.add_argument("--pause", type=float, default=float(os.getenv("EVAL_PAUSE_S", "1.0")))
     args = ap.parse_args()
     questions = load_questions(args.limit)
+    if args.limit:
+        print(f"WARNING: --limit {args.limit}: smoke run only, not a valid before/after measurement")
     names = [args.only] if args.only else list(CONFIGS)
     results = {n: run_config(n, questions, args.pause) for n in names}
 

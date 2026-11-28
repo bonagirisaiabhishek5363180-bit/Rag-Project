@@ -77,10 +77,18 @@ _LIST_MARKER = re.compile(r"(?m)^\s*(?:\d{1,2}[.)]|[-*•])\s+")
 
 
 def _sentences(answer):
+    # Citations written after the full stop ("... prices. [3][1]") form their own fragment;
+    # attach them to the preceding sentence so it is not reported as uncited.
+    parts = []
     for raw in _SENT_SPLIT.split(_LIST_MARKER.sub("", answer or "")):
         s = raw.strip(" \t-*•#>")
         if not s:
             continue
+        if parts and _CITE.sub("", s).strip(" .,;:") == "":
+            parts[-1] = parts[-1] + " " + s
+        else:
+            parts.append(s)
+    for s in parts:
         # headings / labels such as "Unit II:" or "**Overview**" carry no claim
         words = _content_words(_CITE.sub("", s))
         if len(words) < 2 and not _numbers(_CITE.sub("", s)):

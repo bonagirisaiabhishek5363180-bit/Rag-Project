@@ -16,3 +16,10 @@ def test_compare_script_runs_and_summarises(monkeypatch):
     s = caf.summarize(recs)
     assert s["answerable_refusal_rate"] == 0.0 and s["unanswerable_abstain_rate"] == 1.0
     assert s["invalid_citation_rate"] == 0.0 and s["golden_token_recall"] == 1.0
+
+
+def test_latency_percentiles_are_ordered():
+    recs = [{"answerable": True, "error": None, "answer": "x [1].", "contexts": ["x"], "trace": [],
+             "golden": "x", "latency_ms": ms} for ms in (55052.4, 1902.7)]
+    s = caf.summarize(recs)
+    assert s["latency_p95_ms"] >= s["latency_p50_ms"]

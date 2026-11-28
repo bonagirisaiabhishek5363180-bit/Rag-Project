@@ -1,31 +1,31 @@
 {
   "baseline": {
-    "mrr": 0.8616666666666667,
-    "recall_at_1": 0.84,
-    "recall_at_3": 0.88,
-    "recall_at_5": 0.9,
-    "doc_recall_at_1": 0.84,
-    "doc_recall_at_3": 2.12,
-    "doc_recall_at_5": 2.9,
-    "avg_retrieval_ms": 44.37512599630281,
-    "avg_rerank_ms": 415.36586000118405
+    "mrr": 0.95,
+    "recall_at_1": 0.94,
+    "recall_at_3": 0.96,
+    "recall_at_5": 0.96,
+    "doc_recall_at_1": 0.94,
+    "doc_recall_at_3": 0.96,
+    "doc_recall_at_5": 0.96,
+    "avg_retrieval_ms": 113.65393199972459,
+    "avg_rerank_ms": 888.9497459998529
   },
   "stair": {
-    "mrr": 0.894,
-    "recall_at_1": 0.88,
-    "recall_at_3": 0.9,
-    "recall_at_5": 0.92,
-    "doc_recall_at_1": 0.88,
-    "doc_recall_at_3": 2.34,
-    "doc_recall_at_5": 3.44,
-    "avg_retrieval_ms": 1053.2617799949367,
-    "avg_rerank_ms": 566.2099440034945
+    "mrr": 0.95,
+    "recall_at_1": 0.94,
+    "recall_at_3": 0.96,
+    "recall_at_5": 0.96,
+    "doc_recall_at_1": 0.94,
+    "doc_recall_at_3": 0.96,
+    "doc_recall_at_5": 0.96,
+    "avg_retrieval_ms": 815.8634180002991,
+    "avg_rerank_ms": 889.6348380000563
   },
   "latency_cost": {
-    "avg_total_ms": 4944.032290001633,
-    "avg_prompt_tokens": 503.3,
-    "avg_comp_tokens": 50.7,
-    "avg_cost_per_query_usd": 7.568000000000001e-05,
-    "cost_per_1000_queries_usd": 0.07568000000000001
+    "avg_total_ms": 3082.807209999737,
+    "avg_prompt_tokens": 996.3,
+    "avg_comp_tokens": 50.3,
+    "avg_cost_per_query_usd": 0.00012477999999999998,
+    "cost_per_1000_queries_usd": 0.12477999999999997
   }
 }
