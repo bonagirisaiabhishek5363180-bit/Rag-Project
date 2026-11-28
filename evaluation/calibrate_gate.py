@@ -24,8 +24,6 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
 DATASET = BASE / "golden_dataset_50_disambiguated.jsonl"
-if not DATASET.exists():
-    DATASET = BASE / "golden_dataset_50.jsonl"
 LABELS = BASE / "hand_labels.json"
 OUT_CSV = BASE / "gate_calibration.csv"
 

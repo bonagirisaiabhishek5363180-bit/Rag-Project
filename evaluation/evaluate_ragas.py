@@ -79,7 +79,7 @@ def load_dataset():
     if not RESULTS_FILE.exists():
         raise FileNotFoundError(
             f"RAG results not found: {RESULTS_FILE}. "
-            "Run test_run_of_full_dataset.py first."
+            "Generate evaluation run results first."
         )
 
     if not REFERENCE_DATASET_FILE.exists():
