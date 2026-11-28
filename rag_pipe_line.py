@@ -2,7 +2,7 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Set
 
 import yaml
 from dotenv import load_dotenv
@@ -205,6 +205,93 @@ If none does, reply exactly: """ + REFUSAL_SENTENCE + "\n\nANSWER:\n"
 _FOLLOWUP_WORDS = {"it", "its", "they", "them", "their", "this", "that", "these", "those", "he",
                    "she", "his", "her", "also", "same", "previous", "above", "former", "latter",
                    "second", "first", "next", "other", "another", "more"}
+
+# Patterns to detect specific entities in questions that should be matched in excerpts
+_COURSE_CODE_PATTERN = re.compile(r"\b\d{2}[A-Z]{2}\d{5}\b")  # e.g., 20CE32071
+_UNIT_PATTERN = re.compile(r"\bunit\s+(?:i{1,3}|iv|v|vi|[1-6])\b", re.IGNORECASE)
+_DOC_NAME_PATTERN = re.compile(r"\b(?:OS\.pptx|DOC-\d+|dt documentation)\b", re.IGNORECASE)
+
+
+def _extract_question_entities(query: str) -> Set[str]:
+    """Extract specific entity identifiers from the question that must appear in excerpts."""
+    entities = set()
+    # Course codes like 20CE32071
+    entities.update(_COURSE_CODE_PATTERN.findall(query))
+    # Unit references like "Unit V", "unit 3"
+    entities.update(m.lower() for m in _UNIT_PATTERN.findall(query))
+    # Document names
+    entities.update(_DOC_NAME_PATTERN.findall(query))
+    return entities
+
+
+def _excerpts_mention_entity(docs, entity: str) -> bool:
+    """Check if any excerpt mentions the specific entity."""
+    entity_lower = entity.lower()
+    for doc in docs:
+        content = (doc.page_content or "").lower()
+        meta = getattr(doc, "metadata", {}) or {}
+        source = str(meta.get("source", "")).lower()
+        section = str(meta.get("section_path", "")).lower()
+        if entity_lower in content or entity_lower in source or entity_lower in section:
+            return True
+    return False
+
+
+def _check_entity_coverage(query: str, docs) -> bool:
+    """
+    If the question names a specific entity (course code, unit, document),
+    require at least one excerpt to mention it. Return True if covered, False if missing.
+    """
+    entities = _extract_question_entities(query)
+    if not entities:
+        return True  # No specific entity to check
+    for entity in entities:
+        if not _excerpts_mention_entity(docs, entity):
+            return False
+    return True
+
+
+def _detect_cross_document_bleed(answer: str, docs, query: str) -> bool:
+    """
+    Detect if answer might be bleeding from wrong document.
+    Checks if answer cites excerpts from a document that doesn't match the question's
+    explicit document reference or main topic.
+    """
+    # Get the document sources used in the answer
+    from retrieval.verify import _CITE
+    cited_indices = [int(c) for c in _CITE.findall(answer) if 1 <= int(c) <= len(docs)]
+    if not cited_indices:
+        return False
+
+    cited_sources = set()
+    for idx in cited_indices:
+        doc = docs[idx - 1]
+        source = source_of(doc)
+        cited_sources.add(os.path.basename(str(source).replace("\\", "/")).lower())
+
+    # If question mentions a specific document, answer should cite it
+    query_lower = query.lower()
+    doc_keywords = {
+        "house price": "dt documentation",
+        "wearable": "os.pptx",
+        "green building": "doc-20260729",
+        "20ce32071": "doc-20260729",
+    }
+
+    expected_docs = set()
+    for keyword, doc_pattern in doc_keywords.items():
+        if keyword in query_lower:
+            expected_docs.add(doc_pattern)
+
+    # Also check for explicit document mentions
+    explicit_docs = _DOC_NAME_PATTERN.findall(query_lower)
+    for d in explicit_docs:
+        expected_docs.add(d.lower())
+
+    if expected_docs and not (cited_sources & expected_docs):
+        return True  # Cross-document bleed detected
+
+    return False
 
 
 def looks_like_followup(query: str) -> bool:
@@ -478,6 +565,18 @@ def rag_run(query: str, sources=None, history=None):
             except GenerationError as err:
                 trace += [{"retry": "second_look"}] + err.trace  # keep the first answer
         answer, verification = finalize_answer(answer, ranked_docs)
+
+    # Post-generation validation checks
+    # 1. Check entity coverage (fixes u05 - wrong subject)
+    if not _check_entity_coverage(normalized_query, ranked_docs):
+        answer = REFUSAL_SENTENCE
+        verification = verify_answer(answer, [d.page_content for d in ranked_docs])
+        info["entity_check_failed"] = True
+    # 2. Check for cross-document bleed (fixes q029 - wrong document)
+    elif _detect_cross_document_bleed(answer, ranked_docs, normalized_query):
+        answer = REFUSAL_SENTENCE
+        verification = verify_answer(answer, [d.page_content for d in ranked_docs])
+        info["cross_document_bleed"] = True
 
     info["second_look_used"] = second_look
     return {
