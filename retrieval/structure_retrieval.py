@@ -12,12 +12,13 @@ section metadata; they fall back to one "legacy" section per source, so the
 old index keeps working (re-index to get the real benefit).
 
 Env knobs: STAIR_TOP_SECTIONS(3) STAIR_SECTION_VEC_K(6) STAIR_SECTION_BM25_K(6)
-           STAIR_MAX_CANDIDATES(16)
+           STAIR_MAX_CANDIDATES(24)
 """
 import math
 import os
 import re
 from collections import defaultdict
+from itertools import zip_longest
 
 import numpy as np
 from langchain_core.documents import Document
@@ -30,7 +31,7 @@ import retrieval.vector_search as vs
 TOP_SECTIONS = int(os.getenv("STAIR_TOP_SECTIONS", "3"))
 SECTION_VEC_K = int(os.getenv("STAIR_SECTION_VEC_K", "6"))
 SECTION_BM25_K = int(os.getenv("STAIR_SECTION_BM25_K", "6"))
-MAX_CANDIDATES = int(os.getenv("STAIR_MAX_CANDIDATES", "16"))
+MAX_CANDIDATES = int(os.getenv("STAIR_MAX_CANDIDATES", "24"))
 RRF_K = 60
 
 _WORD = re.compile(r"[a-z0-9]+")
@@ -184,10 +185,19 @@ def stair_retrieve(query, sources=None):
     else:
         global_docs = _scoped_global(query, idx, allowed_sources, qv)
 
+    return build_pool(section_docs, global_docs, MAX_CANDIDATES)
+
+
+def build_pool(section_docs, global_docs, cap):
+    """Dedupe and INTERLEAVE section-focused and global candidates before capping.
+    The old pool was section_docs + global_docs truncated to 16: up to 12 section candidates
+    came first, so most global hybrid hits (often the right chunk when section selection
+    picked the wrong section) were cut before the reranker ever saw them."""
     pool, seen = [], set()
-    for d in section_docs + global_docs:
-        if d.page_content in seen:
-            continue
-        seen.add(d.page_content)
-        pool.append(d)
-    return pool[:MAX_CANDIDATES]
+    for pair in zip_longest(section_docs, global_docs):
+        for d in pair:
+            if d is None or d.page_content in seen:
+                continue
+            seen.add(d.page_content)
+            pool.append(d)
+    return pool[:cap]

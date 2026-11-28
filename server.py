@@ -34,7 +34,7 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException, UploadFile, File, Depends, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend.app import create_app
 from backend.core.config import get_settings
@@ -43,13 +43,24 @@ from backend.core.errors import RateLimitExceededError
 from backend.models import User
 from backend.routes.auth import get_current_user, get_optional_user, get_client_ip
 
+import logging
+logger = logging.getLogger("docsage.rag")
+
 
 
 # ==============================================================================
 # RAG Engine Integration
 # ==============================================================================
+class ChatTurn(BaseModel):
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., max_length=4000)
+
+
 class QueryRequest(BaseModel):
-    query: str
+    query: str = Field(..., max_length=2000)
+    # optional, backward compatible: previous turns for follow-up questions, and document scoping
+    history: Optional[list[ChatTurn]] = Field(default=None, max_length=12)
+    sources: Optional[list[str]] = Field(default=None, max_length=10)
 
 
 class QueryResponse(BaseModel):
@@ -59,6 +70,8 @@ class QueryResponse(BaseModel):
     contexts: list[str]
     sources: list[str]
     pipeline_stages: list[str]
+    verification: Optional[dict] = None
+    latency_ms: Optional[float] = None
 
 
 _rag_run = None
@@ -132,10 +145,23 @@ def handle_query(
 
     try:
         rag = get_rag_runner()
-        result = rag(req.query.strip())
-        return result
+        history = [t.model_dump() for t in req.history] if req.history else None
+        return rag(req.query.strip(), sources=req.sources or None, history=history)
+    except ValueError as e:
+        # e.g. "No indexed source matches ..." -> client error, safe message
+        raise HTTPException(status_code=400, detail=str(e)[:300])
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        # never echo internal exception text (provider errors can include request details)
+        logger.exception("RAG query failed: %s", type(e).__name__)
+        raise HTTPException(status_code=503, detail="The answer service is temporarily unavailable. Please try again.")
+
+
+def require_ingest_user(current_user: Optional[User] = Depends(get_optional_user)) -> Optional[User]:
+    """Upload/delete change the SHARED knowledge base that every user queries, so they need a
+    signed-in user. ALLOW_ANONYMOUS_INGEST=1 restores the old open demo behaviour (local only)."""
+    if current_user is None and os.getenv("ALLOW_ANONYMOUS_INGEST", "0") != "1":
+        raise HTTPException(status_code=401, detail="Authentication required to change the knowledge base.")
+    return current_user
 
 
 ALLOWED_EXTENSIONS = {
@@ -182,7 +208,7 @@ def list_documents(current_user: Optional[User] = Depends(get_optional_user)):
 @app.post("/api/upload", tags=["RAG Ingestion"])
 async def upload_document(
     file: UploadFile = File(...),
-    current_user: Optional[User] = Depends(get_optional_user),
+    current_user: Optional[User] = Depends(require_ingest_user),
 ):
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file provided.")
@@ -279,13 +305,14 @@ async def upload_document(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to process and index document: {str(e)}")
+        logger.exception("Indexing failed for %s", safe_name)
+        raise HTTPException(status_code=500, detail="Failed to process and index document.")
 
 
 @app.delete("/api/documents/{filename}", tags=["RAG Documents"])
 def delete_document(
     filename: str,
-    current_user: Optional[User] = Depends(get_optional_user),
+    current_user: Optional[User] = Depends(require_ingest_user),
 ):
     safe_filename = Path(filename).name.strip()
     if not safe_filename or safe_filename in (".", "..") or ".." in safe_filename or "/" in safe_filename or "\\" in safe_filename:
@@ -324,7 +351,9 @@ def delete_document(
                 if not meta:
                     continue
                 source = str(meta.get("source", ""))
-                if os.path.basename(source) == safe_filename or safe_filename in source:
+                # exact basename match only: the old `safe_filename in source` substring test
+                # deleted the chunks of OTHER documents whose path contained the name
+                if os.path.basename(source.replace("\\", "/")) == safe_filename:
                     ids_to_delete.append(doc_id)
 
         if ids_to_delete:

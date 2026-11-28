@@ -7,6 +7,8 @@
 **Repository Branch**: `main`  
 **Deployment Decision**: **READY FOR DEPLOYMENT (WITH STANDARD MONITORING)**
 
+> **Superseded (2026-11-28):** a later audit found a critical OAuth account-takeover path, unauthenticated knowledge-base upload/delete and several RAG answering defects not covered here. See `docs/DocSage_RAG_Audit_Report_2026-11-28.pdf` and `docs/AUDIT_NOTES.md`.
+
 ---
 
 ## 1. Executive Summary

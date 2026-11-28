@@ -18,7 +18,15 @@ class Reranker:
 
     def rerank_scored(self, input_query, docs, top_k=None):
         """Same ranking as __call__ but keeps the scores: [(doc, float)] best-first
-        (all candidates when top_k is None). Used by the answer gate."""
+        (all candidates when top_k is None). Scores include the boilerplate penalty."""
+        triples = self.rerank_scored_with_raw(input_query, docs, top_k=top_k)
+        return [(d, s) for d, s, _ in triples]
+
+    def rerank_scored_with_raw(self, input_query, docs, top_k=None):
+        """[(doc, ranking_score, raw_cross_encoder_score)] best-first.
+        ranking_score has the boilerplate penalty applied (used for ORDER);
+        raw score is the cross-encoder relevance (used by the answer GATE, so a
+        relevant syllabus/terms chunk is not refused just because it was demoted)."""
         if not docs:
             return []
         scores = self.model.predict([(input_query, d.page_content) for d in docs])
@@ -37,9 +45,9 @@ class Reranker:
                 is_bp = any(b in path for b in ("instruction", "terms", "condition", "refund", "helpline", "disclaimer", "cancellation"))
 
             if is_bp and not asks_for_boilerplate:
-                adjusted.append((d, s - 3.0))
+                adjusted.append((d, s - 3.0, s))
             else:
-                adjusted.append((d, s))
+                adjusted.append((d, s, s))
 
         adjusted.sort(key=lambda x: x[1], reverse=True)
         return adjusted if top_k is None else adjusted[:top_k]

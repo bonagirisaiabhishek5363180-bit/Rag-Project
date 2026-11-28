@@ -125,7 +125,12 @@ export default function TryPage() {
     setLoading(true);
 
     try {
-      const data = await askQuestion(query, abortControllerRef.current.signal);
+      // Previous turns let the backend resolve follow-ups ("what about its second unit?").
+      const history = messages
+        .filter((m) => m.role === 'user' || (m.role === 'system' && !m.isError && m.model !== 'docsage-engine' && m.model !== 'error'))
+        .slice(-6)
+        .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content || '').slice(0, 2000) }));
+      const data = await askQuestion(query, abortControllerRef.current.signal, history);
       setMessages((prev) => [
         ...prev,
         {

@@ -128,14 +128,18 @@ def extract_sections(pages, source):
 
     state = {"title": "", "chapter": "", "section": "", "subsection": ""}
     buf, buf_page = [], None
+    has_body = False  # buffer holds at least one non-heading line
     spans = []
 
     def flush():
-        nonlocal buf, buf_page
+        # A short section used to stay in the buffer and be emitted later under the NEXT
+        # heading's labels (e.g. Unit IV topics filed as "Unit V"). Any buffer with body text is
+        # now emitted under its own heading; only a lone heading line is carried forward.
+        nonlocal buf, buf_page, has_body
         text = "\n".join(buf).strip()
-        if len(text) >= MIN_SECTION_CHARS:
+        if text and (len(text) >= MIN_SECTION_CHARS or has_body):
             spans.append((dict(state), buf_page, text))
-            buf, buf_page = [], None
+            buf, buf_page, has_body = [], None, False
 
     i = 0
     while i < len(lines):
@@ -203,6 +207,8 @@ def extract_sections(pages, source):
         if buf_page is None:
             buf_page = page
         buf.append(line)
+        if not heading:
+            has_body = True
         i += 1
     flush()
 

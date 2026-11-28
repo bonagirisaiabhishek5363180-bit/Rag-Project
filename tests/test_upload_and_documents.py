@@ -6,7 +6,10 @@ from server import app
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    # These tests exercise file validation, not auth: ingestion now requires a signed-in user
+    # (see tests/test_audit_security_fixes.py), so opt in to the anonymous demo mode here.
+    monkeypatch.setenv("ALLOW_ANONYMOUS_INGEST", "1")
     return TestClient(app)
 
 

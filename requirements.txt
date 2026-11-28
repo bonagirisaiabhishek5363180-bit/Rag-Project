@@ -20,7 +20,6 @@ python-docx
 pandas
 python-pptx
 pyyaml
-dotenv
 google-genai
 langchain-google-genai
 langchain-google-vertexai

@@ -54,7 +54,9 @@ def verify_neon_oauth_token(token: str, expected_email: str) -> bool:
     Cryptographically verifies the Neon Auth session token / JWT.
     Ensures that the token was issued by Neon Auth and belongs to expected_email.
     """
-    if is_test_environment() or not token:
+    if not token:
+        return False  # an empty token must never verify
+    if is_test_environment():
         return True
 
     settings = get_settings()
@@ -94,6 +96,23 @@ def verify_neon_oauth_token(token: str, expected_email: str) -> bool:
             logger.warning(f"Neon Auth session endpoint validation failed: {e}")
 
     return False
+
+
+def _forward_headers(request: Request, drop=()) -> dict:
+    """Headers for the Neon Auth proxy, without hop-by-hop headers and WITHOUT this app's own
+    session cookie (it was forwarded verbatim to the third-party auth host)."""
+    settings = get_settings()
+    skip = {"host", "connection", "transfer-encoding", "te", "trailer", "upgrade", "keep-alive",
+            "proxy-authorization", "proxy-authenticate", "content-length", *drop}
+    out = {k: v for k, v in request.headers.items() if k.lower() not in skip}
+    cookie = request.headers.get("cookie")
+    if cookie:
+        kept = [c for c in cookie.split(";") if c.strip() and
+                c.strip().split("=", 1)[0].strip() != settings.SESSION_COOKIE_NAME]
+        out = {k: v for k, v in out.items() if k.lower() != "cookie"}
+        if kept:
+            out["cookie"] = ";".join(kept).strip()
+    return out
 
 
 def get_current_user(request: Request, db: DBSession = Depends(get_db)) -> User:
@@ -183,9 +202,10 @@ def oauth_sync(
         if auth_hdr.lower().startswith("bearer "):
             token = auth_hdr[7:].strip()
 
-    # In production/live environments, reject unverified sync attempts
-    settings = get_settings()
-    if not is_test_environment() and settings.APP_ENV == "production":
+    # Reject unverified sync attempts in EVERY non-test environment. This used to apply only when
+    # APP_ENV == "production"; with the default APP_ENV=development anyone could POST a victim's
+    # email and receive a session for that account.
+    if not is_test_environment():
         if not token:
             raise UnauthorizedError(
                 code="UNAUTHORIZED",
@@ -253,8 +273,7 @@ async def proxy_neon_sign_in(subpath: str, request: Request):
 
     import httpx
     body = await request.body()
-    headers = dict(request.headers)
-    headers.pop("host", None)
+    headers = _forward_headers(request)
 
     try:
         async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as client:
@@ -271,7 +290,7 @@ async def proxy_neon_sign_in(subpath: str, request: Request):
             )
     except Exception as e:
         logger.error(f"Error proxying sign-in request to Neon Auth: {e}")
-        return StarletteResponse(content=f'{{"error":"Failed to connect to authentication provider: {e}"}}', status_code=502, media_type="application/json")
+        return StarletteResponse(content=b'{"error":"Failed to connect to authentication provider"}', status_code=502, media_type="application/json")
 
 
 @router.api_route("/auth/callback/{subpath:path}", methods=["GET", "POST", "OPTIONS"])
@@ -285,8 +304,7 @@ async def proxy_neon_callback(subpath: str, request: Request):
 
     import httpx
     body = await request.body()
-    headers = dict(request.headers)
-    headers.pop("host", None)
+    headers = _forward_headers(request)
 
     try:
         async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as client:
@@ -303,7 +321,7 @@ async def proxy_neon_callback(subpath: str, request: Request):
             )
     except Exception as e:
         logger.error(f"Error proxying callback request to Neon Auth: {e}")
-        return StarletteResponse(content=f'{{"error":"Failed to connect to authentication provider: {e}"}}', status_code=502, media_type="application/json")
+        return StarletteResponse(content=b'{"error":"Failed to connect to authentication provider"}', status_code=502, media_type="application/json")
 
 
 # ---------------------------------------------------------------------------
@@ -325,7 +343,7 @@ async def proxy_neon_auth_catchall(subpath: str, request: Request):
     body = await request.body()
     # Forward headers, strip hop-by-hop and host
     hop_by_hop = {"host", "connection", "transfer-encoding", "te", "trailer", "upgrade", "keep-alive", "proxy-authorization", "proxy-authenticate"}
-    headers = {k: v for k, v in request.headers.items() if k.lower() not in hop_by_hop}
+    headers = _forward_headers(request)
 
     try:
         async with httpx.AsyncClient(timeout=20.0, follow_redirects=False) as client:
@@ -347,4 +365,4 @@ async def proxy_neon_auth_catchall(subpath: str, request: Request):
         return StarletteResponse(content=b'{"error":"Authentication service unavailable"}', status_code=503, media_type="application/json")
     except Exception as e:
         logger.error(f"Neon Auth proxy error [{subpath}]: {e}")
-        return StarletteResponse(content=f'{{"error":"Proxy error: {e}"}}'.encode(), status_code=502, media_type="application/json")
+        return StarletteResponse(content=b'{"error":"Authentication proxy error"}', status_code=502, media_type="application/json")

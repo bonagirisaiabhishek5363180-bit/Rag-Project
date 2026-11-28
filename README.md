@@ -185,7 +185,7 @@ To operate reliably on free-tier APIs without unexpected crashes or silent hangs
 - **Vulnerability to Vocabulary-Dense Near-Misses**: As demonstrated in `hn02`, queries with high lexical overlap can bypass cross-encoder score floors, placing reliance on LLM prompt adherence.
 - **In-Sample Gate Tuning**: `ROUTE_MARGIN=3.5` and `ABSTAIN_MIN_SCORE=-3.0` were tuned on the 5 known wrong answers from the 50-question dev set.
 - **Layout-Specific Heuristics**: STAIR's section extraction is tailored to academic syllabi, slide decks, and markdown specs. Documents with differing structures fall back to standard chunking.
-- **Testing Scope**: Automated browser end-to-end testing (e.g., Playwright/Cypress) is not currently implemented; verification relies on backend pytest integration suites (43 tests), frontend vitest component suites (5 tests), and manual staging browser testing.
+- **Testing Scope**: Automated browser end-to-end testing (e.g., Playwright/Cypress) is not currently implemented; verification relies on backend pytest integration suites (90 tests), frontend vitest component suites (12 tests), and manual staging browser testing.
 
 ---
 
@@ -285,12 +285,14 @@ In addition to the core RAG research and evaluation engine, DocSage includes a f
 
 ### Quality & Audit Verification
 
-DocSage verification and security audit findings are documented in the audit log:
+DocSage verification, security audit findings, and defect remediation are documented in the audit logs:
 
-- **Backend Pytest Suite**: 43 backend tests passing (`pytest tests/ -v --tb=short`)
-- **Frontend Vitest Suite**: 5 frontend tests passing (`npm test` in `frontend/`)
+- **Backend Pytest Suite**: 90 backend tests passing (`pytest tests/ -v --tb=short`)
+- **Frontend Vitest Suite**: 12 frontend tests passing (`npm test` in `frontend/`)
 - **Supply Chain Security**: 0 vulnerabilities (`npm audit`)
-- **Audit Report**: Detailed findings and architecture review available in [docs/audit_report.md](docs/audit_report.md).
+- **Audit Reports**: 
+  - Comprehensive Audit Report (2026-11-28): [docs/DocSage_RAG_Audit_Report_2026-11-28.pdf](docs/DocSage_RAG_Audit_Report_2026-11-28.pdf) & [docs/AUDIT_NOTES.md](docs/AUDIT_NOTES.md)
+  - Historical Baseline Report: [docs/audit_report.md](docs/audit_report.md)
 
 ---
 
@@ -305,7 +307,7 @@ start.bat
 # Or direct commands:
 start.bat 1   # Production Server (FastAPI + Built React SPA at http://127.0.0.1:8000)
 start.bat 2   # Development Mode (Backend API :8000 + Vite HMR :5173)
-start.bat 3   # Run Full Test Suite (43 Backend Tests + 5 Frontend Tests)
+start.bat 3   # Run Full Test Suite (90 Backend Tests + 12 Frontend Tests)
 start.bat 4   # System Health Diagnostic (scripts.doctor)
 start.bat 5   # Database Migrations (scripts.migrate)
 start.bat 6   # Interactive RAG CLI (predict.py)
@@ -317,8 +319,8 @@ start.bat 9   # Exit
 ### 2. Development & Test Scripts
 ```bash
 # Run automated test suites
-pytest tests/ -v --tb=short   # 43 Backend pytest integration tests
-npm test --prefix frontend    # 5 Frontend Vitest component tests
+pytest tests/ -v --tb=short   # 90 Backend pytest integration tests
+npm test --prefix frontend    # 12 Frontend Vitest component tests
 
 # Run development servers
 python server.py              # Backend API at :8000

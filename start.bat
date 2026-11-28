@@ -145,7 +145,7 @@ echo =====================================================================
 echo            Running Full Test Suite (Backend + Frontend)
 echo =====================================================================
 echo.
-echo [1/2] Running Backend Pytest Suite (43 tests)...
+echo [1/2] Running Backend Pytest Suite (90 tests)...
 "%PYTHON%" -m pytest tests/ -v --tb=short
 if errorlevel 1 (
     echo.
