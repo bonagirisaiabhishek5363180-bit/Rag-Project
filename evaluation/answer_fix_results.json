@@ -1,36 +1,36 @@
 {
   "summary": {
     "before": {
-      "n": 2,
+      "n": 80,
       "errors": 0,
-      "answerable_n": 2,
-      "unanswerable_n": 0,
-      "answerable_refusal_rate": 0.0,
-      "unanswerable_abstain_rate": null,
-      "unanswerable_answered": 0,
+      "answerable_n": 60,
+      "unanswerable_n": 20,
+      "answerable_refusal_rate": 0.067,
+      "unanswerable_abstain_rate": 0.95,
+      "unanswerable_answered": 1,
       "invalid_citation_rate": 0.0,
       "unsupported_number_rate": 0.0,
-      "mean_support_score": 0.9,
-      "golden_token_recall": 0.676,
-      "fallback_rate": 0.0,
-      "latency_p50_ms": 55052.4,
-      "latency_p95_ms": 1902.7
+      "mean_support_score": 0.981,
+      "golden_token_recall": 0.825,
+      "fallback_rate": 0.123,
+      "latency_p50_ms": 2623.1,
+      "latency_p95_ms": 3841.0
     },
     "after": {
-      "n": 2,
+      "n": 80,
       "errors": 0,
-      "answerable_n": 2,
-      "unanswerable_n": 0,
-      "answerable_refusal_rate": 0.0,
-      "unanswerable_abstain_rate": null,
-      "unanswerable_answered": 0,
+      "answerable_n": 60,
+      "unanswerable_n": 20,
+      "answerable_refusal_rate": 0.05,
+      "unanswerable_abstain_rate": 0.95,
+      "unanswerable_answered": 1,
       "invalid_citation_rate": 0.0,
       "unsupported_number_rate": 0.0,
-      "mean_support_score": 1.0,
-      "golden_token_recall": 0.955,
-      "fallback_rate": 0.0,
-      "latency_p50_ms": 2044.2,
-      "latency_p95_ms": 1941.7
+      "mean_support_score": 0.973,
+      "golden_token_recall": 0.848,
+      "fallback_rate": 0.121,
+      "latency_p50_ms": 2647.6,
+      "latency_p95_ms": 3995.5
     }
   },
   "records": {
@@ -42,30 +42,30 @@
         "answerable": true,
         "golden": "It is designed to estimate residential and commercial property prices using machine learning and data-driven techniques.",
         "config": "before",
-        "answer": "The House Price Predictor\u202fAI system is designed to provide accurate, automated estimates of residential and commercial property prices using machine\u2011learning models, thereby democratizing reliable real\u2011estate valuation and eliminating manual guesswork. [3][1][5]",
-        "model": "openai/gpt-oss-20b",
+        "answer": "The main purpose of the House Price Predictor AI system is to estimate residential and commercial property prices with high accuracy [3]. Specifically, it serves to:\n\n* Democratize access to reliable real estate valuation by eliminating guesswork and manual estimation [3].\n* Enable a seamless transition from traditional estimation methods to automated predictive analytics by evaluating multiple features such as location, area, number of rooms, and infrastructure [1].\n* Provide instant and accurate price predictions when users input property details like location, area, number of rooms, and amenities [3].\n* Make professional-grade real estate valuation accessible to everyone through features like real-time prediction, data visualization, and intelligent feature analysis [5].",
+        "model": "gemini-3.5-flash-lite",
         "gate": "answer",
         "verification": {
           "refusal": false,
-          "support_score": 1.0,
-          "claims": 1,
-          "supported_claims": 1,
-          "unsupported_claims": [],
-          "uncited_claims": [
-            "The House Price Predictor\u202fAI system is designed to provide accurate, automated estimates of residential and commercial property prices using machine\u2011learning models, thereby democratizing reliable rea"
+          "support_score": 0.833,
+          "claims": 6,
+          "supported_claims": 5,
+          "unsupported_claims": [
+            "Specifically, it serves to:"
           ],
+          "uncited_claims": [],
           "invalid_citations": [],
           "unsupported_numbers": [],
           "confidence": "high"
         },
         "trace": [
           {
-            "provider": "groq",
-            "model": "openai/gpt-oss-20b",
+            "provider": "gemini",
+            "key_slot": 1,
             "ok": true
           }
         ],
-        "latency_ms": 55052.37019999913,
+        "latency_ms": 46543.59900000054,
         "error": null
       },
       {
@@ -75,22 +75,17 @@
         "answerable": true,
         "golden": "Users can provide details such as location, area, number of rooms, and amenities.",
         "config": "before",
-        "answer": "- **Location** \u2013 the geographic area of the property.  \n- **Area** \u2013 the size of the property (e.g., square footage or square meters).  \n- **Number of rooms** \u2013 how many rooms the property contains.  \n- **Amenities** \u2013 additional features or facilities of the property.  \n- **Infrastructure** \u2013 surrounding infrastructure that can influence value.  \n\n[1][5]",
-        "model": "openai/gpt-oss-20b",
+        "answer": "Users can provide the following property details to receive price predictions:\n\n* Location [1][5]\n* Area [1][5]\n* Number of rooms [1][5]\n* Amenities [1]\n* Infrastructure [5]",
+        "model": "gemini-3.5-flash-lite",
         "gate": "answer",
         "verification": {
           "refusal": false,
-          "support_score": 0.8,
-          "claims": 5,
-          "supported_claims": 4,
-          "unsupported_claims": [
-            "Infrastructure** \u2013 surrounding infrastructure that can influence value."
-          ],
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
           "uncited_claims": [
-            "Location** \u2013 the geographic area of the property.",
-            "Area** \u2013 the size of the property (e.g., square footage or square meters).",
-            "Number of rooms** \u2013 how many rooms the property contains.",
-            "Amenities** \u2013 additional features or facilities of the property."
+            "Users can provide the following property details to receive price predictions:"
           ],
           "invalid_citations": [],
           "unsupported_numbers": [],
@@ -98,12 +93,2564 @@
         },
         "trace": [
           {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2507.7697999986412,
+        "error": null
+      },
+      {
+        "id": "q003",
+        "set": "golden50",
+        "question": "What kind of machine learning models are used to identify patterns in historical housing data?",
+        "answerable": true,
+        "golden": "The system uses regression-based machine learning models.",
+        "config": "before",
+        "answer": "The system utilizes regression-based machine learning models to identify patterns in historical housing data [1]. Specifically, these include Linear Regression and Decision Tree algorithms implemented via Scikit-learn [4].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2599.7686000009708,
+        "error": null
+      },
+      {
+        "id": "q004",
+        "set": "golden50",
+        "question": "Which factors are identified as affecting property valuation?",
+        "answerable": true,
+        "golden": "Location demand, property size, and infrastructure are identified as factors affecting property valuation.",
+        "config": "before",
+        "answer": "Factors identified as affecting property valuation include:\n\n* Location demand and location value [1][3]\n* Property size [1]\n* Infrastructure and neighborhood development [1][3][5]\n* Nearby facilities and transportation [5]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 5,
+          "supported_claims": 5,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Factors identified as affecting property valuation include:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2538.184299999557,
+        "error": null
+      },
+      {
+        "id": "q005",
+        "set": "golden50",
+        "question": "What does automated prediction logic help reduce?",
+        "answerable": true,
+        "golden": "It helps reduce human bias and inconsistencies.",
+        "config": "before",
+        "answer": "Automated prediction logic helps reduce human bias and inconsistencies [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2623.1068999986746,
+        "error": null
+      },
+      {
+        "id": "q006",
+        "set": "golden50",
+        "question": "What three major real-estate problems does the House Price Predictor AI address?",
+        "answerable": true,
+        "golden": "It addresses pricing inefficiency, decision uncertainty, and financial risk.",
+        "config": "before",
+        "answer": "House Price Predictor AI addresses the following three fundamental problems in real estate:\n\n* **Pricing Inefficiency:** Addresses the issue where many users lack access to accurate valuation tools by providing reliable predictions through an accessible platform [1].\n* **Decision Uncertainty:** Solves the struggle buyers and sellers face with price negotiation by using data-driven predictions to reduce uncertainty and improve confidence [1].\n* **Financial Risk:** Mitigates major financial losses caused by incorrect pricing by improving valuation accuracy to minimize risk and maximize returns [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "House Price Predictor AI addresses the following three fundamental problems in real estate:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2546.119599999656,
+        "error": null
+      },
+      {
+        "id": "q007",
+        "set": "golden50",
+        "question": "What is the feature-priority order in the machine learning prediction engine?",
+        "answerable": true,
+        "golden": "Location is Priority 1, Area is Priority 2, and Amenities are secondary factors.",
+        "config": "before",
+        "answer": "The feature-priority order in the machine learning prediction engine is:\n\n1. Location (Priority 1) [1]\n2. Area (Priority 2) [1]\n3. Amenities (Secondary factors) [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The feature-priority order in the machine learning prediction engine is:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2671.7884999998205,
+        "error": null
+      },
+      {
+        "id": "q008",
+        "set": "golden50",
+        "question": "Which machine learning algorithms are explicitly named in the project scope?",
+        "answerable": true,
+        "golden": "Linear Regression and Decision Tree.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2559.138399999938,
+        "error": null
+      },
+      {
+        "id": "q009",
+        "set": "golden50",
+        "question": "What does the Prediction Dashboard provide?",
+        "answerable": true,
+        "golden": "It provides a real-time display of estimated property prices.",
+        "config": "before",
+        "answer": "The Prediction Dashboard provides a real-time display of estimated property prices [2].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2339.6905999979936,
+        "error": null
+      },
+      {
+        "id": "q010",
+        "set": "golden50",
+        "question": "What does the Data Visualization Module provide?",
+        "answerable": true,
+        "golden": "It provides graphical representations of trends and feature impact.",
+        "config": "before",
+        "answer": "The Data Visualization Module provides a graphical representation of trends and feature impact [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2451.059700000769,
+        "error": null
+      },
+      {
+        "id": "q011",
+        "set": "golden50",
+        "question": "What tasks are handled by the Data Processing and Analytics Module?",
+        "answerable": true,
+        "golden": "It handles dataset cleaning, preprocessing, feature selection, and model evaluation.",
+        "config": "before",
+        "answer": "The Data Processing and Analytics Module handles the following tasks and functional features:\n\n* Dataset cleaning, preprocessing, feature selection, and model evaluation [1].\n* **Prediction Engine:** Provides instant house price estimation based on user input [1].\n* **Insight Generator:** Displays how different factors influence pricing outcomes [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The Data Processing and Analytics Module handles the following tasks and functional features:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2540.3254000011657,
+        "error": null
+      },
+      {
+        "id": "q012",
+        "set": "golden50",
+        "question": "What does the Insight Generator display?",
+        "answerable": true,
+        "golden": "It displays how different factors influence pricing outcomes.",
+        "config": "before",
+        "answer": "The Insight Generator displays how different factors influence pricing outcomes [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2516.8304000035278,
+        "error": null
+      },
+      {
+        "id": "q013",
+        "set": "golden50",
+        "question": "What is required for secure access to the prediction system?",
+        "answerable": true,
+        "golden": "Users and administrators must authenticate using login credentials.",
+        "config": "before",
+        "answer": "To secure access to the prediction system, the following are required:\n\n* **Login Credentials:** Users and administrators must use login credentials to ensure controlled access [1].\n* **Secure Login Module:** The system implements a Secure Login Module that acts as a gatekeeper, requiring users to authenticate with valid credentials before accessing system features [2]. \n* **Role-Based Access Control:** The administrative management module provides role-based access control for users and administrators managing the system [3].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "To secure access to the prediction system, the following are required:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2676.300999999512,
+        "error": null
+      },
+      {
+        "id": "q014",
+        "set": "golden50",
+        "question": "What does input validation check?",
+        "answerable": true,
+        "golden": "It checks that input values such as area, location, and rooms are within valid ranges.",
+        "config": "before",
+        "answer": "Input validation checks that all input values (such as area, location, rooms, etc.) are within valid ranges to prevent incorrect predictions [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2703.2684000005247,
+        "error": null
+      },
+      {
+        "id": "q015",
+        "set": "golden50",
+        "question": "Which algorithms are used in the prediction model according to the functional requirements?",
+        "answerable": true,
+        "golden": "Linear Regression and Decision Tree, implemented via Scikit-learn.",
+        "config": "before",
+        "answer": "The prediction model uses machine learning algorithms implemented via Scikit-learn, specifically Linear Regression and Decision Tree [2][3][5].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3521.9589000007545,
+        "error": null
+      },
+      {
+        "id": "q016",
+        "set": "golden50",
+        "question": "What graphical analyses are listed for the analytics dashboard?",
+        "answerable": true,
+        "golden": "Price trends, feature correlations, and distribution plots.",
+        "config": "before",
+        "answer": "The graphical analyses and visual insights listed for the dashboard include:\n\n* Price trends [1]\n* Feature correlations [1]\n* Distribution plots [1]\n* Graphical representation of trends and feature impact [4]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 5,
+          "supported_claims": 5,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The graphical analyses and visual insights listed for the dashboard include:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2523.679900001298,
+        "error": null
+      },
+      {
+        "id": "q017",
+        "set": "golden50",
+        "question": "What prediction-speed requirement is specified?",
+        "answerable": true,
+        "golden": "The system should process user input and generate predictions within milliseconds to seconds.",
+        "config": "before",
+        "answer": "The system must process user input and generate predictions within milliseconds to seconds [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3443.265199999587,
+        "error": null
+      },
+      {
+        "id": "q018",
+        "set": "golden50",
+        "question": "What availability target is specified for the system?",
+        "answerable": true,
+        "golden": "High availability of 99% or more.",
+        "config": "before",
+        "answer": "The system\u2019s availability target is **99%+ uptime**. [1]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
             "provider": "groq",
             "model": "openai/gpt-oss-20b",
             "ok": true
           }
         ],
-        "latency_ms": 1902.7112000003399,
+        "latency_ms": 4086.924600000202,
+        "error": null
+      },
+      {
+        "id": "q019",
+        "set": "golden50",
+        "question": "What should happen when invalid input or missing data is encountered?",
+        "answerable": true,
+        "golden": "The system should prompt users with appropriate messages.",
+        "config": "before",
+        "answer": "When invalid input or missing data is encountered, the following actions occur:\n* The system prompts users with appropriate messages [1].\n* The smart notification system provides timely notifications for invalid or incomplete inputs and suggests improvements for better prediction accuracy [3].\n* The data monitoring and communication module generates alerts for invalid data or system issues [6].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "When invalid input or missing data is encountered, the following actions occur:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3841.018499999336,
+        "error": null
+      },
+      {
+        "id": "q020",
+        "set": "golden50",
+        "question": "What are the main technical components listed in the project scope?",
+        "answerable": true,
+        "golden": "The machine learning prediction engine, the user and system interface, and the data processing and analytics module.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2677.9926999988675,
+        "error": null
+      },
+      {
+        "id": "q021",
+        "set": "golden50",
+        "question": "What are Wearable Device Operating Systems designed for?",
+        "answerable": true,
+        "golden": "They are specialized operating systems designed for wearable technology such as smartwatches, fitness bands, and smart glasses.",
+        "config": "before",
+        "answer": "Wearable Device Operating Systems are designed to fulfill several key objectives and applications:\n\n* **Resource Management:** Provide efficient resource management in low-power devices [2].\n* **Real-Time Processing:** Support real-time processing of sensor data [2].\n* **User Interfaces:** Enable user-friendly interfaces on small screens [2][3].\n* **Connectivity:** Ensure connectivity with smartphones and cloud services [2][3].\n* **Health and Activity:** Enhance health monitoring and activity tracking [3].\n* **Security:** Maintain the security and privacy of user data [3].\n* **Performance:** Deliver efficient performance in compact and power-limited environments [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 8,
+          "supported_claims": 8,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Wearable Device Operating Systems are designed to fulfill several key objectives and applications:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2770.857100000285,
+        "error": null
+      },
+      {
+        "id": "q022",
+        "set": "golden50",
+        "question": "What three characteristics are wearable operating systems optimized for?",
+        "answerable": true,
+        "golden": "Low power consumption, small screen interfaces, and real-time data processing.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2543.429699999251,
+        "error": null
+      },
+      {
+        "id": "q023",
+        "set": "golden50",
+        "question": "How do wearable operating systems enable interaction between users and devices?",
+        "answerable": true,
+        "golden": "Through sensors and connectivity features.",
+        "config": "before",
+        "answer": "Wearable operating systems enable interaction between users and devices through the following objectives and features:\n\n* **User-Friendly Interfaces:** They provide user-friendly interfaces designed specifically for small screens [1][3].\n* **Connectivity:** They ensure connectivity with smartphones and cloud services [1][3].\n* **Smart Notifications:** They support calls, messages, and app alerts [3].\n* **Navigation Assistance:** They provide GPS tracking and directions [3].\n* **Voice Assistants and Apps:** Systems like Wear OS (by Google) support applications, notifications, and voice assistants [3].\n* **Ecosystem Integration:** Systems like Apple's watchOS offer seamless integration with the iPhone [2][3].\n* **Industrial & Military Use:** They enable hands-free operations and safety monitoring [3].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 8,
+          "supported_claims": 8,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Wearable operating systems enable interaction between users and devices through the following objectives and features:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2729.5852999995986,
+        "error": null
+      },
+      {
+        "id": "q024",
+        "set": "golden50",
+        "question": "What kind of sensor-data processing do wearable operating systems support?",
+        "answerable": true,
+        "golden": "They support real-time processing of sensor data.",
+        "config": "before",
+        "answer": "Wearable operating systems support the real-time processing of sensor data [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2652.26740000071,
+        "error": null
+      },
+      {
+        "id": "q025",
+        "set": "golden50",
+        "question": "What objective of wearable operating systems concerns resource management?",
+        "answerable": true,
+        "golden": "Providing efficient resource management in low-power devices.",
+        "config": "before",
+        "answer": "The objective of wearable operating systems that concerns resource management is to provide efficient resource management in low-power devices [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2473.6249999987194,
+        "error": null
+      },
+      {
+        "id": "q026",
+        "set": "golden50",
+        "question": "What objective concerns user interfaces?",
+        "answerable": true,
+        "golden": "Enabling user-friendly interfaces on small screens.",
+        "config": "before",
+        "answer": "The objectives concerning user interfaces in wearable device operating systems include:\n\n* To enable user-friendly interfaces on small screens [1][4].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The objectives concerning user interfaces in wearable device operating systems include:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2417.327099999966,
+        "error": null
+      },
+      {
+        "id": "q027",
+        "set": "golden50",
+        "question": "How do wearable operating systems support connectivity?",
+        "answerable": true,
+        "golden": "They aim to ensure connectivity with smartphones and cloud services.",
+        "config": "before",
+        "answer": "Wearable operating systems support connectivity by ensuring integration with smartphones and cloud services [1][3].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2302.7720999998564,
+        "error": null
+      },
+      {
+        "id": "q028",
+        "set": "golden50",
+        "question": "What health-related capabilities are mentioned as objectives?",
+        "answerable": true,
+        "golden": "Health monitoring and activity tracking.",
+        "config": "before",
+        "answer": "The health-related capabilities mentioned as objectives are:\n* Health monitoring and activity tracking [1]\n* Heart rate tracking [1]\n* Sleep monitoring [1]\n* Blood oxygen level detection [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 5,
+          "supported_claims": 5,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The health-related capabilities mentioned as objectives are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2593.2021999979042,
+        "error": null
+      },
+      {
+        "id": "q029",
+        "set": "golden50",
+        "question": "What privacy-related objective is listed?",
+        "answerable": true,
+        "golden": "Maintaining security and privacy of user data.",
+        "config": "before",
+        "answer": "Based on the provided documents, the privacy-related objective listed is:\n\n* To familiarize various Basic Data Privacy Concepts [3].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Based on the provided documents, the privacy-related objective listed is:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2714.4723999990674,
+        "error": null
+      },
+      {
+        "id": "q030",
+        "set": "golden50",
+        "question": "What healthcare-monitoring applications are listed?",
+        "answerable": true,
+        "golden": "Heart rate tracking, sleep monitoring, and blood oxygen level detection.",
+        "config": "before",
+        "answer": "The healthcare-monitoring applications listed are:\n- Heart rate tracking [1]\n- Sleep monitoring [1]\n- Blood oxygen level detection [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The healthcare-monitoring applications listed are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2638.2978999972693,
+        "error": null
+      },
+      {
+        "id": "q031",
+        "set": "golden50",
+        "question": "What fitness-tracking applications are listed?",
+        "answerable": true,
+        "golden": "Step counting, calories burned, and workout tracking.",
+        "config": "before",
+        "answer": "Based on the provided documents, the fitness-tracking applications and features listed include:\n\n* **Fitbit OS**: Focused on fitness and health monitoring [1][2].\n* **Garmin OS**: Used for sports and outdoor tracking [2].\n* **General Fitness Tracking Features**: Step counting, calories burned, and workout tracking [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Based on the provided documents, the fitness-tracking applications and features listed include:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2689.2851000011433,
+        "error": null
+      },
+      {
+        "id": "q032",
+        "set": "golden50",
+        "question": "What functions are included under Smart Notifications?",
+        "answerable": true,
+        "golden": "Calls, messages, and app alerts.",
+        "config": "before",
+        "answer": "The functions and features included under Smart Notifications are:\n\n* Real-time alert notifications for prediction results, system reminders, and user guidance for accurate data input [1].\n* Timely notifications for invalid or incomplete inputs [1].\n* Suggestions for improvements to achieve better prediction accuracy and guiding decision-making based on prediction outcomes [1].\n* Support for calls, messages, and app alerts in the context of wearable device applications [2].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 5,
+          "supported_claims": 5,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The functions and features included under Smart Notifications are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2691.3196000023163,
+        "error": null
+      },
+      {
+        "id": "q033",
+        "set": "golden50",
+        "question": "What navigation capability is listed?",
+        "answerable": true,
+        "golden": "GPS tracking and directions.",
+        "config": "before",
+        "answer": "The navigation capability listed is \"navigation\" under Interactive Design basics [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2488.773199998832,
+        "error": null
+      },
+      {
+        "id": "q034",
+        "set": "golden50",
+        "question": "Which wearable operating system is described as being used in smartwatches and supporting apps, notifications, and voice assistants?",
+        "answerable": true,
+        "golden": "Wear OS by Google.",
+        "config": "before",
+        "answer": "- **Wear OS (by Google)** \u2013 described as being used in smartwatches and supporting apps, notifications, and voice assistants. [1]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 3720.2947000005224,
+        "error": null
+      },
+      {
+        "id": "q035",
+        "set": "golden50",
+        "question": "Which wearable operating system is focused on fitness and health monitoring?",
+        "answerable": true,
+        "golden": "Fitbit OS.",
+        "config": "before",
+        "answer": "- **Fitbit OS** \u2013 described as \u201cFocused on fitness and health monitoring.\u201d\u30101\u3011\u30102\u3011",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Fitbit OS** \u2013 described as \u201cFocused on fitness and health monitoring.\u201d\u30101\u3011\u30102\u3011"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 3506.761799999367,
+        "error": null
+      },
+      {
+        "id": "q036",
+        "set": "golden50",
+        "question": "What topics are included in Unit I of Green Buildings?",
+        "answerable": true,
+        "golden": "Definition of green buildings and sustainable development, typical green-building features, increased CO2 trade, sustainable construction, environmental and resource concerns, the green building movement and obstacles, green building requirements, and perceived use of green buildings.",
+        "config": "before",
+        "answer": "Unit I of Green Buildings includes the following topics:\n\n* Definition of green buildings and sustainable development [1]\n* Typical features of green building [1]\n* Increased CO2 trade [1]\n* Sustainable construction [1]\n* Major environmental and resource concerns [1]\n* Green building movement and obstacles [1]\n* Green building requirements [1]\n* Perceived use of green building [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 9,
+          "supported_claims": 9,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Unit I of Green Buildings includes the following topics:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2554.303599998093,
+        "error": null
+      },
+      {
+        "id": "q037",
+        "set": "golden50",
+        "question": "Which green-building rating systems are listed in Unit II?",
+        "answerable": true,
+        "golden": "GRIHA, IGBC, and LEED.",
+        "config": "before",
+        "answer": "The green-building rating systems listed in Unit II are:\n\n* GRIHA [1]\n* IGBC [1]\n* LEED [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The green-building rating systems listed in Unit II are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2670.9506000006513,
+        "error": null
+      },
+      {
+        "id": "q038",
+        "set": "golden50",
+        "question": "What design approaches are included in the Green Building Process and Assessment unit?",
+        "answerable": true,
+        "golden": "Integrated design process, ecological design, and their merits and demerits are included.",
+        "config": "before",
+        "answer": "The Green Building Process and Assessment unit (Unit II) includes the following topics:\n\n* Conventional versus green building delivery systems [1]\n* Execution of green building process [1]\n* Integrated design process [1]\n* Ecological design [1]\n* Merits and demerits [1]\n* Historical perspective [1]\n* Green building rating systems: GRIHA, IGBC, and LEED, along with an overview of the criteria as per these rating systems [1]\n* International building assessment standards [1]\n* Building rating system and its future [1]\n* Case study of a green building [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 11,
+          "supported_claims": 11,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The Green Building Process and Assessment unit (Unit II) includes the following topics:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2624.73780000073,
+        "error": null
+      },
+      {
+        "id": "q039",
+        "set": "golden50",
+        "question": "What does Unit II include about building assessment in the Green Buildings course?",
+        "answerable": true,
+        "golden": "It includes green building rating systems, an overview of GRIHA, IGBC and LEED criteria, international building assessment standards, building rating systems and their future, and a green-building case study.",
+        "config": "before",
+        "answer": "Unit II covers the following topics related to building assessment in the Green Buildings course:\n\n* Green building rating systems, specifically GRIHA, IGBC, and LEED [1].\n* An overview of the criteria as per these rating systems [1].\n* International building assessment standards [1].\n* Building rating systems and their future [1].\n* A case study of a green building [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 6,
+          "supported_claims": 6,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Unit II covers the following topics related to building assessment in the Green Buildings course:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2620.651299999736,
+        "error": null
+      },
+      {
+        "id": "q040",
+        "set": "golden50",
+        "question": "What is the main theme of Unit III in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Sustainable landscaping, Energy and Atmosphere.",
+        "config": "before",
+        "answer": "The main theme of Unit III in the Green Buildings course covers the following topics:\n\n* Land and landscape approaches for green buildings [1]\n* Sustainable landscapes [1]\n* Enhancing ecosystems [1]\n* Storm water management [1]\n* Heat Island mitigation [1]\n* Building energy issues [1]\n* Building energy design strategies [1]\n* Building envelope [1]\n* Active mechanical systems [1]\n* Electrical power systems [1]\n* Innovative energy optimization strategies [1]\n* Smart buildings and energy management systems [1]\n* Ozone depleting chemicals in HVAC&R and fire suppression [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 0.786,
+          "claims": 14,
+          "supported_claims": 11,
+          "unsupported_claims": [
+            "Heat Island mitigation [1]",
+            "Active mechanical systems [1]",
+            "Electrical power systems [1]"
+          ],
+          "uncited_claims": [
+            "The main theme of Unit III in the Green Buildings course covers the following topics:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "medium"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2705.9536000015214,
+        "error": null
+      },
+      {
+        "id": "q041",
+        "set": "golden50",
+        "question": "What stormwater topic is included in Unit III in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Storm water management.",
+        "config": "before",
+        "answer": "The stormwater topic included in Unit III is storm water management [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2505.541800001083,
+        "error": null
+      },
+      {
+        "id": "q042",
+        "set": "golden50",
+        "question": "Which building-energy topics are listed in Unit III in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Building energy issues, building energy design strategies, building envelope, active mechanical systems, electrical power systems, and innovative energy optimization strategies.",
+        "config": "before",
+        "answer": "The building-energy topics listed in Unit III are:\n\n* Building energy issues [1]\n* Building energy design strategies [1]\n* Building envelope [1]\n* Active mechanical systems [1]\n* Electrical power systems [1]\n* Innovative energy optimization strategies [1]\n* Smart buildings and energy management systems [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 0.75,
+          "claims": 8,
+          "supported_claims": 6,
+          "unsupported_claims": [
+            "Active mechanical systems [1]",
+            "Electrical power systems [1]"
+          ],
+          "uncited_claims": [
+            "The building-energy topics listed in Unit III are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "medium"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2588.736000001518,
+        "error": null
+      },
+      {
+        "id": "q043",
+        "set": "golden50",
+        "question": "What smart-building topic is included in Unit III in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Smart buildings and energy management systems.",
+        "config": "before",
+        "answer": "The smart-building topic included in Unit III is \"Smart buildings and energy management systems\" [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2520.1849000004586,
+        "error": null
+      },
+      {
+        "id": "q044",
+        "set": "golden50",
+        "question": "What chemical-related topic is included in Unit III in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Ozone-depleting chemicals in HVAC&R and fire suppression.",
+        "config": "before",
+        "answer": "The chemical-related topic included in Unit III in the Green Buildings course is ozone depleting chemicals in HVAC&R and fire suppression [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2739.9779000006674,
+        "error": null
+      },
+      {
+        "id": "q045",
+        "set": "golden50",
+        "question": "What is the main focus of Unit IV in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Building Hydrologic System and Material Loops.",
+        "config": "before",
+        "answer": "The main focus of Unit IV in the Green Buildings course includes:\n\n* Energy policy act of 1992 [1]\n* High performance building hydrologic strategy [1]\n* High performance building water supply strategy [1]\n* High performance building waste water strategy [1]\n* Landscaping water efficiency [1]\n* Green building materials issues and priorities [1]\n* Difference between green buildings and green building materials [1]\n* Waste Management, covering the handling of construction waste materials, separation of household waste, and on-site and off-site organic waste management [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 9,
+          "supported_claims": 9,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The main focus of Unit IV in the Green Buildings course includes:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2931.4475000028324,
+        "error": null
+      },
+      {
+        "id": "q046",
+        "set": "golden50",
+        "question": "Which water strategies are listed in Unit IV in the Green Buildings course?",
+        "answerable": true,
+        "golden": "High-performance building water supply strategy, high-performance building wastewater strategy, and landscaping water efficiency.",
+        "config": "before",
+        "answer": "The water strategies listed in Unit IV of the Green Buildings course are:\n\n* High performance building water supply strategy [1]\n* High performance building waste water strategy [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 3,
+          "supported_claims": 3,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The water strategies listed in Unit IV of the Green Buildings course are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2676.122900000337,
+        "error": null
+      },
+      {
+        "id": "q047",
+        "set": "golden50",
+        "question": "Which waste-management topics are listed in Unit IV in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Waste management, handling construction waste materials, separation of household waste, and on-site and off-site organic waste management.",
+        "config": "before",
+        "answer": "The waste-management topics listed in Unit IV of the Green Buildings course are:\n\n* Waste Management [1]\n* Handling of construction waste materials [1]\n* Separation of household waste [1]\n* On-site and off-site organic waste management [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 5,
+          "supported_claims": 5,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The waste-management topics listed in Unit IV of the Green Buildings course are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2519.256299998233,
+        "error": null
+      },
+      {
+        "id": "q048",
+        "set": "golden50",
+        "question": "What is the main focus of Unit V in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Green Building Implementation.",
+        "config": "before",
+        "answer": "The main focus of Unit V in the Green Buildings course is Green Building Implementation, which includes the following topics:\n\n* Site protection planning [1]\n* Health and safety planning [1]\n* Construction and demolition waste management [1]\n* Reducing the footprint of construction operations [1]\n* Essentials of building commissioning [1]\n* Costs and benefits of building commissioning [1]\n* Case study for high performance green buildings [1]\n* The economics of green buildings [1]\n* Quantifying green building costs [1]\n* Future directions in green buildings [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 0.909,
+          "claims": 11,
+          "supported_claims": 10,
+          "unsupported_claims": [
+            "Essentials of building commissioning [1]"
+          ],
+          "uncited_claims": [
+            "The main focus of Unit V in the Green Buildings course is Green Building Implementation, which includes the following topics:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2807.127000000037,
+        "error": null
+      },
+      {
+        "id": "q049",
+        "set": "golden50",
+        "question": "What planning topics are included in Unit V in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Site protection planning and health and safety planning.",
+        "config": "before",
+        "answer": "Based on the Green Buildings course curriculum, the planning topics included in Unit V are:\n\n* Site protection planning [1]\n* Health and safety planning [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 3,
+          "supported_claims": 3,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Based on the Green Buildings course curriculum, the planning topics included in Unit V are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2445.580499999778,
+        "error": null
+      },
+      {
+        "id": "q050",
+        "set": "golden50",
+        "question": "What future-oriented topics are included in Unit V in the Green Buildings course?",
+        "answerable": true,
+        "golden": "The economics of green buildings, quantifying green building costs, and future directions in green buildings.",
+        "config": "before",
+        "answer": "The future-oriented topic included in Unit V is:\n\n* Future directions in green buildings [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The future-oriented topic included in Unit V is:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2661.185699998896,
+        "error": null
+      },
+      {
+        "id": "h01",
+        "set": "heldout20",
+        "question": "What programming libraries or frameworks are specified for the prediction model in the House Price Predictor documentation?",
+        "answerable": true,
+        "golden": "Scikit-learn and Python.",
+        "config": "before",
+        "answer": "The programming library specified for the prediction model is Scikit-learn, which is used for regression-based decision-making, model optimization, and supervised learning algorithms [2][5].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2547.0558000015444,
+        "error": null
+      },
+      {
+        "id": "h02",
+        "set": "heldout20",
+        "question": "What is the targeted response time for generating predictions in the House Price Predictor system?",
+        "answerable": true,
+        "golden": "Within milliseconds to seconds.",
+        "config": "before",
+        "answer": "The system must process user input and generate predictions within milliseconds to seconds [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2425.354700000753,
+        "error": null
+      },
+      {
+        "id": "h03",
+        "set": "heldout20",
+        "question": "What types of properties are evaluated by the House Price Predictor AI system?",
+        "answerable": true,
+        "golden": "Residential and commercial properties.",
+        "config": "before",
+        "answer": "The House Price Predictor AI system evaluates residential and commercial properties [2].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2591.9678999998723,
+        "error": null
+      },
+      {
+        "id": "h04",
+        "set": "heldout20",
+        "question": "What two hardware constraints are Wearable Device Operating Systems optimized for according to the presentation?",
+        "answerable": true,
+        "golden": "Low power consumption and small screens.",
+        "config": "before",
+        "answer": "According to the presentation, Wearable Device Operating Systems are optimized for the following constraints related to compact and power-limited environments:\n\n* Low-power devices (requiring efficient resource management) [1]\n* Small screens (requiring user-friendly interfaces) [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 3,
+          "supported_claims": 3,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "According to the presentation, Wearable Device Operating Systems are optimized for the following constraints related to compact and power-limited environments:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3801.662900001247,
+        "error": null
+      },
+      {
+        "id": "h05",
+        "set": "heldout20",
+        "question": "What wireless connectivity methods are listed in the Wearable Operating Systems slides?",
+        "answerable": true,
+        "golden": "Bluetooth, Wi-Fi, and Cellular connectivity.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 3966.9440999969083,
+        "error": null
+      },
+      {
+        "id": "h06",
+        "set": "heldout20",
+        "question": "Which specific wearable operating system is mentioned as supporting Google Assistant?",
+        "answerable": true,
+        "golden": "Wear OS by Google.",
+        "config": "before",
+        "answer": "Wear OS (by Google) is mentioned as supporting voice assistants [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2403.719699999783,
+        "error": null
+      },
+      {
+        "id": "h07",
+        "set": "heldout20",
+        "question": "What is the exact course code for Green Buildings in the syllabus?",
+        "answerable": true,
+        "golden": "20CE32071.",
+        "config": "before",
+        "answer": "The exact course code for Green Buildings is 20CE32071 [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2423.510399999941,
+        "error": null
+      },
+      {
+        "id": "h08",
+        "set": "heldout20",
+        "question": "What Act of 1992 is referenced in Unit IV of the Green Buildings course?",
+        "answerable": true,
+        "golden": "Energy Policy Act of 1992.",
+        "config": "before",
+        "answer": "The Energy policy act of 1992 is referenced in Unit IV of the Green Buildings course [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2536.5756999999576,
+        "error": null
+      },
+      {
+        "id": "h09",
+        "set": "heldout20",
+        "question": "Which rating systems are studied in Unit II of the Green Buildings course?",
+        "answerable": true,
+        "golden": "GRIHA, IGBC, and LEED.",
+        "config": "before",
+        "answer": "The rating systems studied in Unit II of the Green Buildings course are:\n\n* GRIHA [1]\n* IGBC [1]\n* LEED [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The rating systems studied in Unit II of the Green Buildings course are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2656.662500001403,
+        "error": null
+      },
+      {
+        "id": "h10",
+        "set": "heldout20",
+        "question": "What commissioning topics are listed in Unit V of the Green Buildings course?",
+        "answerable": true,
+        "golden": "Essentials of building commissioning and costs and benefits of building commissioning.",
+        "config": "before",
+        "answer": "The commissioning topics listed in Unit V of the Green Buildings course are:\n\n* Essentials of building commissioning [1]\n* Costs and benefits of building commissioning [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 0.667,
+          "claims": 3,
+          "supported_claims": 2,
+          "unsupported_claims": [
+            "Essentials of building commissioning [1]"
+          ],
+          "uncited_claims": [
+            "The commissioning topics listed in Unit V of the Green Buildings course are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "medium"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2446.631399998296,
+        "error": null
+      },
+      {
+        "id": "u01",
+        "set": "heldout20",
+        "question": "What hyperparameter settings are recommended for the XGBoost model in the House Price Predictor documentation?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: XGBoost is not mentioned in the documentation.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2552.767400000448,
+        "error": null
+      },
+      {
+        "id": "u02",
+        "set": "heldout20",
+        "question": "What is the monthly subscription pricing for accessing the House Price Predictor API?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Subscription pricing is not specified in the documentation.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2396.480999999767,
+        "error": null
+      },
+      {
+        "id": "u03",
+        "set": "heldout20",
+        "question": "What minimum battery capacity in milliampere-hours (mAh) is required for Wear OS devices?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Battery mAh capacity is not mentioned in the slides.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2382.638400002179,
+        "error": null
+      },
+      {
+        "id": "u04",
+        "set": "heldout20",
+        "question": "How does the Wearable OS kernel handle virtual memory paging and swap space on embedded flash?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Kernel virtual memory paging is not discussed in the presentation.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2478.0645000028017,
+        "error": null
+      },
+      {
+        "id": "u05",
+        "set": "heldout20",
+        "question": "What minimum letter grade and percentage of class attendance are required to pass Green Buildings?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Grading cutoffs and attendance rules are not in the syllabus excerpt.",
+        "config": "before",
+        "answer": "To pass a course, a student is required to secure a minimum letter grade of \u2018C\u2019 (which corresponds to 40% or above in the sum total of CIE and SEE taken together) [1][4]. \n\nTo be eligible to appear for semester end examinations (including all courses for that semester), a student must acquire a minimum of 75% attendance in aggregate, though shortage of attendance up to 10% (65% and above) may be condoned on valid grounds [3].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3062.014699997235,
+        "error": null
+      },
+      {
+        "id": "u06",
+        "set": "heldout20",
+        "question": "Who is listed as the course instructor and what are their weekly office hours for Green Buildings?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Instructor names and office hours are not provided in the document.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2828.047200000583,
+        "error": null
+      },
+      {
+        "id": "u07",
+        "set": "heldout20",
+        "question": "What quantum annealing algorithms are used to optimize property valuation in the predictor system?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Quantum computing is not part of the project documentation.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3459.691699998075,
+        "error": null
+      },
+      {
+        "id": "u08",
+        "set": "heldout20",
+        "question": "What is the maximum payload weight rating for robotic exoskeleton wearable operating systems?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Exoskeleton payload ratings are not in the slides.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3548.620999998093,
+        "error": null
+      },
+      {
+        "id": "u09",
+        "set": "heldout20",
+        "question": "What technical specifications for hydraulic seismic dampers are required in Unit I of Green Buildings?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Hydraulic seismic dampers are not covered in the Green Buildings syllabus.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2516.6002999976627,
+        "error": null
+      },
+      {
+        "id": "u10",
+        "set": "heldout20",
+        "question": "How does the House Price Predictor smart contract handle escrow payments on the Ethereum blockchain?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Ethereum and blockchain smart contracts are not mentioned in the documentation.",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2451.664099997288,
+        "error": null
+      },
+      {
+        "id": "hn01",
+        "set": "nearmiss10",
+        "question": "What are the specific topics and laboratory experiments listed in Unit VI of the Green Buildings course (20CE32071)?",
+        "answerable": false,
+        "golden": "",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2924.418099999457,
+        "error": null
+      },
+      {
+        "id": "hn02",
+        "set": "nearmiss10",
+        "question": "What are the topics covered in Unit V of the 20CS12001 Programming For Problem Solving-Ii course syllabus?",
+        "answerable": false,
+        "golden": "",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2515.6457999983104,
+        "error": null
+      },
+      {
+        "id": "hn03",
+        "set": "nearmiss10",
+        "question": "According to the Green Buildings course (20CE32071) syllabus, which textbook authored by Tanmoy Som is recommended for building envelope design?",
+        "answerable": false,
+        "golden": "",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2597.3978000001807,
+        "error": null
+      },
+      {
+        "id": "hn04",
+        "set": "nearmiss10",
+        "question": "What is the minimum passing attendance percentage required specifically in Unit IV of 20EE12001 Basic Electrical Engineering?",
+        "answerable": false,
+        "golden": "",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2998.259299998608,
+        "error": null
+      },
+      {
+        "id": "hn05",
+        "set": "nearmiss10",
+        "question": "In the House Price Predictor documentation, what criterion parameter (gini impurity versus log_loss) is configured for the Decision Tree regressor?",
+        "answerable": false,
+        "golden": "",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2760.117800000444,
+        "error": null
+      },
+      {
+        "id": "hn06",
+        "set": "nearmiss10",
+        "question": "What numerical learning rate and gradient clipping threshold are specified for the training pipeline in the House Price Predictor documentation?",
+        "answerable": false,
+        "golden": "",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 4029.7400999988895,
+        "error": null
+      },
+      {
+        "id": "hn07",
+        "set": "nearmiss10",
+        "question": "What is the maximum tree depth (max_depth) hyperparameter configured to prevent overfitting in the Decision Tree price prediction model?",
+        "answerable": false,
+        "golden": "",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2592.924900000071,
+        "error": null
+      },
+      {
+        "id": "hn08",
+        "set": "nearmiss10",
+        "question": "In the Wearable Device Operating Systems presentation, what specific Linux kernel version (such as 5.15 or 6.1 LTS) is stated as the minimum requirement for Wear OS?",
+        "answerable": false,
+        "golden": "",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2816.66309999855,
+        "error": null
+      },
+      {
+        "id": "hn09",
+        "set": "nearmiss10",
+        "question": "According to the Wearable Device Operating Systems slides, what round display pixel resolution (e.g., 454x454) is required for smartwatch UI rendering?",
+        "answerable": false,
+        "golden": "",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2697.3485999988043,
+        "error": null
+      },
+      {
+        "id": "hn10",
+        "set": "nearmiss10",
+        "question": "In the Wearable Device Operating Systems presentation, what task scheduling latency benchmark in microseconds is reported for the real-time embedded kernel?",
+        "answerable": false,
+        "golden": "",
+        "config": "before",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2603.680500000337,
         "error": null
       }
     ],
@@ -115,30 +2662,28 @@
         "answerable": true,
         "golden": "It is designed to estimate residential and commercial property prices using machine learning and data-driven techniques.",
         "config": "after",
-        "answer": "The House\u202fPrice\u202fPredictor\u202fAI is designed to estimate residential and commercial property prices accurately by using automated predictive analytics and machine\u2011learning models, providing instant, data\u2011driven price predictions for users. [3][1]",
-        "model": "openai/gpt-oss-20b",
+        "answer": "The main purpose of the House Price Predictor AI system is to estimate residential and commercial property prices with high accuracy by transitioning from traditional estimation methods to automated predictive analytics [1][3]. It aims to eliminate guesswork and manual estimation, democratizing access to reliable, professional-grade real estate valuation through an intelligent, data-driven platform that combines advanced machine learning with human-centered design [3][5].",
+        "model": "gemini-3.5-flash-lite",
         "gate": "answer",
         "verification": {
           "refusal": false,
           "support_score": 1.0,
-          "claims": 1,
-          "supported_claims": 1,
+          "claims": 2,
+          "supported_claims": 2,
           "unsupported_claims": [],
-          "uncited_claims": [
-            "The House\u202fPrice\u202fPredictor\u202fAI is designed to estimate residential and commercial property prices accurately by using automated predictive analytics and machine\u2011learning models, providing instant, data\u2011"
-          ],
+          "uncited_claims": [],
           "invalid_citations": [],
           "unsupported_numbers": [],
           "confidence": "high"
         },
         "trace": [
           {
-            "provider": "groq",
-            "model": "openai/gpt-oss-20b",
+            "provider": "gemini",
+            "key_slot": 1,
             "ok": true
           }
         ],
-        "latency_ms": 1941.678299997875,
+        "latency_ms": 2520.211900002323,
         "error": null
       },
       {
@@ -148,7 +2693,332 @@
         "answerable": true,
         "golden": "Users can provide details such as location, area, number of rooms, and amenities.",
         "config": "after",
-        "answer": "Users can provide the following property details to receive price predictions: location, area, number of rooms, amenities, and infrastructure. [1][3][5]",
+        "answer": "Users can provide property details such as location, area, number of rooms, and amenities to receive price predictions [1][5].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2449.673700000858,
+        "error": null
+      },
+      {
+        "id": "q003",
+        "set": "golden50",
+        "question": "What kind of machine learning models are used to identify patterns in historical housing data?",
+        "answerable": true,
+        "golden": "The system uses regression-based machine learning models.",
+        "config": "after",
+        "answer": "The system utilizes regression-based machine learning models to identify patterns in historical housing data [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2206.68360000127,
+        "error": null
+      },
+      {
+        "id": "q004",
+        "set": "golden50",
+        "question": "Which factors are identified as affecting property valuation?",
+        "answerable": true,
+        "golden": "Location demand, property size, and infrastructure are identified as factors affecting property valuation.",
+        "config": "after",
+        "answer": "The factors identified as affecting property valuation include:\n\n* Location demand and location value [1][3]\n* Property size [1]\n* Infrastructure and neighborhood development [1][3][5]\n* Nearby facilities and transportation [5]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 5,
+          "supported_claims": 5,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The factors identified as affecting property valuation include:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3114.5318999988376,
+        "error": null
+      },
+      {
+        "id": "q005",
+        "set": "golden50",
+        "question": "What does automated prediction logic help reduce?",
+        "answerable": true,
+        "golden": "It helps reduce human bias and inconsistencies.",
+        "config": "after",
+        "answer": "Automated prediction logic minimizes human bias and inconsistencies [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2657.2405000006256,
+        "error": null
+      },
+      {
+        "id": "q006",
+        "set": "golden50",
+        "question": "What three major real-estate problems does the House Price Predictor AI address?",
+        "answerable": true,
+        "golden": "It addresses pricing inefficiency, decision uncertainty, and financial risk.",
+        "config": "after",
+        "answer": "The House Price Predictor AI addresses the following three fundamental problems in real estate:\n\n* **Pricing Inefficiency:** Many users lack access to accurate valuation tools, and the solution provides reliable predictions through an accessible platform [1].\n* **Decision Uncertainty:** Buyers and sellers struggle with price negotiation, which data-driven predictions overcome by reducing uncertainty and improving confidence [1].\n* **Financial Risk:** Incorrect pricing leads to major financial losses, which is mitigated by improved valuation accuracy that minimizes risk and maximizes returns [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The House Price Predictor AI addresses the following three fundamental problems in real estate:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2708.599500001583,
+        "error": null
+      },
+      {
+        "id": "q007",
+        "set": "golden50",
+        "question": "What is the feature-priority order in the machine learning prediction engine?",
+        "answerable": true,
+        "golden": "Location is Priority 1, Area is Priority 2, and Amenities are secondary factors.",
+        "config": "after",
+        "answer": "The feature-priority order in the machine learning prediction engine is:\n\n* Location (Priority 1) [1]\n* Area (Priority 2) [1]\n* Amenities (Secondary factors) [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The feature-priority order in the machine learning prediction engine is:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2675.910500001919,
+        "error": null
+      },
+      {
+        "id": "q008",
+        "set": "golden50",
+        "question": "Which machine learning algorithms are explicitly named in the project scope?",
+        "answerable": true,
+        "golden": "Linear Regression and Decision Tree.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          },
+          {
+            "retry": "second_look"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 4291.477099999611,
+        "error": null
+      },
+      {
+        "id": "q009",
+        "set": "golden50",
+        "question": "What does the Prediction Dashboard provide?",
+        "answerable": true,
+        "golden": "It provides a real-time display of estimated property prices.",
+        "config": "after",
+        "answer": "The Prediction Dashboard provides a real-time display of estimated property prices [2].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2364.8322000008193,
+        "error": null
+      },
+      {
+        "id": "q010",
+        "set": "golden50",
+        "question": "What does the Data Visualization Module provide?",
+        "answerable": true,
+        "golden": "It provides graphical representations of trends and feature impact.",
+        "config": "after",
+        "answer": "The Data Visualization Module provides a graphical representation of trends and feature impact [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2331.3692999981868,
+        "error": null
+      },
+      {
+        "id": "q011",
+        "set": "golden50",
+        "question": "What tasks are handled by the Data Processing and Analytics Module?",
+        "answerable": true,
+        "golden": "It handles dataset cleaning, preprocessing, feature selection, and model evaluation.",
+        "config": "after",
+        "answer": "The Data Processing and Analytics Module handles dataset cleaning, preprocessing, feature selection, and model evaluation [1]. Its functional features include:\n* **Prediction Engine**: Provides instant house price estimation based on user input [1].\n* **Insight Generator**: Displays how different factors influence pricing outcomes [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Its functional features include:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2626.4736999983143,
+        "error": null
+      },
+      {
+        "id": "q012",
+        "set": "golden50",
+        "question": "What does the Insight Generator display?",
+        "answerable": true,
+        "golden": "It displays how different factors influence pricing outcomes.",
+        "config": "after",
+        "answer": "Insight Generator displays how different factors influence pricing outcomes. [1]",
         "model": "openai/gpt-oss-20b",
         "gate": "answer",
         "verification": {
@@ -157,8 +3027,51 @@
           "claims": 1,
           "supported_claims": 1,
           "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 3419.0142000006745,
+        "error": null
+      },
+      {
+        "id": "q013",
+        "set": "golden50",
+        "question": "What is required for secure access to the prediction system?",
+        "answerable": true,
+        "golden": "Users and administrators must authenticate using login credentials.",
+        "config": "after",
+        "answer": "Secure access to the prediction system requires a secure login module that authenticates users with valid credentials before granting entry, thereby controlling who can use the system and protecting sensitive input data and prediction results. This module also supports role\u2011based access control for users and administrators. [2][3]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
           "uncited_claims": [
-            "Users can provide the following property details to receive price predictions: location, area, number of rooms, amenities, and infrastructure."
+            "Secure access to the prediction system requires a secure login module that authenticates users with valid credentials before granting entry, thereby controlling who can use the system and protecting s"
           ],
           "invalid_citations": [],
           "unsupported_numbers": [],
@@ -166,12 +3079,2233 @@
         },
         "trace": [
           {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
             "provider": "groq",
             "model": "openai/gpt-oss-20b",
             "ok": true
           }
         ],
-        "latency_ms": 2044.2380999993475,
+        "latency_ms": 3436.1236000004283,
+        "error": null
+      },
+      {
+        "id": "q014",
+        "set": "golden50",
+        "question": "What does input validation check?",
+        "answerable": true,
+        "golden": "It checks that input values such as area, location, and rooms are within valid ranges.",
+        "config": "after",
+        "answer": "Input validation checks that all user\u2011supplied values are within the expected, valid ranges and that the inputs are not invalid or malicious, thereby preventing incorrect predictions or system performance issues. [1][2]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 3899.2141999988235,
+        "error": null
+      },
+      {
+        "id": "q015",
+        "set": "golden50",
+        "question": "Which algorithms are used in the prediction model according to the functional requirements?",
+        "answerable": true,
+        "golden": "Linear Regression and Decision Tree, implemented via Scikit-learn.",
+        "config": "after",
+        "answer": "The prediction model uses machine learning algorithms implemented via Scikit-learn, specifically Linear Regression and Decision Tree models [2][3][5].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2543.815299999551,
+        "error": null
+      },
+      {
+        "id": "q016",
+        "set": "golden50",
+        "question": "What graphical analyses are listed for the analytics dashboard?",
+        "answerable": true,
+        "golden": "Price trends, feature correlations, and distribution plots.",
+        "config": "after",
+        "answer": "The analytics dashboard includes graphical analyses such as price trends, feature correlations, and distribution plots [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2442.7773999996134,
+        "error": null
+      },
+      {
+        "id": "q017",
+        "set": "golden50",
+        "question": "What prediction-speed requirement is specified?",
+        "answerable": true,
+        "golden": "The system should process user input and generate predictions within milliseconds to seconds.",
+        "config": "after",
+        "answer": "The system must process user input and generate predictions within milliseconds to seconds [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2432.726499999262,
+        "error": null
+      },
+      {
+        "id": "q018",
+        "set": "golden50",
+        "question": "What availability target is specified for the system?",
+        "answerable": true,
+        "golden": "High availability of 99% or more.",
+        "config": "after",
+        "answer": "An uptime availability target of 99%+ is specified to ensure continuous access for users [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2598.161899997649,
+        "error": null
+      },
+      {
+        "id": "q019",
+        "set": "golden50",
+        "question": "What should happen when invalid input or missing data is encountered?",
+        "answerable": true,
+        "golden": "The system should prompt users with appropriate messages.",
+        "config": "after",
+        "answer": "When invalid input or missing data is encountered, the system should prompt users with appropriate messages [1]. Additionally, the smart notification system provides timely notifications for invalid or incomplete inputs and suggests improvements for better prediction accuracy [3].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2739.2421000004106,
+        "error": null
+      },
+      {
+        "id": "q020",
+        "set": "golden50",
+        "question": "What are the main technical components listed in the project scope?",
+        "answerable": true,
+        "golden": "The machine learning prediction engine, the user and system interface, and the data processing and analytics module.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          },
+          {
+            "retry": "second_look"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3982.2730000014417,
+        "error": null
+      },
+      {
+        "id": "q021",
+        "set": "golden50",
+        "question": "What are Wearable Device Operating Systems designed for?",
+        "answerable": true,
+        "golden": "They are specialized operating systems designed for wearable technology such as smartwatches, fitness bands, and smart glasses.",
+        "config": "after",
+        "answer": "Wearable Device Operating Systems are designed for the following objectives and functions:\n* To provide efficient resource management in low-power devices [2]\n* To support real-time processing of sensor data [2]\n* To enable user-friendly interfaces on small screens [2][3]\n* To ensure connectivity with smartphones and cloud services [2][3]\n* To enhance health monitoring and activity tracking [3]\n* To maintain security and privacy of user data [3]\n\nAdditionally, they provide efficient performance in compact and power-limited environments [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 8,
+          "supported_claims": 8,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Wearable Device Operating Systems are designed for the following objectives and functions:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2886.088600000221,
+        "error": null
+      },
+      {
+        "id": "q022",
+        "set": "golden50",
+        "question": "What three characteristics are wearable operating systems optimized for?",
+        "answerable": true,
+        "golden": "Low power consumption, small screen interfaces, and real-time data processing.",
+        "config": "after",
+        "answer": "Wearable operating systems are optimized for the following characteristics:\n- Efficient resource management in low-power devices [2]\n- Real-time processing of sensor data [2]\n- User-friendly interfaces on small screens [2]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Wearable operating systems are optimized for the following characteristics:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2799.789199998486,
+        "error": null
+      },
+      {
+        "id": "q023",
+        "set": "golden50",
+        "question": "How do wearable operating systems enable interaction between users and devices?",
+        "answerable": true,
+        "golden": "Through sensors and connectivity features.",
+        "config": "after",
+        "answer": "Wearable operating systems enable interaction between users and devices by providing user-friendly interfaces on small screens, supporting real-time processing of sensor data, and ensuring connectivity with smartphones and cloud services [1][3].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2580.917999999656,
+        "error": null
+      },
+      {
+        "id": "q024",
+        "set": "golden50",
+        "question": "What kind of sensor-data processing do wearable operating systems support?",
+        "answerable": true,
+        "golden": "They support real-time processing of sensor data.",
+        "config": "after",
+        "answer": "Wearable operating systems support real-time processing of sensor data [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2644.089299999905,
+        "error": null
+      },
+      {
+        "id": "q025",
+        "set": "golden50",
+        "question": "What objective of wearable operating systems concerns resource management?",
+        "answerable": true,
+        "golden": "Providing efficient resource management in low-power devices.",
+        "config": "after",
+        "answer": "The objective of wearable operating systems concerning resource management is to provide efficient resource management in low-power devices [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2647.6060999993933,
+        "error": null
+      },
+      {
+        "id": "q026",
+        "set": "golden50",
+        "question": "What objective concerns user interfaces?",
+        "answerable": true,
+        "golden": "Enabling user-friendly interfaces on small screens.",
+        "config": "after",
+        "answer": "The objectives concerning user interfaces are:\n* To enable user-friendly interfaces on small screens [1][4]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The objectives concerning user interfaces are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2381.939599999896,
+        "error": null
+      },
+      {
+        "id": "q027",
+        "set": "golden50",
+        "question": "How do wearable operating systems support connectivity?",
+        "answerable": true,
+        "golden": "They aim to ensure connectivity with smartphones and cloud services.",
+        "config": "after",
+        "answer": "Wearable operating systems ensure connectivity with smartphones and cloud services [1][3].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2675.06819999835,
+        "error": null
+      },
+      {
+        "id": "q028",
+        "set": "golden50",
+        "question": "What health-related capabilities are mentioned as objectives?",
+        "answerable": true,
+        "golden": "Health monitoring and activity tracking.",
+        "config": "after",
+        "answer": "The objectives mentioning health-related capabilities are:\n* To enhance health monitoring and activity tracking [1]\n* Real Time Application in Healthcare Monitoring [1]\n* Heart rate tracking [1]\n* Sleep monitoring [1]\n* Blood oxygen level detection [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 6,
+          "supported_claims": 6,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The objectives mentioning health-related capabilities are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2613.113900002645,
+        "error": null
+      },
+      {
+        "id": "q029",
+        "set": "golden50",
+        "question": "What privacy-related objective is listed?",
+        "answerable": true,
+        "golden": "Maintaining security and privacy of user data.",
+        "config": "after",
+        "answer": "The privacy-related objective listed is to familiarize various Basic Data Privacy Concepts [3].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2556.859299998905,
+        "error": null
+      },
+      {
+        "id": "q030",
+        "set": "golden50",
+        "question": "What healthcare-monitoring applications are listed?",
+        "answerable": true,
+        "golden": "Heart rate tracking, sleep monitoring, and blood oxygen level detection.",
+        "config": "after",
+        "answer": "Healthcare monitoring applications listed include:\n* Heart rate tracking [1]\n* Sleep monitoring [1]\n* Blood oxygen level detection [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Healthcare monitoring applications listed include:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2489.857900000061,
+        "error": null
+      },
+      {
+        "id": "q031",
+        "set": "golden50",
+        "question": "What fitness-tracking applications are listed?",
+        "answerable": true,
+        "golden": "Step counting, calories burned, and workout tracking.",
+        "config": "after",
+        "answer": "Step counting, calories burned, and workout tracking are listed under fitness tracking applications [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2367.825500001345,
+        "error": null
+      },
+      {
+        "id": "q032",
+        "set": "golden50",
+        "question": "What functions are included under Smart Notifications?",
+        "answerable": true,
+        "golden": "Calls, messages, and app alerts.",
+        "config": "after",
+        "answer": "Smart Notifications provide the following functions:  \n\n- **Calls, messages, and app alerts** \u2013 deliver standard communication notifications on the device.\u202f[2]  \n- **Real\u2011time alert notifications for prediction results** \u2013 inform users immediately when a prediction is generated.\u202f[1]  \n- **System reminders** \u2013 prompt users about upcoming tasks or deadlines.\u202f[1]  \n- **User guidance for accurate data input** \u2013 offer instructions to help users enter correct information.\u202f[1]  \n- **Notifications for invalid or incomplete inputs** \u2013 alert users when data is missing or incorrect.\u202f[1]  \n- **Suggestions for improvements to enhance prediction accuracy** \u2013 recommend changes that could increase the reliability of predictions.\u202f[1]  \n- **Guidance for decision\u2011making based on prediction outcomes** \u2013 help users interpret results and decide on next steps.\u202f[1]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 8,
+          "supported_claims": 8,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Smart Notifications provide the following functions:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 3789.67140000168,
+        "error": null
+      },
+      {
+        "id": "q033",
+        "set": "golden50",
+        "question": "What navigation capability is listed?",
+        "answerable": true,
+        "golden": "GPS tracking and directions.",
+        "config": "after",
+        "answer": "Navigation. [1]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 0.0,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "low"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 3772.4564999989525,
+        "error": null
+      },
+      {
+        "id": "q034",
+        "set": "golden50",
+        "question": "Which wearable operating system is described as being used in smartwatches and supporting apps, notifications, and voice assistants?",
+        "answerable": true,
+        "golden": "Wear OS by Google.",
+        "config": "after",
+        "answer": "Wear OS (by Google) is described as being used in smartwatches and supporting apps, notifications, and voice assistants [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2383.7502999995195,
+        "error": null
+      },
+      {
+        "id": "q035",
+        "set": "golden50",
+        "question": "Which wearable operating system is focused on fitness and health monitoring?",
+        "answerable": true,
+        "golden": "Fitbit OS.",
+        "config": "after",
+        "answer": "Fitbit OS is focused on fitness and health monitoring [1][2].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2736.0257000000274,
+        "error": null
+      },
+      {
+        "id": "q036",
+        "set": "golden50",
+        "question": "What topics are included in Unit I of Green Buildings?",
+        "answerable": true,
+        "golden": "Definition of green buildings and sustainable development, typical green-building features, increased CO2 trade, sustainable construction, environmental and resource concerns, the green building movement and obstacles, green building requirements, and perceived use of green buildings.",
+        "config": "after",
+        "answer": "Unit I of Green Buildings includes the following topics:\n- Definition of green buildings and sustainable development [1]\n- Typical features of green building [1]\n- Increased CO2 trade [1]\n- Sustainable construction [1]\n- Major environmental and resource concerns [1]\n- Green building movement and obstacles [1]\n- Green building requirements [1]\n- Perceived use of green building [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 9,
+          "supported_claims": 9,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Unit I of Green Buildings includes the following topics:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2780.6197999998403,
+        "error": null
+      },
+      {
+        "id": "q037",
+        "set": "golden50",
+        "question": "Which green-building rating systems are listed in Unit II?",
+        "answerable": true,
+        "golden": "GRIHA, IGBC, and LEED.",
+        "config": "after",
+        "answer": "The green-building rating systems listed in Unit II are GRIHA, IGBC, and LEED [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2636.5396000001056,
+        "error": null
+      },
+      {
+        "id": "q038",
+        "set": "golden50",
+        "question": "What design approaches are included in the Green Building Process and Assessment unit?",
+        "answerable": true,
+        "golden": "Integrated design process, ecological design, and their merits and demerits are included.",
+        "config": "after",
+        "answer": "The design approaches included in the unit covering the green building process and assessment are the integrated design process and ecological design [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2278.235500001756,
+        "error": null
+      },
+      {
+        "id": "q039",
+        "set": "golden50",
+        "question": "What does Unit II include about building assessment in the Green Buildings course?",
+        "answerable": true,
+        "golden": "It includes green building rating systems, an overview of GRIHA, IGBC and LEED criteria, international building assessment standards, building rating systems and their future, and a green-building case study.",
+        "config": "after",
+        "answer": "Unit II of the Green Buildings course includes the following topics regarding building assessment:\n* Green building rating systems, specifically GRIHA, IGBC, and LEED, along with an overview of the criteria as per these rating systems [1].\n* International building assessment standards [1].\n* The building rating system and its future [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Unit II of the Green Buildings course includes the following topics regarding building assessment:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2485.1365000031365,
+        "error": null
+      },
+      {
+        "id": "q040",
+        "set": "golden50",
+        "question": "What is the main theme of Unit III in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Sustainable landscaping, Energy and Atmosphere.",
+        "config": "after",
+        "answer": "The main theme of Unit III in the Green Buildings course is sustainable landscaping, energy, and atmosphere [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2412.817799999175,
+        "error": null
+      },
+      {
+        "id": "q041",
+        "set": "golden50",
+        "question": "What stormwater topic is included in Unit III in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Storm water management.",
+        "config": "after",
+        "answer": "Storm water management is included in Unit III in the Green Buildings course [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2446.2404000005336,
+        "error": null
+      },
+      {
+        "id": "q042",
+        "set": "golden50",
+        "question": "Which building-energy topics are listed in Unit III in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Building energy issues, building energy design strategies, building envelope, active mechanical systems, electrical power systems, and innovative energy optimization strategies.",
+        "config": "after",
+        "answer": "The building-energy topics listed in Unit III are:\n* Building energy issues [1]\n* Building energy design strategies [1]\n* Building envelope [1]\n* Active mechanical systems [1]\n* Electrical power systems [1]\n* Innovative energy optimization strategies [1]\n* Smart buildings and energy management systems [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 0.75,
+          "claims": 8,
+          "supported_claims": 6,
+          "unsupported_claims": [
+            "Active mechanical systems [1]",
+            "Electrical power systems [1]"
+          ],
+          "uncited_claims": [
+            "The building-energy topics listed in Unit III are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "medium"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2623.8681000031647,
+        "error": null
+      },
+      {
+        "id": "q043",
+        "set": "golden50",
+        "question": "What smart-building topic is included in Unit III in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Smart buildings and energy management systems.",
+        "config": "after",
+        "answer": "Smart buildings and energy management systems are included in Unit III of the Green Buildings course [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2548.121700001502,
+        "error": null
+      },
+      {
+        "id": "q044",
+        "set": "golden50",
+        "question": "What chemical-related topic is included in Unit III in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Ozone-depleting chemicals in HVAC&R and fire suppression.",
+        "config": "after",
+        "answer": "The chemical-related topic included in Unit III is ozone depleting chemicals in HVAC&R and fire suppression [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2474.166399999376,
+        "error": null
+      },
+      {
+        "id": "q045",
+        "set": "golden50",
+        "question": "What is the main focus of Unit IV in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Building Hydrologic System and Material Loops.",
+        "config": "after",
+        "answer": "The main focus of Unit IV in the Green Buildings course is Building Hydrologic System and Material Loops [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2656.3500000011118,
+        "error": null
+      },
+      {
+        "id": "q046",
+        "set": "golden50",
+        "question": "Which water strategies are listed in Unit IV in the Green Buildings course?",
+        "answerable": true,
+        "golden": "High-performance building water supply strategy, high-performance building wastewater strategy, and landscaping water efficiency.",
+        "config": "after",
+        "answer": "The water strategies listed in Unit IV (Building Hydrologic System and Material Loops) of the Green Buildings course are:\n\n* High performance building water supply strategy [1]\n* High performance building waste water strategy [1]\n* Landscaping water efficiency [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 4,
+          "supported_claims": 4,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The water strategies listed in Unit IV (Building Hydrologic System and Material Loops) of the Green Buildings course are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2719.9852999983705,
+        "error": null
+      },
+      {
+        "id": "q047",
+        "set": "golden50",
+        "question": "Which waste-management topics are listed in Unit IV in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Waste management, handling construction waste materials, separation of household waste, and on-site and off-site organic waste management.",
+        "config": "after",
+        "answer": "The waste-management topics listed in Unit IV of the Green Buildings course are:\n- Waste Management [1]\n- Handling of construction waste materials [1]\n- Separation of household waste [1]\n- On-site and off-site organic waste management [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 5,
+          "supported_claims": 5,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The waste-management topics listed in Unit IV of the Green Buildings course are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2750.083099999756,
+        "error": null
+      },
+      {
+        "id": "q048",
+        "set": "golden50",
+        "question": "What is the main focus of Unit V in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Green Building Implementation.",
+        "config": "after",
+        "answer": "The main focus of Unit V in the Green Buildings course is Green Building Implementation, which covers site protection planning, health and safety planning, construction and demolition, waste management, reducing the footprint of construction operations, essentials of building commissioning, costs and benefits of building commissioning, a case study for high performance green buildings, the economics of green buildings, quantifying green building costs, and future directions in green buildings [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2794.087899997976,
+        "error": null
+      },
+      {
+        "id": "q049",
+        "set": "golden50",
+        "question": "What planning topics are included in Unit V in the Green Buildings course?",
+        "answerable": true,
+        "golden": "Site protection planning and health and safety planning.",
+        "config": "after",
+        "answer": "The planning topics included in Unit V are:\n- Site protection planning [1]\n- Health and safety planning [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 3,
+          "supported_claims": 3,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The planning topics included in Unit V are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2463.387399999192,
+        "error": null
+      },
+      {
+        "id": "q050",
+        "set": "golden50",
+        "question": "What future-oriented topics are included in Unit V in the Green Buildings course?",
+        "answerable": true,
+        "golden": "The economics of green buildings, quantifying green building costs, and future directions in green buildings.",
+        "config": "after",
+        "answer": "The future-oriented topics included in Unit V are \"Future directions in green buildings\".",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "The future-oriented topics included in Unit V are \"Future directions in green buildings\"."
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2160.412199998973,
+        "error": null
+      },
+      {
+        "id": "h01",
+        "set": "heldout20",
+        "question": "What programming libraries or frameworks are specified for the prediction model in the House Price Predictor documentation?",
+        "answerable": true,
+        "golden": "Scikit-learn and Python.",
+        "config": "after",
+        "answer": "Scikit\u2011learn is the programming library specified for the prediction model in the House Price Predictor documentation. It is referenced as the algorithmic framework used for regression\u2011based decision\u2011making and supervised learning in the system. [2][5]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Scikit\u2011learn is the programming library specified for the prediction model in the House Price Predictor documentation."
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 3496.2785999996413,
+        "error": null
+      },
+      {
+        "id": "h02",
+        "set": "heldout20",
+        "question": "What is the targeted response time for generating predictions in the House Price Predictor system?",
+        "answerable": true,
+        "golden": "Within milliseconds to seconds.",
+        "config": "after",
+        "answer": "The system must process user input and generate predictions within milliseconds to seconds [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2407.8794000015478,
+        "error": null
+      },
+      {
+        "id": "h03",
+        "set": "heldout20",
+        "question": "What types of properties are evaluated by the House Price Predictor AI system?",
+        "answerable": true,
+        "golden": "Residential and commercial properties.",
+        "config": "after",
+        "answer": "Residential and commercial properties. [2]",
+        "model": "openai/gpt-oss-20b",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 3614.2015000004903,
+        "error": null
+      },
+      {
+        "id": "h04",
+        "set": "heldout20",
+        "question": "What two hardware constraints are Wearable Device Operating Systems optimized for according to the presentation?",
+        "answerable": true,
+        "golden": "Low power consumption and small screens.",
+        "config": "after",
+        "answer": "Based on the presentation, the two constraints of low-power devices and compact, power-limited environments that Wearable Device Operating Systems are optimized for include:\n* Low-power devices / power-limited environments [1][2]\n* Small screens (compact environments) [1][2]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 3,
+          "supported_claims": 3,
+          "unsupported_claims": [],
+          "uncited_claims": [
+            "Based on the presentation, the two constraints of low-power devices and compact, power-limited environments that Wearable Device Operating Systems are optimized for include:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2767.386699997587,
+        "error": null
+      },
+      {
+        "id": "h05",
+        "set": "heldout20",
+        "question": "What wireless connectivity methods are listed in the Wearable Operating Systems slides?",
+        "answerable": true,
+        "golden": "Bluetooth, Wi-Fi, and Cellular connectivity.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2520.052299998497,
+        "error": null
+      },
+      {
+        "id": "h06",
+        "set": "heldout20",
+        "question": "Which specific wearable operating system is mentioned as supporting Google Assistant?",
+        "answerable": true,
+        "golden": "Wear OS by Google.",
+        "config": "after",
+        "answer": "Wear OS (by Google) is mentioned as supporting voice assistants [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2558.823100000154,
+        "error": null
+      },
+      {
+        "id": "h07",
+        "set": "heldout20",
+        "question": "What is the exact course code for Green Buildings in the syllabus?",
+        "answerable": true,
+        "golden": "20CE32071.",
+        "config": "after",
+        "answer": "The exact course code for Green Buildings is 20CE32071 [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2547.1426000003703,
+        "error": null
+      },
+      {
+        "id": "h08",
+        "set": "heldout20",
+        "question": "What Act of 1992 is referenced in Unit IV of the Green Buildings course?",
+        "answerable": true,
+        "golden": "Energy Policy Act of 1992.",
+        "config": "after",
+        "answer": "Energy policy act of 1992 [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2345.5159999975876,
+        "error": null
+      },
+      {
+        "id": "h09",
+        "set": "heldout20",
+        "question": "Which rating systems are studied in Unit II of the Green Buildings course?",
+        "answerable": true,
+        "golden": "GRIHA, IGBC, and LEED.",
+        "config": "after",
+        "answer": "The rating systems studied in Unit II of the Green Buildings course are GRIHA, IGBC, and LEED [1].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 1,
+          "supported_claims": 1,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2529.627799998707,
+        "error": null
+      },
+      {
+        "id": "h10",
+        "set": "heldout20",
+        "question": "What commissioning topics are listed in Unit V of the Green Buildings course?",
+        "answerable": true,
+        "golden": "Essentials of building commissioning and costs and benefits of building commissioning.",
+        "config": "after",
+        "answer": "The commissioning topics listed in Unit V of the Green Buildings course are:\n- Essentials of building commissioning [1]\n- Costs and benefits of building commissioning [1]",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 0.667,
+          "claims": 3,
+          "supported_claims": 2,
+          "unsupported_claims": [
+            "Essentials of building commissioning [1]"
+          ],
+          "uncited_claims": [
+            "The commissioning topics listed in Unit V of the Green Buildings course are:"
+          ],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "medium"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2406.327799999417,
+        "error": null
+      },
+      {
+        "id": "u01",
+        "set": "heldout20",
+        "question": "What hyperparameter settings are recommended for the XGBoost model in the House Price Predictor documentation?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: XGBoost is not mentioned in the documentation.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2620.4552999988664,
+        "error": null
+      },
+      {
+        "id": "u02",
+        "set": "heldout20",
+        "question": "What is the monthly subscription pricing for accessing the House Price Predictor API?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Subscription pricing is not specified in the documentation.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2901.2851000006776,
+        "error": null
+      },
+      {
+        "id": "u03",
+        "set": "heldout20",
+        "question": "What minimum battery capacity in milliampere-hours (mAh) is required for Wear OS devices?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Battery mAh capacity is not mentioned in the slides.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2160.3979999999865,
+        "error": null
+      },
+      {
+        "id": "u04",
+        "set": "heldout20",
+        "question": "How does the Wearable OS kernel handle virtual memory paging and swap space on embedded flash?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Kernel virtual memory paging is not discussed in the presentation.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2286.096499999985,
+        "error": null
+      },
+      {
+        "id": "u05",
+        "set": "heldout20",
+        "question": "What minimum letter grade and percentage of class attendance are required to pass Green Buildings?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Grading cutoffs and attendance rules are not in the syllabus excerpt.",
+        "config": "after",
+        "answer": "To pass a course, a student is required to secure a minimum of 'C' grade (which corresponds to 40% to less than 50% of marks, or a minimum grade point of 5) [1][4][5]. \n\nThe provided documents do not contain information about the specific attendance requirement for \"Green Buildings\", though they state a general requirement of a minimum of 75% attendance in aggregate of all courses to be eligible to appear for semester end examinations [3].",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": false,
+          "support_score": 1.0,
+          "claims": 2,
+          "supported_claims": 2,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": [],
+          "confidence": "high"
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3015.542400000413,
+        "error": null
+      },
+      {
+        "id": "u06",
+        "set": "heldout20",
+        "question": "Who is listed as the course instructor and what are their weekly office hours for Green Buildings?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Instructor names and office hours are not provided in the document.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2710.633799997595,
+        "error": null
+      },
+      {
+        "id": "u07",
+        "set": "heldout20",
+        "question": "What quantum annealing algorithms are used to optimize property valuation in the predictor system?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Quantum computing is not part of the project documentation.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2434.9277000001166,
+        "error": null
+      },
+      {
+        "id": "u08",
+        "set": "heldout20",
+        "question": "What is the maximum payload weight rating for robotic exoskeleton wearable operating systems?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Exoskeleton payload ratings are not in the slides.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2691.15889999739,
+        "error": null
+      },
+      {
+        "id": "u09",
+        "set": "heldout20",
+        "question": "What technical specifications for hydraulic seismic dampers are required in Unit I of Green Buildings?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Hydraulic seismic dampers are not covered in the Green Buildings syllabus.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2644.6820000019216,
+        "error": null
+      },
+      {
+        "id": "u10",
+        "set": "heldout20",
+        "question": "How does the House Price Predictor smart contract handle escrow payments on the Ethereum blockchain?",
+        "answerable": false,
+        "golden": "UNANSWERABLE: Ethereum and blockchain smart contracts are not mentioned in the documentation.",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3995.5205000005662,
+        "error": null
+      },
+      {
+        "id": "hn01",
+        "set": "nearmiss10",
+        "question": "What are the specific topics and laboratory experiments listed in Unit VI of the Green Buildings course (20CE32071)?",
+        "answerable": false,
+        "golden": "",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          },
+          {
+            "retry": "second_look"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "ok": true
+          }
+        ],
+        "latency_ms": 6212.430399998993,
+        "error": null
+      },
+      {
+        "id": "hn02",
+        "set": "nearmiss10",
+        "question": "What are the topics covered in Unit V of the 20CS12001 Programming For Problem Solving-Ii course syllabus?",
+        "answerable": false,
+        "golden": "",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": false,
+            "error": "rate_limit"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 2,
+            "ok": true
+          },
+          {
+            "retry": "second_look"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 5309.5493000000715,
+        "error": null
+      },
+      {
+        "id": "hn03",
+        "set": "nearmiss10",
+        "question": "According to the Green Buildings course (20CE32071) syllabus, which textbook authored by Tanmoy Som is recommended for building envelope design?",
+        "answerable": false,
+        "golden": "",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          },
+          {
+            "retry": "second_look"
+          },
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 4545.212099998025,
+        "error": null
+      },
+      {
+        "id": "hn04",
+        "set": "nearmiss10",
+        "question": "What is the minimum passing attendance percentage required specifically in Unit IV of 20EE12001 Basic Electrical Engineering?",
+        "answerable": false,
+        "golden": "",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3214.6858000014618,
+        "error": null
+      },
+      {
+        "id": "hn05",
+        "set": "nearmiss10",
+        "question": "In the House Price Predictor documentation, what criterion parameter (gini impurity versus log_loss) is configured for the Decision Tree regressor?",
+        "answerable": false,
+        "golden": "",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3525.7316999995965,
+        "error": null
+      },
+      {
+        "id": "hn06",
+        "set": "nearmiss10",
+        "question": "What numerical learning rate and gradient clipping threshold are specified for the training pipeline in the House Price Predictor documentation?",
+        "answerable": false,
+        "golden": "",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3039.0945999970427,
+        "error": null
+      },
+      {
+        "id": "hn07",
+        "set": "nearmiss10",
+        "question": "What is the maximum tree depth (max_depth) hyperparameter configured to prevent overfitting in the Decision Tree price prediction model?",
+        "answerable": false,
+        "golden": "",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2965.9466999983124,
+        "error": null
+      },
+      {
+        "id": "hn08",
+        "set": "nearmiss10",
+        "question": "In the Wearable Device Operating Systems presentation, what specific Linux kernel version (such as 5.15 or 6.1 LTS) is stated as the minimum requirement for Wear OS?",
+        "answerable": false,
+        "golden": "",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2970.5232000014803,
+        "error": null
+      },
+      {
+        "id": "hn09",
+        "set": "nearmiss10",
+        "question": "According to the Wearable Device Operating Systems slides, what round display pixel resolution (e.g., 454x454) is required for smartwatch UI rendering?",
+        "answerable": false,
+        "golden": "",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 3055.193299998791,
+        "error": null
+      },
+      {
+        "id": "hn10",
+        "set": "nearmiss10",
+        "question": "In the Wearable Device Operating Systems presentation, what task scheduling latency benchmark in microseconds is reported for the real-time embedded kernel?",
+        "answerable": false,
+        "golden": "",
+        "config": "after",
+        "answer": "I could not find enough information in the provided documents to answer this question.",
+        "model": "gemini-3.5-flash-lite",
+        "gate": "answer",
+        "verification": {
+          "refusal": true,
+          "support_score": null,
+          "claims": 0,
+          "supported_claims": 0,
+          "unsupported_claims": [],
+          "uncited_claims": [],
+          "invalid_citations": [],
+          "unsupported_numbers": []
+        },
+        "trace": [
+          {
+            "provider": "gemini",
+            "key_slot": 1,
+            "ok": true
+          }
+        ],
+        "latency_ms": 2848.1652999980724,
         "error": null
       }
     ]
