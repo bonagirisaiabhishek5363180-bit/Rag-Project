@@ -76,6 +76,36 @@ All configuration is loaded from a local `.env` file (which is git-ignored). A t
 | `MAX_AVATAR_SIZE_BYTES` | No | Max uploaded avatar image size | Config (default: 2MB) | `2097152` |
 | `LOGIN_RATE_LIMIT_MAX_ATTEMPTS` | No | Rate limit allowed failed attempts | Config (default: 5) | `5` |
 | `LOGIN_RATE_LIMIT_WINDOW_SECONDS`| No | Rate limit observation window | Config (default: 60s) | `60` |
+| `GEMINI_API_KEY` | No | Primary Google Gemini API key | Google AI Studio | `AIzaSy...` |
+| `GEMINI_API_KEY_2` | No | Secondary failover Gemini API key | Google AI Studio | `AIzaSy...` |
+| `GROQ_API_KEY` | No | Groq API key for open-weight fallback | Groq Console | `gsk_...` |
+| `GENERATOR` | No | Active generator strategy (`auto`, `gemini`, `groq`) | Config (default: `auto`) | `gemini` |
+| `GEMINI_GEN_MODEL` | No | Gemini model for answer generation | Config | `gemini-3.5-flash-lite` |
+| `GEMINI_MODEL` | No | Gemini model alias for retrieval / embeddings | Config | `gemini-3.5-flash-lite` |
+| `GROQ_MODEL` | No | Primary Groq model | Config | `openai/gpt-oss-20b` |
+| `GROQ_FALLBACK_MODELS` | No | Comma-separated Groq models tried on failure | Config | `qwen/qwen3.8-27b,openai/gpt-oss-120b` |
+| `USE_STAIR` | No | Enable structure-aware hierarchical retrieval (`1`/`0`) | Config | `1` |
+| `CHROMA_DIR` | No | Local ChromaDB vector database directory | Config | `./chroma_db_stair_v2` |
+| `ABSTAIN_MIN_SCORE` | No | Score floor threshold; abstain if top score is below | Config (calibrated: `-3.0`) | `-3.0` |
+| `ROUTE_MARGIN` | No | Document routing margin threshold | Config (calibrated: `3.5`) | `3.5` |
+| `RERANK_TOP_K` | No | Excerpts passed to generator after reranking | Config (calibrated: `8`) | `8` |
+| `CONTEXT_MAX_CHARS` | No | Maximum character budget for context excerpts | Config (default: `14000`) | `14000` |
+| `PROMPT_FILE` | No | System prompt YAML template file | Config | `prompts/qa_4_grounded_reasoning.yaml` |
+| `GATE_AMBIGUOUS_ACTION` | No | Action on ambiguous route (`answer` or `abstain`) | Config | `answer` |
+| `REFUSAL_RETRY` | No | Second-look LLM attempt on false refusals (`1`/`0`) | Config | `1` |
+| `REFUSAL_RETRY_MIN_SCORE` | No | Minimum score required for second-look attempt | Config | `0.0` |
+| `VERIFY_STRICT` | No | Strict claim verification replacement (`1`/`0`) | Config | `0` |
+| `ANCHOR_CHECK` | No | Subject anchor verification guard (`1`/`0`) | Config | `1` |
+| `VERIFY_LLM` | No | Secondary LLM fact-checking pass (`1`/`0`) | Config | `1` |
+| `LIST_CONTINUATION` | No | Expand excerpts introducing lists (`1`/`0`) | Config | `1` |
+| `HISTORY_TURNS` | No | User/assistant turns preserved for follow-ups | Config | `3` |
+| `GEN_TIMEOUT_S` | No | Generator request timeout in seconds | Config | `30` |
+| `GROQ_RETRIES` | No | Retry attempts on Groq API errors | Config | `3` |
+| `GEN_RETRY_BACKOFF_S` | No | Exponential backoff base in seconds | Config | `2.0` |
+| `ALLOW_ANONYMOUS_INGEST`| No | Allow unauthenticated doc uploads (`1`/`0`) | Config (default: `0`) | `0` |
+| `NEON_AUTH_BASE_URL` | No | Neon Managed Better Auth base URL | Neon Auth Console | `https://ep-...neonauth.../neondb/auth` |
+| `NEON_AUTH_JWKS_URL` | No | Neon Managed Better Auth JWKS endpoint | Neon Auth Console | `https://ep-...neonauth.../.well-known/jwks.json` |
+| `VITE_NEON_AUTH_URL` | No | Client-side Neon Auth URL endpoint | Neon Auth Console | `https://ep-...neonauth.../neondb/auth` |
 
 ---
 

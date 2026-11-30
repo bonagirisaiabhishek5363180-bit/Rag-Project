@@ -7,6 +7,32 @@ BOILERPLATE_QUERY_WORDS = {
     "complaint", "toll free", "faq"
 }
 
+_HEADER = re.compile(r"^(\[[^\]\n]{1,300}\])\n")
+
+
+def passage_windows(text, size=None, overlap=None):
+    """Overlapping windows of a chunk, each prefixed with the chunk's [doc | section] header.
+    Short chunks are returned unchanged (one window)."""
+    import os
+    size = size or int(os.getenv("RERANK_WINDOW_CHARS", "700"))
+    overlap = overlap if overlap is not None else int(os.getenv("RERANK_WINDOW_OVERLAP", "200"))
+    text = text or ""
+    if len(text) <= size + overlap:
+        return [text]
+    m = _HEADER.match(text)
+    header, body = (m.group(1) + "\n", text[m.end():]) if m else ("", text)
+    out, start, step = [], 0, max(1, size - overlap)
+    while start < len(body):
+        piece = body[start:start + size]
+        if start > 0 and " " in piece[:40]:
+            piece = piece[piece.index(" ") + 1:]  # do not start mid-word
+        out.append(header + piece)
+        if start + size >= len(body):
+            break
+        start += step
+    return out
+
+
 class Reranker:
     def __init__(self, model_name="cross-encoder/ms-marco-MiniLM-L-6-v2"):
         self.model_name = model_name
@@ -29,8 +55,20 @@ class Reranker:
         relevant syllabus/terms chunk is not refused just because it was demoted)."""
         if not docs:
             return []
-        scores = self.model.predict([(input_query, d.page_content) for d in docs])
-        ranked = list(zip(docs, (float(s) for s in scores)))
+        # Max-passage scoring: long chunks are scored in overlapping windows and keep their
+        # best window. Scoring a whole chunk let noise at its start (a table of contents before
+        # an abstract) bury the one relevant paragraph, and the cross-encoder reads only ~512
+        # tokens, so text near the end of a 2,200-char section was never seen at all.
+        pairs, owner = [], []
+        for i, d in enumerate(docs):
+            for w in passage_windows(d.page_content):
+                pairs.append((input_query, w))
+                owner.append(i)
+        raw = self.model.predict(pairs)
+        best = [float("-inf")] * len(docs)
+        for i, s in zip(owner, raw):
+            best[i] = max(best[i], float(s))
+        ranked = list(zip(docs, best))
 
         # Check if query asks for boilerplate / rules / instructions
         q_words = set(re.findall(r"[a-z0-9]+", input_query.lower()))

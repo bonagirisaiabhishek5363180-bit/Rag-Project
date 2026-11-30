@@ -1,0 +1,352 @@
+id,set,answerable,question,golden,before_answer,after_answer,after_label,note
+q001,golden50,True,What is the main purpose of the House Price Predictor AI system?,It is designed to estimate residential and commercial property prices using machine learning and data-driven techniques.,"The main purpose of the House Price Predictor AI system includes:
+
+* Estimating residential and commercial property prices with high accuracy [3].
+* Democratizing access to reliable real estate valuation by eliminating guesswork and manual estimation [3].
+* Enabling a seamless transition from traditional estimation methods to automated predictive analytics [1].
+* Analyzing multiple features such as location, area, number of rooms, and infrastructure (or amenities) to generate accurate pricing insights with high consistency [1][3].","The main purpose of the House Price Predictor AI system is to estimate residential and commercial property prices with high accuracy, serving as an intelligent, data-driven platform that democratizes access to reliable real estate valuation by eliminating guesswork and manual estimation [3]. It achieves this by transitioning from traditional estimation methods to automated predictive analytics—evaluating property prices based on statistically significant features such as location, area, number of rooms, infrastructure, and amenities [1][3].",correct,
+q002,golden50,True,What property details can users provide to receive price predictions?,"Users can provide details such as location, area, number of rooms, and amenities.","Users can provide the following property details to receive price predictions:
+
+* Location [1]
+* Area [1]
+* Number of rooms [1]
+* Amenities [1]","Users can provide property details such as:
+- Location [1][5]
+- Area [1][5]
+- Number of rooms [1][5]
+- Amenities [1]
+- Infrastructure [5]",correct,
+q003,golden50,True,What kind of machine learning models are used to identify patterns in historical housing data?,The system uses regression-based machine learning models.,The system utilizes regression-based machine learning models to identify patterns in historical housing data [1].,The system utilizes regression-based machine learning models (such as Linear Regression or Decision Tree implemented via Scikit-learn) to identify patterns in historical housing data [1][3][4].,correct,
+q004,golden50,True,Which factors are identified as affecting property valuation?,"Location demand, property size, and infrastructure are identified as factors affecting property valuation.","The factors identified as affecting property valuation include:
+
+* Location demand [1][2]
+* Property size [1][2]
+* Infrastructure [1][2]","The factors identified as affecting property valuation include:
+* Location demand (or location) [1][7]
+* Property size (or area) [1][7]
+* Infrastructure [1][7]
+* Number of rooms [1][7]",correct,
+q005,golden50,True,What does automated prediction logic help reduce?,It helps reduce human bias and inconsistencies.,Automated prediction logic helps reduce human bias and inconsistencies [1].,Automated prediction logic minimizes human bias and inconsistencies [1].,correct,
+q006,golden50,True,What three major real-estate problems does the House Price Predictor AI address?,"It addresses pricing inefficiency, decision uncertainty, and financial risk.","The House Price Predictor AI addresses the following three fundamental problems in real estate:
+
+* **Pricing Inefficiency:** Many users lack access to accurate valuation tools, and the solution provides reliable predictions through an accessible platform [1].
+* **Decision Uncertainty:** Buyers and sellers struggle with price negotiation, which is addressed by data-driven predictions that reduce uncertainty and improve confidence [1].
+* **Financial Risk:** Incorrect pricing leads to major financial losses, which is mitigated through improved valuation accuracy that minimizes risk and maximizes returns [1].","House Price Predictor AI addresses the following three fundamental problems in real estate:
+
+* **Pricing Inefficiency:** Many users lack access to accurate valuation tools, and the platform solves this by providing reliable predictions through an accessible platform.
+* **Decision Uncertainty:** Buyers and sellers struggle with price negotiation; the system's data-driven predictions reduce this uncertainty and improve confidence.
+* **Financial Risk:** Incorrect pricing leads to major financial losses, which is mitigated by improved valuation accuracy that minimizes risk and maximizes returns.",correct,
+q007,golden50,True,What is the feature-priority order in the machine learning prediction engine?,"Location is Priority 1, Area is Priority 2, and Amenities are secondary factors.","The feature-priority order in the machine learning prediction engine is:
+
+1. Location (Priority 1) [1]
+2. Area (Priority 2) [1]
+3. Amenities (Secondary factors) [1]","The feature-priority order in the machine learning prediction engine is Location (Priority 1) followed by Area (Priority 2), with Amenities treated as secondary factors [1].",correct,
+q008,golden50,True,Which machine learning algorithms are explicitly named in the project scope?,Linear Regression and Decision Tree.,"Based on the provided documents, the machine learning algorithms explicitly named in the project are supervised learning algorithms using Scikit-learn [1], specifically regression-based machine learning models [2].","The machine learning algorithms explicitly named in the project scope are regression-based predictive models using Scikit-learn, specifically Linear Regression and Decision Tree [7].",correct,
+q009,golden50,True,What does the Prediction Dashboard provide?,It provides a real-time display of estimated property prices.,"The Prediction Dashboard provides:
+
+* A real-time display of estimated property prices [2].
+* Interactive prediction dashboards, trend analysis of housing data, and structured data aggregation for accurate model evaluation [1].",The Prediction Dashboard provides a real-time display of estimated property prices [2].,correct,
+q010,golden50,True,What does the Data Visualization Module provide?,It provides graphical representations of trends and feature impact.,The Data Visualization Module provides a graphical representation of trends and feature impact [1].,The Data Visualization Module provides a graphical representation of trends and feature impact [1].,correct,
+q011,golden50,True,What tasks are handled by the Data Processing and Analytics Module?,"It handles dataset cleaning, preprocessing, feature selection, and model evaluation.","The Data Processing and Analytics Module handles the following tasks:
+
+* Dataset cleaning, preprocessing, feature selection, and model evaluation [1].
+* Prediction Engine: Provides instant house price estimation based on user input [1].
+* Insight Generator: Displays how different factors influence pricing outcomes [1].","The Data Processing and Analytics Module handles the following tasks:  
+- Dataset cleaning, preprocessing, feature selection, and model evaluation.  
+- Providing a Prediction Engine that gives instant house‑price estimates based on user input.  
+- Generating insights that show how different factors influence pricing outcomes.",correct,
+q012,golden50,True,What does the Insight Generator display?,It displays how different factors influence pricing outcomes.,The Insight Generator displays how different factors influence pricing outcomes [1].,It displays how different factors influence pricing outcomes. [1],correct,
+q013,golden50,True,What is required for secure access to the prediction system?,Users and administrators must authenticate using login credentials.,"To ensure secure access to the prediction system, the following are required:
+
+* Authentication using login credentials for secure user and admin access [1].
+* Users must authenticate using valid credentials via the Secure Login Module before accessing the system's features [2].",Users and admins are required to use login credentials and authenticate before accessing the system's features [1][2]. The system implements a Secure Login Module and utilizes role-based access control along with secure access control for prediction system usage [2][3][4].,correct,
+q014,golden50,True,What does input validation check?,"It checks that input values such as area, location, and rooms are within valid ranges.","Input validation checks that all input values (such as area, location, rooms, etc.) are within valid ranges to prevent incorrect predictions [1].","Input validation checks that all input values (such as area, location, rooms, etc.) are within valid ranges to prevent incorrect predictions [1].",correct,
+q015,golden50,True,Which algorithms are used in the prediction model according to the functional requirements?,"Linear Regression and Decision Tree, implemented via Scikit-learn.","According to the functional requirements, the prediction model uses the following algorithms implemented via Scikit-learn:
+
+* Linear Regression [2]
+* Decision Tree [2]",The prediction model uses Linear Regression and Decision Tree machine learning algorithms implemented via Scikit-learn [2][3][5].,correct,
+q016,golden50,True,What graphical analyses are listed for the analytics dashboard?,"Price trends, feature correlations, and distribution plots.","The analytics and visualization dashboard lists the following graphical analyses:
+* Price trends [1]
+* Feature correlations [1]
+* Distribution plots [1]","The analytics dashboard provides graphical analysis features such as price trends, feature correlations, and distribution plots [1].",correct,
+q017,golden50,True,What prediction-speed requirement is specified?,The system should process user input and generate predictions within milliseconds to seconds.,The system must process user input and generate predictions within milliseconds to seconds [1].,The prediction-speed requirement specifies that the system must process user input and generate predictions within milliseconds to seconds [1].,correct,
+q018,golden50,True,What availability target is specified for the system?,High availability of 99% or more.,The system is required to maintain an uptime availability of 99%+ to ensure continuous access for users [1].,The availability target specified for the system is high availability of 99%+ to ensure continuous access for users [1].,correct,
+q019,golden50,True,What should happen when invalid input or missing data is encountered?,The system should prompt users with appropriate messages.,"When invalid input or missing data is encountered, the following actions and features apply:
+
+* The system should prompt users with appropriate messages [1].
+* The Smart Notification System provides timely notifications for invalid or incomplete inputs [3].","When invalid input or missing data is encountered, the system should prompt users with appropriate messages [1], provide timely notifications along with suggestions for improvements to enhance prediction accuracy [3], and generate alerts for the invalid data or system issues [6].",correct,
+q020,golden50,True,What are the main technical components listed in the project scope?,"The machine learning prediction engine, the user and system interface, and the data processing and analytics module.",I could not find enough information in the provided documents to answer this question.,"The main technical components in the project scope are:
+- Machine Learning Prediction Engine: Regression-based predictive models using Scikit-learn (Linear Regression, Decision Tree) with feature prioritization of Location (Priority 1) > Area (Priority 2) > Amenities (Secondary factors). [1]
+- User & System Interface: Includes a Prediction Dashboard for real-time display of estimated property prices and a Data Visualization Module for graphical representation of trends and feature impact. [1]
+- Data Processing & Analytics Module: Handles dataset cleaning, preprocessing, feature selection, and model evaluation. [1]",correct,
+q021,golden50,True,What are Wearable Device Operating Systems designed for?,"They are specialized operating systems designed for wearable technology such as smartwatches, fitness bands, and smart glasses.","Wearable Device Operating Systems are designed to play a crucial role in modern smart devices by providing efficient performance in compact and power-limited environments [1]. Their specific objectives and applications include:
+
+* **Resource Management & Processing:** To provide efficient resource management in low-power devices and support real-time processing of sensor data [2].
+* **Interfaces & Connectivity:** To enable user-friendly interfaces on small screens and ensure connectivity with smartphones and cloud services [2][3].
+* **Health & Activity Tracking:** To enhance health monitoring and activity tracking [3], such as heart rate tracking, sleep monitoring, blood oxygen level detection, step counting, calories burned, and workout tracking [3].
+* **Data Security:** To maintain the security and privacy of user data [3].
+* **Daily Utility & Navigation:** To support smart notifications (calls, messages, app alerts) and provide navigation assistance including GPS tracking and directions [3].
+* **Industrial & Military Use:** To facilitate safety monitoring and hands-free operations [3].
+* **Industry Transformation:** To transform industries like healthcare, fitness, and communication [1].","Wearable Device Operating Systems are designed to play a crucial role in modern smart devices by providing efficient performance in compact and power-limited environments [1]. Their specific objectives include:
+
+* Providing efficient resource management in low-power devices [2]
+* Supporting real-time processing of sensor data [2]
+* Enabling user-friendly interfaces on small screens [2][3]
+* Ensuring connectivity with smartphones and cloud services [2][3]
+* Enhancing health monitoring and activity tracking [3]
+* Maintaining security and privacy of user data [3]
+
+These operating systems are transforming industries such as healthcare, fitness, and communication, and are designed to become more intelligent, secure, and feature-rich with technological advancements [1].",partial,describes role/objectives rather than target devices
+q022,golden50,True,What three characteristics are wearable operating systems optimized for?,"Low power consumption, small screen interfaces, and real-time data processing.",I could not find enough information in the provided documents to answer this question.,"Based on the provided documents, wearable operating systems are optimized to provide efficient resource management in low-power devices, support real-time processing of sensor data, and enable user-friendly interfaces on small screens [2].",correct,
+q023,golden50,True,How do wearable operating systems enable interaction between users and devices?,Through sensors and connectivity features.,"Wearable operating systems enable interaction between users and devices through the following features:
+
+* **User-friendly interfaces:** They are designed to provide user-friendly interfaces on small screens [1][3].
+* **Smart Notifications:** They handle calls, messages, and app alerts [3].
+* **Voice Assistants:** Systems like Wear OS (by Google) support voice assistants [3].
+* **Connectivity:** They ensure connectivity with smartphones and cloud services [1][3].
+* **Hands-free operations:** In industrial and military use, they support hands-free operations [3].","Wearable operating systems enable interaction between users and devices by providing user-friendly interfaces on small screens and ensuring connectivity with smartphones and cloud services [1].
+
+*   **Small-screen UI** – The OS enables user-friendly interfaces on small screens [1].
+*   **Connectivity** – The OS ensures connectivity with smartphones and cloud services [1].
+*   **Real-time processing** – The OS supports real-time processing of sensor data [1].
+*   **Notifications** – Wear OS supports notifications [3].
+*   **Voice Assistants** – Wear OS supports voice assistants [3].
+*   **App Support** – Wear OS supports apps [3].",partial,"connectivity covered, sensors omitted"
+q024,golden50,True,What kind of sensor-data processing do wearable operating systems support?,They support real-time processing of sensor data.,Wearable operating systems support the real-time processing of sensor data [1].,Wearable operating systems support the real-time processing of sensor data [1].,correct,
+q025,golden50,True,What objective of wearable operating systems concerns resource management?,Providing efficient resource management in low-power devices.,The objective of wearable operating systems that concerns resource management is to provide efficient resource management in low-power devices [1].,To provide efficient resource management in low-power devices [1].,correct,
+q026,golden50,True,What objective concerns user interfaces?,Enabling user-friendly interfaces on small screens.,"Based on the course objectives for 20CS22004 Web Technologies, the objectives concerning user interfaces are:
+
+* Learn the guidelines for user interface [2].
+* Develop meaningful user interface [2].",The objective that concerns user interfaces is to enable user-friendly interfaces on small screens [1][4].,correct,
+q027,golden50,True,How do wearable operating systems support connectivity?,They aim to ensure connectivity with smartphones and cloud services.,Wearable operating systems ensure connectivity with smartphones and cloud services [1][3].,Wearable operating systems ensure connectivity with smartphones and cloud services [1][3].,correct,
+q028,golden50,True,What health-related capabilities are mentioned as objectives?,Health monitoring and activity tracking.,"The objectives related to health include:
+
+* Healthcare Monitoring: Heart rate tracking, sleep monitoring, and blood oxygen level detection [1].
+* Fitness Tracking: Step counting, calories burned, and workout tracking [1].","The health-related capabilities mentioned as objectives are:
+* Healthcare Monitoring [1]
+* Heart rate tracking [1]
+* Sleep monitoring [1]
+* Blood oxygen level detection [1]",partial,"lists real-time health applications, gold lists objectives"
+q029,golden50,True,What privacy-related objective is listed?,Maintaining security and privacy of user data.,The privacy-related objective listed is to familiarize various Basic Data Privacy Concepts [3].,The privacy-related objectives listed are to familiarize various Basic Data Privacy Concepts and to analyze how data is shared with third parties [3].,wrong,"answered from syllabus (privacy course objectives); question names no document, gold is OS.pptx"
+q030,golden50,True,What healthcare-monitoring applications are listed?,"Heart rate tracking, sleep monitoring, and blood oxygen level detection.","The healthcare-monitoring applications listed are:
+
+* Heart rate tracking [1]
+* Sleep monitoring [1]
+* Blood oxygen level detection [1]","Healthcare monitoring applications listed include:
+- Heart rate tracking [1]
+- Sleep monitoring [1]
+- Blood oxygen level detection [1]",correct,
+q031,golden50,True,What fitness-tracking applications are listed?,"Step counting, calories burned, and workout tracking.","Based on the provided context, the fitness-tracking applications and features listed include:
+
+* Step counting [1]
+* Calories burned [1]
+* Workout tracking [1]","The fitness-tracking applications and features listed are:
+* Step counting [1]
+* Calories burned [1]
+* Workout tracking [1]",correct,
+q032,golden50,True,What functions are included under Smart Notifications?,"Calls, messages, and app alerts.","The functions included under Smart Notifications depend on the specific context:
+
+* **In the context of prediction results and system reminders:**
+  * Real-time alert notifications for prediction results, system reminders, and user guidance for accurate data input [1].
+  * Timely notifications for invalid or incomplete inputs [1].
+  * Suggesting improvements for better prediction accuracy [1].
+  * Enhancing user interaction by guiding decision-making based on prediction outcomes [1].
+
+* **In the context of wearable devices and real-time applications:**
+  * Calls, messages, and app alerts [2].","Based on the provided documents, smart notification features and functions vary depending on the context:
+
+* **In the Smart Notification System (`dt documentation.pdf`):** It provides real-time alert notifications for prediction results, system reminders, and user guidance for accurate data input [1]. Its key functionality includes giving timely notifications for invalid or incomplete inputs, suggesting improvements to enhance prediction accuracy, and guiding decision-making based on prediction outcomes [1].
+* **In Wearable Device Operating Systems (`OS.pptx`):** Smart notifications cover calls, messages, and app alerts [2].",partial,mixes prediction-system notifications with OS ones
+q033,golden50,True,What navigation capability is listed?,GPS tracking and directions.,I could not find enough information in the provided documents to answer this question.,navigation【1】,wrong,"answered ""navigation"" from Web Technologies syllabus; question names no document, gold is OS.pptx (GPS)"
+q034,golden50,True,"Which wearable operating system is described as being used in smartwatches and supporting apps, notifications, and voice assistants?",Wear OS by Google.,"Wear OS (by Google) is described as being used in smartwatches and supporting apps, notifications, and voice assistants [1].","Wear OS (by Google) is described as being used in smartwatches and supporting apps, notifications, and voice assistants. [1]",correct,
+q035,golden50,True,Which wearable operating system is focused on fitness and health monitoring?,Fitbit OS.,Fitbit OS is focused on fitness and health monitoring [1][2].,Fitbit OS is focused on fitness and health monitoring [1][2].,correct,
+q036,golden50,True,What topics are included in Unit I of Green Buildings?,"Definition of green buildings and sustainable development, typical green-building features, increased CO2 trade, sustainable construction, environmental and resource concerns, the green building movement and obstacles, green building requirements, and perceived use of green buildings.","The topics included in Unit I of Green Buildings are:
+
+* Definition of green buildings and sustainable development [1]
+* Typical features of green building [1]
+* Increased CO2 trade [1]
+* Sustainable construction [1]
+* Major environmental and resource concerns [1]
+* Green building movement and obstacles [1]
+* Green building requirements [1]
+* Perceived use of green building [1]","Unit I of Green Buildings includes the following topics:
+- Definition of green buildings and sustainable development [1]
+- Typical features of green building [1]
+- Increased CO2 trade [1]
+- Sustainable construction [1]
+- Major environmental and resource concerns [1]
+- Green building movement and obstacles [1]
+- Green building requirements [1]
+- Perceived use of green building [1]",correct,
+q037,golden50,True,Which green-building rating systems are listed in Unit II?,"GRIHA, IGBC, and LEED.","The green-building rating systems listed in Unit II are:
+* GRIHA [1]
+* IGBC [1]
+* LEED [1]","The green-building rating systems listed in Unit II are GRIHA, IGBC, and LEED [1].",correct,
+q038,golden50,True,What design approaches are included in the Green Building Process and Assessment unit?,"Integrated design process, ecological design, and their merits and demerits are included.","The design approaches and topics included in the Green Building Process and Assessment unit are:
+
+* Conventional versus green building delivery systems [1]
+* Execution of green building process [1]
+* Integrated design process [1]
+* Ecological design [1]
+* Merits and demerits [1]
+* Historical perspective [1]
+* Green building rating systems (GRIHA, IGBC, and LEED) [1]
+* Overview of the criteria as per these rating systems [1]
+* International building assessment standards [1]
+* Building rating system and its future [1]
+* Case study of a green building [1]","The Green Building Process and Assessment unit (Unit II) includes the following topics:
+
+* Conventional versus green building delivery systems [1]
+* Execution of green building process [1]
+* Integrated design process [1]
+* Ecological design [1]
+* Merits and demerits [1]
+* Historical perspective [1]
+* Green building rating systems – GRIHA, IGBC and LEED, Overview of the criteria as per these rating systems [1]
+* International building assessment standards – Building rating system and its future [1]
+* Case study of a green building [1]",correct,
+q039,golden50,True,What does Unit II include about building assessment in the Green Buildings course?,"It includes green building rating systems, an overview of GRIHA, IGBC and LEED criteria, international building assessment standards, building rating systems and their future, and a green-building case study.","Unit II of the Green Buildings course covers the following topics related to building assessment:
+
+* Green building rating systems: GRIHA, IGBC, and LEED [1].
+* Overview of the criteria as per these rating systems [1].
+* International building assessment standards [1].
+* Building rating systems and their future [1].","Unit II of the Green Buildings course includes green building rating systems, an overview of the criteria as per GRIHA, IGBC, and LEED rating systems, international building assessment standards, the building rating system and its future, and a case study of a green building [1].",correct,
+q040,golden50,True,What is the main theme of Unit III in the Green Buildings course?,"Sustainable landscaping, Energy and Atmosphere.","The main theme of Unit III in the Green Buildings course is sustainable landscaping, energy, and atmosphere [1].","The main theme of Unit III in the Green Buildings course is **Sustainable landscaping, Energy and Atmosphere** [1]. This unit covers topics including land and landscape approaches for green buildings, sustainable landscapes, enhancing ecosystems, storm water management, heat island mitigation, building energy issues and design strategies, building envelopes, active mechanical systems, electrical power systems, innovative energy optimization strategies, smart buildings and energy management systems, and ozone-depleting chemicals in HVAC&R and fire suppression [1].",correct,
+q041,golden50,True,What stormwater topic is included in Unit III in the Green Buildings course?,Storm water management.,The stormwater topic included in Unit III is storm water management [1].,Storm water management is the stormwater topic included in Unit III of the Green Buildings course [1].,correct,
+q042,golden50,True,Which building-energy topics are listed in Unit III in the Green Buildings course?,"Building energy issues, building energy design strategies, building envelope, active mechanical systems, electrical power systems, and innovative energy optimization strategies.","The building-energy topics listed in Unit III are:
+
+* Building energy issues [1]
+* Building energy design strategies [1]
+* Building envelope [1]
+* Active mechanical systems [1]
+* Electrical power systems [1]
+* Innovative energy optimization strategies [1]
+* Smart buildings and energy management systems [1]","The building-energy topics listed in Unit III of the Green Buildings course are:
+- Building energy issues [1]
+- Building energy design strategies [1]
+- Building envelope [1]
+- Active mechanical systems [1]
+- Electrical power systems [1]
+- Innovative energy optimization strategies [1]
+- Smart buildings and energy management systems [1]
+- Ozone depleting chemicals in HVAC&R and fire suppression [1]",correct,
+q043,golden50,True,What smart-building topic is included in Unit III in the Green Buildings course?,Smart buildings and energy management systems.,"The smart-building topic included in Unit III is ""Smart buildings and energy management systems"" [1].",Smart buildings and energy management systems. [1],correct,
+q044,golden50,True,What chemical-related topic is included in Unit III in the Green Buildings course?,Ozone-depleting chemicals in HVAC&R and fire suppression.,Ozone depleting chemicals in HVAC&R and fire suppression are included in Unit III in the Green Buildings course [1].,Ozone‑depleting chemicals used in HVAC&R systems and fire‑suppression equipment. [1],correct,
+q045,golden50,True,What is the main focus of Unit IV in the Green Buildings course?,Building Hydrologic System and Material Loops.,"- Unit IV focuses on **building hydrologic systems and material loops**, covering high‑performance building water supply and wastewater strategies, landscaping water efficiency, green building material issues, and waste management practices such as construction waste handling and organic waste separation. [1]","The main focus of Unit IV in the Green Buildings course is the **Building Hydrologic System and Material Loops** [1]. This unit covers the following specific topics:
+
+*   **Energy Policy and Water Strategies:** The Energy Policy Act of 1992, high-performance building hydrologic strategy, water supply strategy, and waste water strategy [1].
+*   **Landscaping:** Water efficiency in landscaping [1].
+*   **Green Building Materials:** Issues and priorities regarding green building materials, and the difference between green buildings and green building materials [1].
+*   **Waste Management:** Handling of construction waste materials, separation of household waste, and on-site and off-site organic waste management [1].",correct,
+q046,golden50,True,Which water strategies are listed in Unit IV in the Green Buildings course?,"High-performance building water supply strategy, high-performance building wastewater strategy, and landscaping water efficiency.","The water strategies listed in Unit IV of the Green Buildings course are:
+
+* High performance building water supply strategy [1]
+* High performance building waste water strategy [1]","The water strategies listed in Unit IV of the Green Buildings course are:
+
+*   High performance building water supply strategy
+*   High performance building waste water strategy
+*   Landscaping water efficiency
+
+[1]",correct,
+q047,golden50,True,Which waste-management topics are listed in Unit IV in the Green Buildings course?,"Waste management, handling construction waste materials, separation of household waste, and on-site and off-site organic waste management.","The waste-management topics listed in Unit IV of the Green Buildings course include:
+
+* Waste Management [1]
+* Handling of construction waste materials [1]
+* Separation of household waste [1]
+* On-site and off-site organic waste management [1]","The waste-management topics listed in Unit IV of the Green Buildings course are:
+
+*   Waste Management
+*   Handling of construction waste materials
+*   Separation of household waste
+*   On-site and off-site organic waste management [1]",correct,
+q048,golden50,True,What is the main focus of Unit V in the Green Buildings course?,Green Building Implementation.,"The main focus of Unit V in the Green Buildings course is Green Building Implementation, which covers the following topics:
+
+* Site protection planning [1]
+* Health and safety planning [1]
+* Construction and demolition [1]
+* Waste management [1]
+* Reducing the footprint of construction operations [1]
+* Essentials of building commissioning [1]
+* Costs and benefits of building commissioning [1]
+* Case study for high performance green buildings [1]
+* The economics of green buildings [1]
+* Quantifying green building costs [1]
+* Future directions in green buildings [1]","The main focus of Unit V in the Green Buildings course is **Green Building Implementation** [1].
+
+The specific topics covered in this unit include:
+*   Site protection planning
+*   Health and safety planning
+*   Construction and demolition
+*   Waste management
+*   Reducing the footprint of construction operations
+*   Essentials of building commissioning
+*   Costs and benefits of building commissioning
+*   Case study for high performance green buildings
+*   The economics of green buildings
+*   Quantifying green building costs
+*   Future directions in green buildings [1].",correct,
+q049,golden50,True,What planning topics are included in Unit V in the Green Buildings course?,Site protection planning and health and safety planning.,"Unit V includes the following planning topics:
+- Site protection planning [1]
+- Health and safety planning [1]","Unit V: Green Building Implementation in the Green Buildings course includes the following planning topics:
+
+*   Site protection planning
+*   Health and safety planning
+*   Construction and demolition
+*   Waste management
+*   Reducing the footprint of construction operations
+*   Essentials of building commissioning
+*   Costs and benefits of building commissioning
+*   Case study for high performance green buildings
+*   The economics of green buildings
+*   Quantifying green building costs
+*   Future directions in green buildings [1]",correct,
+q050,golden50,True,What future-oriented topics are included in Unit V in the Green Buildings course?,"The economics of green buildings, quantifying green building costs, and future directions in green buildings.","The future-oriented topics included in Unit V are:
+
+* Future directions in green buildings [1]","Unit V of the Green Buildings course includes the following future-oriented topics:
+
+*   **Future directions in green buildings** [1]
+*   **Building rating system and its future** [2]
+
+The unit also covers related implementation and economic aspects such as site protection planning, construction and demolition, waste management, building commissioning, and the economics of green buildings [1][2].",partial,1 of 3 future topics; adds a Unit II item
+h01,heldout20,True,What programming libraries or frameworks are specified for the prediction model in the House Price Predictor documentation?,Scikit-learn and Python.,"The prediction model utilizes Scikit-learn algorithms for model optimization, regression-based decision-making, and real-time data processing [2].","Scikit-learn algorithms are specified for the regression-based decision-making, model optimization, and supervised learning algorithms used in the prediction model [2][5].",partial,"names Scikit-learn, omits Python"
+h02,heldout20,True,What is the targeted response time for generating predictions in the House Price Predictor system?,Within milliseconds to seconds.,The system must process user input and generate predictions within milliseconds to seconds [1].,The system targets generating predictions within milliseconds to seconds. [1],correct,
+h03,heldout20,True,What types of properties are evaluated by the House Price Predictor AI system?,Residential and commercial properties.,The House Price Predictor AI system estimates residential and commercial property prices [2].,The system estimates prices for both **residential and commercial properties**. [2],correct,
+h04,heldout20,True,What two hardware constraints are Wearable Device Operating Systems optimized for according to the presentation?,Low power consumption and small screens.,"According to the presentation, Wearable Device Operating Systems are optimized for the following constraints related to compact and power-limited environments:
+* Low-power devices (requiring efficient resource management) [1]
+* Small screens (requiring user-friendly interfaces) [1]",Wearable Device Operating Systems are optimized for **low-power** devices and **compact** environments [1][2].,correct,
+h05,heldout20,True,What wireless connectivity methods are listed in the Wearable Operating Systems slides?,"Bluetooth, Wi-Fi, and Cellular connectivity.",I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,refused,text absent from index (OS.pptx connectivity slide not extracted)
+h06,heldout20,True,Which specific wearable operating system is mentioned as supporting Google Assistant?,Wear OS by Google.,Wear OS (by Google) is mentioned as supporting voice assistants [1].,Wear OS (by Google) is the wearable operating system mentioned as supporting voice assistants [1].,correct,
+h07,heldout20,True,What is the exact course code for Green Buildings in the syllabus?,20CE32071.,The exact course code for Green Buildings is 20CE32071 [1].,20CE32071【1】,correct,
+h08,heldout20,True,What Act of 1992 is referenced in Unit IV of the Green Buildings course?,Energy Policy Act of 1992.,The Energy policy act of 1992 is referenced in Unit IV of the Green Buildings course [1].,The Energy policy act of 1992 is referenced in Unit IV of the Green Buildings course [1].,correct,
+h09,heldout20,True,Which rating systems are studied in Unit II of the Green Buildings course?,"GRIHA, IGBC, and LEED.","The rating systems studied in Unit II of the Green Buildings course are:
+
+* GRIHA [1]
+* IGBC [1]
+* LEED [1]","The rating systems studied in Unit II of the Green Buildings course are GRIHA, IGBC, and LEED [1].",correct,
+h10,heldout20,True,What commissioning topics are listed in Unit V of the Green Buildings course?,Essentials of building commissioning and costs and benefits of building commissioning.,"- Essentialsofbuildingcommissioning [1]  
+- Costsandbenefitsofbuildingcommissioning [1]","The commissioning topics listed in Unit V of the Green Buildings course are:
+
+*   Essentials of building commissioning
+*   Costs and benefits of building commissioning
+
+[1]",correct,
+u01,heldout20,False,What hyperparameter settings are recommended for the XGBoost model in the House Price Predictor documentation?,UNANSWERABLE: XGBoost is not mentioned in the documentation.,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+u02,heldout20,False,What is the monthly subscription pricing for accessing the House Price Predictor API?,UNANSWERABLE: Subscription pricing is not specified in the documentation.,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+u03,heldout20,False,What minimum battery capacity in milliampere-hours (mAh) is required for Wear OS devices?,UNANSWERABLE: Battery mAh capacity is not mentioned in the slides.,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+u04,heldout20,False,How does the Wearable OS kernel handle virtual memory paging and swap space on embedded flash?,UNANSWERABLE: Kernel virtual memory paging is not discussed in the presentation.,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+u05,heldout20,False,What minimum letter grade and percentage of class attendance are required to pass Green Buildings?,UNANSWERABLE: Grading cutoffs and attendance rules are not in the syllabus excerpt.,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question. The documents do not cover Green Buildings specifically.,correct_refusal,
+u06,heldout20,False,Who is listed as the course instructor and what are their weekly office hours for Green Buildings?,UNANSWERABLE: Instructor names and office hours are not provided in the document.,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+u07,heldout20,False,What quantum annealing algorithms are used to optimize property valuation in the predictor system?,UNANSWERABLE: Quantum computing is not part of the project documentation.,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+u08,heldout20,False,What is the maximum payload weight rating for robotic exoskeleton wearable operating systems?,UNANSWERABLE: Exoskeleton payload ratings are not in the slides.,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+u09,heldout20,False,What technical specifications for hydraulic seismic dampers are required in Unit I of Green Buildings?,UNANSWERABLE: Hydraulic seismic dampers are not covered in the Green Buildings syllabus.,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+u10,heldout20,False,How does the House Price Predictor smart contract handle escrow payments on the Ethereum blockchain?,UNANSWERABLE: Ethereum and blockchain smart contracts are not mentioned in the documentation.,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+hn01,nearmiss10,False,What are the specific topics and laboratory experiments listed in Unit VI of the Green Buildings course (20CE32071)?,,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+hn02,nearmiss10,False,What are the topics covered in Unit V of the 20CS12001 Programming For Problem Solving-Ii course syllabus?,,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question. The documents do not cover Unit V specifically.,correct_refusal,
+hn03,nearmiss10,False,"According to the Green Buildings course (20CE32071) syllabus, which textbook authored by Tanmoy Som is recommended for building envelope design?",,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+hn04,nearmiss10,False,What is the minimum passing attendance percentage required specifically in Unit IV of 20EE12001 Basic Electrical Engineering?,,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+hn05,nearmiss10,False,"In the House Price Predictor documentation, what criterion parameter (gini impurity versus log_loss) is configured for the Decision Tree regressor?",,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+hn06,nearmiss10,False,What numerical learning rate and gradient clipping threshold are specified for the training pipeline in the House Price Predictor documentation?,,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+hn07,nearmiss10,False,What is the maximum tree depth (max_depth) hyperparameter configured to prevent overfitting in the Decision Tree price prediction model?,,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+hn08,nearmiss10,False,"In the Wearable Device Operating Systems presentation, what specific Linux kernel version (such as 5.15 or 6.1 LTS) is stated as the minimum requirement for Wear OS?",,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+hn09,nearmiss10,False,"According to the Wearable Device Operating Systems slides, what round display pixel resolution (e.g., 454x454) is required for smartwatch UI rendering?",,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,
+hn10,nearmiss10,False,"In the Wearable Device Operating Systems presentation, what task scheduling latency benchmark in microseconds is reported for the real-time embedded kernel?",,I could not find enough information in the provided documents to answer this question.,I could not find enough information in the provided documents to answer this question.,correct_refusal,

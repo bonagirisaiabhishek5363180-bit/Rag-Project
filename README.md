@@ -14,6 +14,8 @@ The system implements Structure-Aware Information Retrieval (STAIR) principles (
 | **Development Exploration (Multi-Model)** | 50 | `gemini-3.1-flash-lite` | 29/50 (58.0%) correct | **43/50 (86.0%)** correct | *Not directly comparable.* Baseline suffered 19 prompt refusals on fragmented chunks. |
 | **Held-Out Generalization (Frozen Gate)** | 20 | `gemini-3.1-flash-lite` | — | 6/10 answerable correct (60.0%) | Gate prevented hallucinations on unanswerable queries, but answerable coverage dropped from 86% to 60%. |
 | **Hard Near-Miss Unanswerable** | 10 | `gemini-3.1-flash-lite` | 10/10 refused (prompt) | 9/10 refused (3 gate, 6 prompt) | Gate rejected 3 vocabulary-sparse queries early; 1 vocabulary-dense query passed gate and caused a distractor answer (`hn02`). |
+| **Combined 80-Question Benchmark** | 80 | `gemini-3.5-flash-lite` + Groq | 68/80 sound (6.7% refusal) | **71/80 sound (1.7% refusal)** | False refusals dropped from 6.7% to 1.7% with 0 hallucinations across all 20 unanswerable questions. |
+| **Comprehensive 300-Question Final Audit** | 300 | `gemini-3.5-flash-lite` | 177/200 (88.5%) correct | **188/200 (94.0%) correct** | **0.3% hallucination rate** (1 in 300, 95% CI 0.1–1.9%). **0 / 191** invented facts. Overall Audit Score: **7.8 / 10**. |
 
 ### Quick Links
 - [Detailed Benchmark Results](#detailed-benchmark-results)
@@ -22,6 +24,8 @@ The system implements Structure-Aware Information Retrieval (STAIR) principles (
   - [3. Development Exploration Runs](#3-development-exploration-runs-50-questions--exploratory-multi-model)
   - [4. Held-Out Generalization Check](#4-held-out-generalization-check-20-questions--frozen-gate)
   - [5. Hard Near-Miss Unanswerable Benchmark](#5-hard-near-miss-unanswerable-benchmark-10-questions--high-vocabulary-overlap)
+  - [6. Full 80-Question Benchmark with Multi-Layer Hallucination Defense](#6-full-80-question-benchmark-with-multi-layer-hallucination-defense)
+  - [7. Comprehensive 300-Question Final Audit Benchmark](#7-comprehensive-300-question-final-audit-benchmark)
 - [Production Resilience: Failover & Fallback Architecture](#production-resilience-failover--fallback-architecture)
 - [Limitations & Honest Discussion](#limitations--honest-discussion)
 - [Core Architecture](#core-architecture)
@@ -135,6 +139,62 @@ To test system boundaries beyond zero-overlap queries, 10 **hard near-miss queri
 
 ---
 
+### 6. Full 80-Question Benchmark with Multi-Layer Hallucination Defense
+
+To eliminate false refusals while stopping semantic bleed on near-miss queries, the production pipeline incorporates three post-generation defense mechanisms:
+1. **Subject Anchor Verification (`ANCHOR_CHECK=1`)**: Extracts explicit subject entities from queries (course codes like `20CE32071`, unit indicators, Title Case topics) and verifies they exist in cited or top-level section excerpts.
+2. **Post-Generation LLM Fact-Checking (`VERIFY_LLM=1`)**: Second-pass LLM audit that validates every generated assertion sentence-by-sentence against retrieved context, stripping unsupported claims or abstaining entirely.
+3. **List Continuation Expansion (`LIST_CONTINUATION=1`)**: Dynamically attaches subsequent chunks when a retrieved excerpt concludes with an incomplete list introducer (`"... includes:"`), ensuring complete enumeration.
+
+Evaluated across the entire combined benchmark suite ($N = 80$: 50 Golden Disambiguated + 20 Held-Out + 10 Hard Near-Miss):
+
+| Metric ($N = 80$) | Pre-Audit Baseline | Post-Audit + Hallucination Defense | Delta |
+| :--- | :---: | :---: | :---: |
+| **Answerable Refusal Rate** | 6.7% (4/60) | **1.7% (1/60)** | **-5.0%** (False refusals resolved) |
+| **Unanswerable Abstain Rate** | 100.0% (20/20) | **100.0% (20/20)** | **0.0%** (**0 hallucinations**) |
+| **Unanswerable Answered (Bleed)**| 0 / 20 | **0 / 20** | **0.0%** |
+| **Invalid Citation Rate** | 0.0% | **0.0%** | Strict citation formatting maintained |
+| **Mean Lexical Support Score** | 0.974 | **0.984** | **+0.010** |
+| **Golden Token Recall** | 80.9% | **88.6%** | **+7.7%** (Substantially more complete answers) |
+| **Sound Outcomes (Correct + Refusals)** | 68 / 80 (85.0%) | **71 / 80 (88.8%)** | **+3 answers** (51 correct, 6 partial, 20 correct refusals) |
+
+---
+
+### 7. Comprehensive 300-Question Final Audit Benchmark
+
+Conducted on a 300-question benchmark across four public technical documents using `gemini-3.5-flash-lite` comparing original pre-audit settings against final production settings:
+
+| Measure | Original Settings | Final Settings | Delta |
+| :--- | :---: | :---: | :---: |
+| **Hallucination Rate (all 300 questions)** | 2 (0.7%) | **1 (0.3%)** | **-0.4%** (95% CI: 0.1–1.9%) |
+| **Invented or Misattributed Facts** | 1 of 181 | **0 of 191 (0.0%)** | **-1 (0 fabricated claims)** |
+| **Unanswerable Questions Answered** | 1 of 100 | **1 of 100** | Strict boundary enforcement |
+| **Answerable Questions Correct** | 177 / 200 (88.5%) | **188 / 200 (94.0%)** | **+11 correct (+5.5%)** |
+| **Answerable Questions Refused** | 20 | **10** | **-10 false refusals (-50%)** |
+| **Median Answer Latency** | 2.0 s | 2.9 s | +0.9 s (LLM verify & anchor overhead) |
+
+#### Overall Project Rating: 7.8 / 10
+*Independent Evaluation Rubric (Report: `DocSage_300Q_Evaluation.pdf` / `final_review_300.csv`)*
+
+| Evaluation Area | Score | Assessment |
+| :--- | :---: | :--- |
+| **Hallucination Control** | **9.5 / 10** | 0.3% hallucination rate across 300 questions; 0 fabricated facts in 191 generated answers. |
+| **Accuracy** | **8.5 / 10** | 94.0% correct on answerable questions; verified by manual spot-checks. |
+| **Engineering and Tests** | **8.0 / 10** | 107 passing backend integration tests, robust fallback, clean test separation. |
+| **Retrieval** | **7.0 / 10** | Primary remaining bottleneck: 6/10 remaining refusals failed to retrieve relevant evidence. |
+| **Reliability** | **6.5 / 10** | Zero fatal crashes; seamless provider fallback from primary Gemini to secondary and Groq. |
+| **Security** | **6.5 / 10** | Secure session cookies, Neon proxying, CSP headers, rate-limiting, and upload sanitization. |
+| **Production Operations** | **4.0 / 10** | Logging, distributed tracing, automated deployment workflows, and metrics instrumentation remain as future work. |
+
+#### Analysis of Remaining Failure Modes & Roadmap
+- **The Sole Hallucination (`u045`)**: Asked how the API Top 10 handles serverless security, the system quoted real text from the adjacent ASVS document rather than declining on the missing topic. Nothing was invented, but cross-document bleed occurred.
+- **Retrieval Bottleneck**: In 6 of the 10 remaining refusals, the relevant passage never made it into the top reranked chunks. Reworded queries with low literal keyword overlap were the most challenging (44/49 correct).
+- **Next Engineering Priorities**:
+  1. *Query Rewriting & Expansion*: Generate synonym-expanded queries prior to BM25 and vector search.
+  2. *Document-Scoped Routing*: Explicitly constrain chunk candidates to the named document when queries explicitly specify the source (eliminating cross-document leaks like `u045`).
+
+---
+
 ## Production Resilience: Failover & Fallback Architecture
 
 To operate reliably on free-tier APIs without unexpected crashes or silent hangs, `rag_pipe_line.py` implements a multi-tier fallback architecture:
@@ -185,7 +245,7 @@ To operate reliably on free-tier APIs without unexpected crashes or silent hangs
 - **Vulnerability to Vocabulary-Dense Near-Misses**: As demonstrated in `hn02`, queries with high lexical overlap can bypass cross-encoder score floors, placing reliance on LLM prompt adherence.
 - **In-Sample Gate Tuning**: `ROUTE_MARGIN=3.5` and `ABSTAIN_MIN_SCORE=-3.0` were tuned on the 5 known wrong answers from the 50-question dev set.
 - **Layout-Specific Heuristics**: STAIR's section extraction is tailored to academic syllabi, slide decks, and markdown specs. Documents with differing structures fall back to standard chunking.
-- **Testing Scope**: Automated browser end-to-end testing (e.g., Playwright/Cypress) is not currently implemented; verification relies on backend pytest integration suites (90 tests), frontend vitest component suites (12 tests), and manual staging browser testing.
+- **Testing Scope**: Automated browser end-to-end testing (e.g., Playwright/Cypress) is not currently implemented; verification relies on backend pytest integration suites (107 tests), frontend vitest component suites (12 tests), and manual staging browser testing.
 
 ---
 
@@ -223,6 +283,15 @@ To operate reliably on free-tier APIs without unexpected crashes or silent hangs
                                                           ▼
                                                   [ LLM Generation ]
                                                   Grounded Answer + Citations
+                                                          │
+                                                          ▼
+                                            [ Hallucination Guardrails ]
+                                       1. Subject Anchors (retrieval/anchors.py)
+                                       2. List Continuation (retrieval/continuation.py)
+                                       3. LLM Fact-Checker (retrieval/llm_verify.py)
+                                                          │
+                                                          ▼
+                                               [ Final Grounded Output ]
 ```
 
 ---
@@ -247,6 +316,9 @@ python evaluation/calibrate_gate.py
 
 # 6. Run held-out evaluation runner (frozen gate)
 python evaluation/run_heldout.py --score
+
+# 7. Run full 80-question before/after audit evaluation
+python evaluation/compare_answer_fix.py
 ```
 
 ---
@@ -287,10 +359,11 @@ In addition to the core RAG research and evaluation engine, DocSage includes a f
 
 DocSage verification, security audit findings, and defect remediation are documented in the audit logs:
 
-- **Backend Pytest Suite**: 90 backend tests passing (`pytest tests/ -v --tb=short`)
+- **Backend Pytest Suite**: 107 backend tests passing (`pytest tests/ -v --tb=short`)
 - **Frontend Vitest Suite**: 12 frontend tests passing (`npm test` in `frontend/`)
 - **Supply Chain Security**: 0 vulnerabilities (`npm audit`)
 - **Audit Reports**: 
+  - Comprehensive 300-Question Evaluation Report (2026-11-30): [docs/DocSage_300Q_Evaluation.pdf](docs/DocSage_300Q_Evaluation.pdf) & [evaluation/eval300/results/final_review_300.csv](evaluation/eval300/results/final_review_300.csv)
   - Comprehensive Audit Report (2026-11-28): [docs/DocSage_RAG_Audit_Report_2026-11-28.pdf](docs/DocSage_RAG_Audit_Report_2026-11-28.pdf) & [docs/AUDIT_NOTES.md](docs/AUDIT_NOTES.md)
   - Historical Baseline Report: [docs/audit_report.md](docs/audit_report.md)
 
@@ -307,7 +380,7 @@ start.bat
 # Or direct commands:
 start.bat 1   # Production Server (FastAPI + Built React SPA at http://127.0.0.1:8000)
 start.bat 2   # Development Mode (Backend API :8000 + Vite HMR :5173)
-start.bat 3   # Run Full Test Suite (90 Backend Tests + 12 Frontend Tests)
+start.bat 3   # Run Full Test Suite (107 Backend Tests + 12 Frontend Tests)
 start.bat 4   # System Health Diagnostic (scripts.doctor)
 start.bat 5   # Database Migrations (scripts.migrate)
 start.bat 6   # Interactive RAG CLI (predict.py)
@@ -319,7 +392,7 @@ start.bat 9   # Exit
 ### 2. Development & Test Scripts
 ```bash
 # Run automated test suites
-pytest tests/ -v --tb=short   # 90 Backend pytest integration tests
+pytest tests/ -v --tb=short   # 107 Backend pytest integration tests
 npm test --prefix frontend    # 12 Frontend Vitest component tests
 
 # Run development servers

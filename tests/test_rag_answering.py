@@ -41,8 +41,9 @@ class FakeLLM:
 @pytest.fixture
 def pipeline(monkeypatch):
     for k in ("ROUTE_MARGIN", "ABSTAIN_MIN_SCORE", "GATE_AMBIGUOUS_ACTION", "RERANK_TOP_K",
-              "REFUSAL_RETRY", "REFUSAL_RETRY_MIN_SCORE", "VERIFY_STRICT"):
+              "REFUSAL_RETRY", "REFUSAL_RETRY_MIN_SCORE", "VERIFY_STRICT", "ANCHOR_CHECK"):
         monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("VERIFY_LLM", "0")  # the LLM fact-check has its own tests below
 
     def setup(scored, *answers, retrieved=None):
         """scored: [(doc, rank_score, raw_score)] best-first."""
@@ -247,3 +248,152 @@ def test_refusal_detection():
 def test_citations_after_the_full_stop_count_for_the_sentence():
     rep = verify_answer("It estimates residential and commercial property prices. [3][1]", [ABSTRACT.page_content] * 3)
     assert rep["claims"] == 1 and rep["uncited_claims"] == [] and rep["support_score"] == 1.0
+
+
+# -------------------------------------------------------- subject anchors
+from retrieval.anchors import extract_anchors, missing_anchors
+
+
+def test_anchor_extraction_is_general_and_whole_word():
+    names = lambda q: [a[1] for a in extract_anchors(q)]
+    assert names("What minimum letter grade is required to pass Green Buildings?") == ["Green Buildings"]
+    assert names("What topics are in Unit VI of 20CE32071?") == ["20CE32071", "Unit VI"]
+    assert names("What types of real estate properties does the valuation model evaluate?") == []
+    assert names("What privacy-related objective is listed?") == []
+    v = doc("UNIT - V Building Commissioning")
+    assert missing_anchors("What is in Unit 5?", [v]) == []          # Roman == Arabic
+    assert missing_anchors("What is in Unit VI?", [v]) == ["Unit VI"]  # V never matches VI
+    assert missing_anchors("What is in Unit V?", [doc("UNIT VI only")]) == ["Unit V"]
+
+
+def test_off_subject_answer_is_refused(pipeline):
+    regs = doc("A student must secure grade C with 75% aggregate attendance to pass any course.",
+               source="sources/regulations.pdf", path="Academic Regulations > Attendance")
+    llm, _ = pipeline([(regs, 4.0, 4.0)], "Grade C and 75% attendance [1].")
+    out = rp.rag_run("What minimum letter grade and percentage of class attendance are required to pass Green Buildings?")
+    assert is_refusal(out["answer"]) and "Green Buildings" in out["answer"]
+    assert out["gate"]["anchor_check"]["missing"] == ["Green Buildings"]
+
+
+def test_anchor_found_in_section_path_is_accepted(pipeline):
+    unit = doc("Commissioning process and documentation.", path="20CE32071-GREEN BUILDINGS > Unit V: Commissioning")
+    llm, _ = pipeline([(unit, 4.0, 4.0)], "Commissioning process and documentation [1].")
+    out = rp.rag_run("What does Unit V of Green Buildings cover?")
+    assert not is_refusal(out["answer"])
+
+
+# -------------------------------------------------------- LLM fact-check
+from retrieval import llm_verify
+
+
+def _checker(reply):
+    calls = []
+    def gen(prompt):
+        calls.append(prompt)
+        return reply, "judge", []
+    return gen, calls
+
+
+def test_llm_check_rewrites_flagged_answer_keeping_supported_part():
+    ans = "Users log in with credentials and role-based access control is enforced [1]."
+    replies = iter(['{"on_topic": true, "unsupported": [1], "reason": "RBAC not stated"}',
+                    "Users and administrators authenticate with login credentials [1]."])
+    calls = []
+    def gen(prompt):
+        calls.append(prompt)
+        return next(replies), "judge", []
+    new, rep = llm_verify.check_answer(ans, "What is required for secure access?", "CTX", gen)
+    assert new == "Users and administrators authenticate with login credentials [1]."
+    assert rep["action"] == "rewritten" and "flagged these sentences" in calls[1]
+
+
+def test_llm_check_falls_back_to_removal_when_rewrite_fails():
+    ans = "It estimates residential and commercial property prices [1]. It was built by Google in 2019 [1]."
+    replies = iter(['{"on_topic": true, "unsupported": [2], "reason": "2019/Google not stated"}'])
+    def gen(prompt):
+        try:
+            return next(replies), "judge", []
+        except StopIteration:
+            raise RuntimeError("provider down")
+    new, rep = llm_verify.check_answer(ans, "What does it estimate?", "CTX", gen)
+    assert new == "It estimates residential and commercial property prices [1]."
+    assert rep["action"] == "removed_unsupported" and rep["rewrite_error"] == "RuntimeError"
+
+
+def test_llm_check_refuses_off_topic_and_fully_unsupported():
+    gen, _ = _checker('{"on_topic": false, "unsupported": [], "reason": "general rules"}')
+    assert llm_verify.check_answer("Grade C [1].", "q", "c", gen)[0] is None
+    replies = iter(['```json\n{"on_topic": true, "unsupported": [1]}\n```', rp.REFUSAL_SENTENCE])
+    gen = lambda prompt: (next(replies), "judge", [])
+    assert llm_verify.check_answer("Grade C is needed [1].", "q", "c", gen)[0] is None  # rewrite found nothing
+
+
+def test_llm_check_fails_open_and_reports_it():
+    gen, _ = _checker("I think it is fine")
+    new, rep = llm_verify.check_answer("Fact here [1].", "q", "c", gen)
+    assert new == "Fact here [1]." and rep["llm_check"] == "unavailable"
+
+
+def test_llm_check_keeps_bullet_layout():
+    ans = "Inputs:\n- Location [1].\n- Area [1].\n- Infrastructure quality [2]."
+    units = llm_verify.split_units(ans)
+    assert llm_verify.rebuild(ans, units, {3}) == "Inputs:\n- Location [1].\n- Area [1]."
+
+
+def test_pipeline_runs_llm_check_and_refuses_when_judge_says_off_topic(pipeline, monkeypatch):
+    monkeypatch.setenv("VERIFY_LLM", "1")
+    llm, _ = pipeline([(ABSTRACT, 5.0, 5.0)], "It estimates property prices [1].",
+                      '{"on_topic": false, "unsupported": [], "reason": "x"}')
+    out = rp.rag_run("What does the model estimate?")
+    assert is_refusal(out["answer"]) and out["verification"]["llm_check"]["action"] == "refused_off_topic"
+    assert len(llm.prompts) == 2 and "strict fact-checker" in llm.prompts[1]
+
+
+def test_llm_check_keeps_short_correct_answers():
+    gen, _ = _checker('{"on_topic": true, "unsupported": [], "reason": "supported"}')
+    assert llm_verify.check_answer("Fitbit OS [1].", "q", "c", gen)[0] == "Fitbit OS [1]."
+    assert llm_verify.check_answer("* Navigation [1]", "q", "c", gen)[0] == "* Navigation [1]"
+
+
+def test_anchor_may_come_from_same_document_section_but_not_another_section(pipeline):
+    report_a = doc("Predictions are generated within milliseconds to seconds.", path="Declaration > Response Time")
+    report_b = doc("House Price Predictor is a machine learning system.", path="Declaration > Introduction")
+    llm, _ = pipeline([(report_a, 3.0, 3.0), (report_b, 1.0, 1.0)], "Within milliseconds to seconds [1].")
+    out = rp.rag_run("What is the targeted response time in the House Price Predictor system?")
+    assert not is_refusal(out["answer"])                                     # h02
+    regs = doc("Grade C and 75% attendance are required to pass any course.",
+               source="sources/book.pdf", path="Academic Regulations 2022 > Attendance")
+    course = doc("Green Buildings: energy efficient design.", source="sources/book.pdf",
+                 path="20CE32071 Green Buildings > Unit I")
+    llm, _ = pipeline([(regs, 3.0, 3.0), (course, -2.0, -2.0)], "Grade C and 75% attendance [1].")
+    out = rp.rag_run("What grade and attendance are required to pass Green Buildings?")
+    assert is_refusal(out["answer"])                                         # u05
+
+
+# -------------------------------------------------------- list continuation
+from retrieval.continuation import expand_continuations, introduces_list, next_section_id
+
+
+def test_list_intro_pulls_in_next_section():
+    intro = Document(page_content="[dt | Scope]\nThe project scope includes:\nTechnical Components:",
+                     metadata={"section_id": "dt documentation::0008", "source": "dt.pdf"})
+    other = Document(page_content="Something complete.", metadata={"section_id": "dt documentation::0003"})
+    items = Document(page_content="[dt | ML Engine]\nLinear Regression, Decision Tree",
+                     metadata={"leaf_title": "Machine Learning Prediction Engine"})
+    asked = []
+    out, added = expand_continuations([intro, other], fetch=lambda sid: asked.append(sid) or [items])
+    assert asked[0] == "dt documentation::0009" and added == 1 and len(out) == 2
+    assert out[0].page_content.endswith("Technical Components:\nMachine Learning Prediction Engine\nLinear Regression, Decision Tree")
+    assert next_section_id("x::0099") == "x::0100" and next_section_id(None) is None
+    assert not introduces_list("A normal sentence.") and introduces_list("Includes the following:")
+
+
+def test_numbered_list_run_is_followed_until_numbering_stops():
+    intro = Document(page_content="Scope\nTechnical Components:", metadata={"section_id": "d::0008"})
+    store = {"d::0009": [Document(page_content="Linear Regression", metadata={"leaf_title": "1 Machine Learning Prediction Engine"})],
+             "d::0010": [Document(page_content="Dashboard", metadata={"leaf_title": "2 User & System Interface"})],
+             "d::0011": [Document(page_content="Pipelines", metadata={"leaf_title": "3 Data Processing Module"})],
+             "d::0012": [Document(page_content="Unrelated", metadata={"leaf_title": "1.3 Objectives"})]}
+    out, added = expand_continuations([intro], fetch=lambda sid: store.get(sid, []))
+    assert added == 3
+    assert out[0].page_content.endswith("1 Machine Learning Prediction Engine\nLinear Regression\n2 User & System Interface\nDashboard\n3 Data Processing Module\nPipelines")

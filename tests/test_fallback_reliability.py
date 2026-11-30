@@ -19,6 +19,7 @@ def keys(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "g-secret-value")
     monkeypatch.setenv("GENERATOR", "auto")
     monkeypatch.delenv("GROQ_FALLBACK_MODELS", raising=False)
+    monkeypatch.setenv("VERIFY_LLM", "0")
     rp._DEAD_GEMINI_KEYS.clear()
     yield
     rp._DEAD_GEMINI_KEYS.clear()

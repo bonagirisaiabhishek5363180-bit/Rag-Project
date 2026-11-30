@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-29",
+  "index": "chroma_db_stair_v2 (995 chunks)",
+  "generator": "gemini-3.5-flash-lite with Groq fallback",
+  "labels_by": "AI review (Claude) of every answer against the golden answer; verify by hand before publishing",
+  "before_summary": {
+    "n": 80,
+    "errors": 0,
+    "answerable_n": 60,
+    "unanswerable_n": 20,
+    "answerable_refusal_rate": 0.067,
+    "unanswerable_abstain_rate": 1.0,
+    "unanswerable_answered": 0,
+    "invalid_citation_rate": 0.0,
+    "unsupported_number_rate": 0.0,
+    "mean_support_score": 0.974,
+    "golden_token_recall": 0.809,
+    "fallback_rate": 0.054,
+    "latency_p50_ms": 1351.3,
+    "latency_p95_ms": 9790.0
+  },
+  "after_summary": {
+    "n": 80,
+    "errors": 0,
+    "answerable_n": 60,
+    "unanswerable_n": 20,
+    "answerable_refusal_rate": 0.017,
+    "unanswerable_abstain_rate": 1.0,
+    "unanswerable_answered": 0,
+    "invalid_citation_rate": 0.0,
+    "unsupported_number_rate": 0.0,
+    "mean_support_score": 0.984,
+    "golden_token_recall": 0.886,
+    "fallback_rate": 0.424,
+    "latency_p50_ms": 5037.1,
+    "latency_p95_ms": 16815.9
+  },
+  "after_label_counts": {
+    "correct": 51,
+    "partial": 6,
+    "wrong": 2,
+    "refused": 1,
+    "correct_refusal": 20,
+    "hallucinated_answer": 0
+  }
+}

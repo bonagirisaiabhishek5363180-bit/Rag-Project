@@ -170,3 +170,26 @@ def test_stair_pool_interleaves_global_hits_before_capping():
     pool = build_pool(sec, glob, 16)
     assert sum(d.page_content.startswith("g") for d in pool) == 8   # old order kept only 4
     assert len({d.page_content for d in pool}) == 16
+
+
+def test_rerank_windows_cover_whole_chunk_and_keep_header():
+    from retrieval.reranker import passage_windows
+    text = "[dt | Intro]\n" + "TOC line. " * 60 + "ABSTRACT residential and commercial property prices. " + "x " * 200
+    wins = passage_windows(text, size=700, overlap=200)
+    assert len(wins) > 1 and all(w.startswith("[dt | Intro]\n") for w in wins)
+    assert any("residential and commercial" in w for w in wins)
+    assert passage_windows("short chunk") == ["short chunk"]
+
+
+def test_reranker_uses_best_window_score():
+    from langchain_core.documents import Document
+    from retrieval.reranker import Reranker
+    r = Reranker.__new__(Reranker)
+    class M:
+        def predict(self, pairs):
+            return [5.0 if "residential" in t else -5.0 for _, t in pairs]
+    r.model = M()
+    noisy = Document(page_content="[d | s]\n" + "TOC. " * 300 + " residential and commercial " + "y " * 300, metadata={})
+    clean = Document(page_content="unrelated", metadata={})
+    out = r.rerank_scored_with_raw("q", [clean, noisy])
+    assert out[0][0] is noisy and out[0][2] == 5.0

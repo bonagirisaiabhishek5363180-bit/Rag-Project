@@ -76,6 +76,9 @@ chroma_store*/
 /evaluation/old_*
 /evaluation/audit_answers.py
 /evaluation/inspect_mismatches.py
+/evaluation/*_raw.json
+/evaluation/eval300/results/*.jsonl
+/evaluation/eval300/dataset/*_raw.json
 
 # ==============================================================================
 # Large Files, Sources, Binaries & Media Assets

@@ -46,10 +46,10 @@ sys.path.insert(0, str(BASE.parent))
 CONFIGS = {
     "before": {"PROMPT_FILE": "prompts/qa_2_basic_prompt.yaml", "RERANK_TOP_K": "3",
                "GATE_AMBIGUOUS_ACTION": "abstain", "GATE_SCORE": "ranked", "REFUSAL_RETRY": "0",
-               "VERIFY_STRICT": "0"},
-    "after": {"PROMPT_FILE": "prompts/qa_4_grounded_reasoning.yaml", "RERANK_TOP_K": "5",
+               "VERIFY_STRICT": "0", "ANCHOR_CHECK": "0", "VERIFY_LLM": "0", "LIST_CONTINUATION": "0"},
+    "after": {"PROMPT_FILE": "prompts/qa_4_grounded_reasoning.yaml", "RERANK_TOP_K": "8",
               "GATE_AMBIGUOUS_ACTION": "answer", "GATE_SCORE": "raw", "REFUSAL_RETRY": "1",
-              "VERIFY_STRICT": "0"},
+              "VERIFY_STRICT": "0", "ANCHOR_CHECK": "1", "VERIFY_LLM": "1", "LIST_CONTINUATION": "1"},
 }
 
 

@@ -2,7 +2,7 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import List, Optional, Tuple, Set
+from typing import List, Optional, Tuple
 
 import yaml
 from dotenv import load_dotenv
@@ -10,11 +10,13 @@ from dotenv import load_dotenv
 from retrieval.gate import abstain_message, decide, match_sources, source_of
 from retrieval.merge import merge_results
 from retrieval.reranker import Reranker
-from retrieval.verify import REFUSAL_PREFIX, is_refusal, strip_invalid_citations, verify_answer
+from retrieval.anchors import missing_anchors
+from retrieval.llm_verify import check_answer
+from retrieval.verify import _CITE, REFUSAL_PREFIX, is_refusal, strip_invalid_citations, verify_answer
 
 # .env must be loaded BEFORE reading PROMPT_FILE / thresholds (it used to be loaded after
 # the prompt template, so PROMPT_FILE in .env was ignored).
-load_dotenv(override=True)
+load_dotenv(override=False)  # real environment variables win over .env (the eval harness sets them per config)
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -205,94 +207,6 @@ If none does, reply exactly: """ + REFUSAL_SENTENCE + "\n\nANSWER:\n"
 _FOLLOWUP_WORDS = {"it", "its", "they", "them", "their", "this", "that", "these", "those", "he",
                    "she", "his", "her", "also", "same", "previous", "above", "former", "latter",
                    "second", "first", "next", "other", "another", "more"}
-
-# Patterns to detect specific entities in questions that should be matched in excerpts
-_COURSE_CODE_PATTERN = re.compile(r"\b\d{2}[A-Z]{2}\d{5}\b")  # e.g., 20CE32071
-_UNIT_PATTERN = re.compile(r"\bunit\s+(?:i{1,3}|iv|v|vi|[1-6])\b", re.IGNORECASE)
-_DOC_NAME_PATTERN = re.compile(r"\b(?:OS\.pptx|DOC-\d+|dt documentation)\b", re.IGNORECASE)
-
-
-def _extract_question_entities(query: str) -> Set[str]:
-    """Extract specific entity identifiers from the question that must appear in excerpts."""
-    entities = set()
-    # Course codes like 20CE32071
-    entities.update(_COURSE_CODE_PATTERN.findall(query))
-    # Unit references like "Unit V", "unit 3"
-    entities.update(m.lower() for m in _UNIT_PATTERN.findall(query))
-    # Document names
-    entities.update(_DOC_NAME_PATTERN.findall(query))
-    return entities
-
-
-def _excerpts_mention_entity(docs, entity: str) -> bool:
-    """Check if any excerpt mentions the specific entity."""
-    entity_lower = entity.lower()
-    for doc in docs:
-        content = (doc.page_content or "").lower()
-        meta = getattr(doc, "metadata", {}) or {}
-        source = str(meta.get("source", "")).lower()
-        section = str(meta.get("section_path", "")).lower()
-        if entity_lower in content or entity_lower in source or entity_lower in section:
-            return True
-    return False
-
-
-def _check_entity_coverage(query: str, docs) -> bool:
-    """
-    If the question names a specific entity (course code, unit, document),
-    require at least one excerpt to mention it. Return True if covered, False if missing.
-    """
-    entities = _extract_question_entities(query)
-    if not entities:
-        return True  # No specific entity to check
-    for entity in entities:
-        if not _excerpts_mention_entity(docs, entity):
-            return False
-    return True
-
-
-def _detect_cross_document_bleed(answer: str, docs, query: str) -> bool:
-    """
-    Detect if answer might be bleeding from wrong document.
-    Checks if answer cites excerpts from a document that doesn't match the question's
-    explicit document reference or main topic.
-    """
-    # Get the document sources used in the answer
-    from retrieval.verify import _CITE
-    cited_indices = [int(c) for c in _CITE.findall(answer) if 1 <= int(c) <= len(docs)]
-    if not cited_indices:
-        return False
-
-    cited_sources = set()
-    for idx in cited_indices:
-        doc = docs[idx - 1]
-        source = source_of(doc)
-        cited_sources.add(os.path.basename(str(source).replace("\\", "/")).lower())
-
-    # If question mentions a specific document, answer should cite it
-    query_lower = query.lower()
-    doc_keywords = {
-        "house price": "dt documentation",
-        "wearable": "os.pptx",
-        "green building": "doc-20260729",
-        "20ce32071": "doc-20260729",
-    }
-
-    expected_docs = set()
-    for keyword, doc_pattern in doc_keywords.items():
-        if keyword in query_lower:
-            expected_docs.add(doc_pattern)
-
-    # Also check for explicit document mentions
-    explicit_docs = _DOC_NAME_PATTERN.findall(query_lower)
-    for d in explicit_docs:
-        expected_docs.add(d.lower())
-
-    if expected_docs and not (cited_sources & expected_docs):
-        return True  # Cross-document bleed detected
-
-    return False
-
 
 def looks_like_followup(query: str) -> bool:
     words = re.findall(r"[a-z']+", query.lower())
@@ -513,6 +427,58 @@ def finalize_answer(answer: str, docs):
     return cleaned, report
 
 
+def _cited_docs(answer: str, docs):
+    idx = sorted({int(c) for c in _CITE.findall(answer or "") if 1 <= int(c) <= len(docs)})
+    return [docs[i - 1] for i in idx] or list(docs)
+
+
+def _top_section(doc):
+    meta = getattr(doc, "metadata", {}) or {}
+    path = str(meta.get("section_path") or "")
+    return (source_of(doc), path.split(" > ")[0].strip().lower())
+
+
+def anchor_scope(cited, candidates):
+    """Cited excerpts plus every retrieved chunk from the same document AND top-level section.
+    A chunk deep inside a report need not repeat the report's name (heldout h02), but general
+    regulations do not become course-specific because the same PDF also holds that course (u05)."""
+    keys = {_top_section(d) for d in cited}
+    extra = [d for d in (candidates or []) if _top_section(d) in keys]
+    return list(cited) + extra
+
+
+def guard_answer(query: str, answer: str, verification: dict, docs, context: str, info: dict, trace: list,
+                 candidates=None):
+    """Hallucination guards applied after generation (skipped for refusals):
+    1. subject anchors: the question's named subject (course code, unit, title-cased name, quoted
+       phrase) must appear in the excerpts the answer cites (u05-type off-subject answers);
+    2. LLM fact-check (VERIFY_LLM=1, default): unsupported sentences removed, off-topic or fully
+       unsupported answers replaced by a refusal."""
+    if is_refusal(answer):
+        return answer, verification
+    if _env_flag("ANCHOR_CHECK", True):
+        missing = missing_anchors(query, anchor_scope(_cited_docs(answer, docs), candidates))
+        if missing:
+            info["anchor_check"] = {"missing": missing}
+            refusal = REFUSAL_SENTENCE + " The documents do not cover " + ", ".join(missing) + " specifically."
+            verification = dict(verification, replaced_by_refusal=True, reason="question subject not in cited excerpts")
+            return refusal, verification
+    if _env_flag("VERIFY_LLM", True):
+        checked, report = check_answer(answer, query, context, generate_answer_traced)
+        verification = dict(verification, llm_check=report)
+        trace.append({"verify_llm": report.get("action", report.get("llm_check"))})
+        if checked is None:
+            verification["replaced_by_refusal"] = True
+            return REFUSAL_SENTENCE, verification
+        if checked != answer:
+            checked, _ = strip_invalid_citations(checked, len(docs))
+            v2 = verify_answer(checked, [d.page_content for d in docs])
+            verification.update({k: v2[k] for k in ("support_score", "claims", "supported_claims",
+                                                    "unsupported_claims", "uncited_claims", "unsupported_numbers")})
+        return checked, verification
+    return answer, verification
+
+
 def _accept_second_look(answer, docs) -> bool:
     if is_refusal(answer):
         return False
@@ -535,6 +501,12 @@ def rag_run(query: str, sources=None, history=None):
 
     top_k = max(1, _env_int("RERANK_TOP_K", 5))
     top = ranked[:top_k]
+    if _env_flag("LIST_CONTINUATION", True) and info["action"] != "abstain":
+        from retrieval.continuation import expand_continuations
+        expanded, added = expand_continuations([d for d, _ in top])
+        if added:
+            top = [(d, s) for d, (_, s) in zip(expanded, top)]  # merged in place: same order/scores
+            info["list_continuations"] = added
     ranked_docs = [doc for doc, _ in top]
     trace, second_look = [], False
 
@@ -565,18 +537,9 @@ def rag_run(query: str, sources=None, history=None):
             except GenerationError as err:
                 trace += [{"retry": "second_look"}] + err.trace  # keep the first answer
         answer, verification = finalize_answer(answer, ranked_docs)
-
-    # Post-generation validation checks
-    # 1. Check entity coverage (fixes u05 - wrong subject)
-    if not _check_entity_coverage(normalized_query, ranked_docs):
-        answer = REFUSAL_SENTENCE
-        verification = verify_answer(answer, [d.page_content for d in ranked_docs])
-        info["entity_check_failed"] = True
-    # 2. Check for cross-document bleed (fixes q029 - wrong document)
-    elif _detect_cross_document_bleed(answer, ranked_docs, normalized_query):
-        answer = REFUSAL_SENTENCE
-        verification = verify_answer(answer, [d.page_content for d in ranked_docs])
-        info["cross_document_bleed"] = True
+        answer, verification = guard_answer(normalized_query, answer, verification, ranked_docs,
+                                            build_context(ranked_docs), info, trace,
+                                            candidates=[d for d, _, _ in scored_raw])
 
     info["second_look_used"] = second_look
     return {

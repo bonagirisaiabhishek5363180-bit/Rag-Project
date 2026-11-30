@@ -1,0 +1,297 @@
+{
+ "before": {
+  "labels_answerable": {
+   "correct": 177,
+   "refused": 20,
+   "wrong": 1,
+   "partial": 2
+  },
+  "correct": [
+   177,
+   200,
+   [
+    83.3,
+    92.2
+   ]
+  ],
+  "correct_or_partial": 179,
+  "refused_answerable": 20,
+  "refusals_with_evidence_missing": 17,
+  "unanswerable_answered": [
+   1,
+   100,
+   [
+    0.2,
+    5.4
+   ],
+   [
+    "u045"
+   ]
+  ],
+  "answers_given": 181,
+  "invented_or_misattributed": [
+   1,
+   181,
+   [
+    0.1,
+    3.1
+   ],
+   [
+    "a088"
+   ]
+  ],
+  "any_hallucination_300": [
+   2,
+   300,
+   [
+    0.2,
+    2.4
+   ],
+   [
+    "a088",
+    "u045"
+   ]
+  ],
+  "evidence_retrieved": [
+   159,
+   200,
+   [
+    73.4,
+    84.5
+   ]
+  ],
+  "latency_p50_p95": [
+   2.0,
+   3.5
+  ],
+  "per_doc": {
+   "Git Internals": {
+    "ans": 50,
+    "correct": 44,
+    "refused": 6,
+    "una": 25,
+    "una_answered": 0
+   },
+   "OWASP API Security Top 10 2019": {
+    "ans": 50,
+    "correct": 43,
+    "refused": 6,
+    "wrong": 1,
+    "una": 25,
+    "una_answered": 1
+   },
+   "OWASP ASVS 4.0.3": {
+    "ans": 50,
+    "correct": 43,
+    "refused": 7,
+    "una": 25,
+    "una_answered": 0
+   },
+   "OWASP Top 10 2017": {
+    "ans": 50,
+    "correct": 47,
+    "refused": 1,
+    "partial": 2,
+    "una": 25,
+    "una_answered": 0
+   }
+  },
+  "per_type": {
+   "explain": {
+    "n": 60,
+    "correct": 56,
+    "refused": 4
+   },
+   "list": {
+    "n": 45,
+    "correct": 40,
+    "refused": 4,
+    "partial": 1
+   },
+   "paraphrase": {
+    "n": 49,
+    "correct": 40,
+    "refused": 8,
+    "partial": 1
+   },
+   "fact": {
+    "n": 46,
+    "correct": 41,
+    "refused": 4,
+    "wrong": 1
+   },
+   "unans:false_premise": {
+    "n": 21,
+    "answered": 0
+   },
+   "unans:nonexistent": {
+    "n": 28,
+    "answered": 0
+   },
+   "unans:missing_detail": {
+    "n": 26,
+    "answered": 0
+   },
+   "unans:out_of_scope": {
+    "n": 25,
+    "answered": 1
+   }
+  }
+ },
+ "after": {
+  "labels_answerable": {
+   "correct": 188,
+   "wrong": 1,
+   "partial": 1,
+   "refused": 10
+  },
+  "correct": [
+   188,
+   200,
+   [
+    89.8,
+    96.5
+   ]
+  ],
+  "correct_or_partial": 189,
+  "refused_answerable": 10,
+  "refusals_with_evidence_missing": 6,
+  "unanswerable_answered": [
+   1,
+   100,
+   [
+    0.2,
+    5.4
+   ],
+   [
+    "u045"
+   ]
+  ],
+  "answers_given": 191,
+  "invented_or_misattributed": [
+   0,
+   191,
+   [
+    0,
+    2.0
+   ],
+   []
+  ],
+  "any_hallucination_300": [
+   1,
+   300,
+   [
+    0.1,
+    1.9
+   ],
+   [
+    "u045"
+   ]
+  ],
+  "evidence_retrieved": [
+   176,
+   200,
+   [
+    82.8,
+    91.8
+   ]
+  ],
+  "latency_p50_p95": [
+   2.9,
+   4.5
+  ],
+  "per_doc": {
+   "Git Internals": {
+    "ans": 50,
+    "correct": 46,
+    "wrong": 1,
+    "partial": 1,
+    "refused": 2,
+    "una": 25,
+    "una_answered": 0
+   },
+   "OWASP API Security Top 10 2019": {
+    "ans": 50,
+    "correct": 48,
+    "refused": 2,
+    "una": 25,
+    "una_answered": 1
+   },
+   "OWASP ASVS 4.0.3": {
+    "ans": 50,
+    "correct": 45,
+    "refused": 5,
+    "una": 25,
+    "una_answered": 0
+   },
+   "OWASP Top 10 2017": {
+    "ans": 50,
+    "correct": 49,
+    "refused": 1,
+    "una": 25,
+    "una_answered": 0
+   }
+  },
+  "per_type": {
+   "explain": {
+    "n": 60,
+    "correct": 56,
+    "partial": 1,
+    "refused": 3
+   },
+   "list": {
+    "n": 45,
+    "correct": 44,
+    "refused": 1
+   },
+   "paraphrase": {
+    "n": 49,
+    "correct": 44,
+    "wrong": 1,
+    "refused": 4
+   },
+   "fact": {
+    "n": 46,
+    "correct": 44,
+    "refused": 2
+   },
+   "unans:false_premise": {
+    "n": 21,
+    "answered": 0
+   },
+   "unans:nonexistent": {
+    "n": 28,
+    "answered": 0
+   },
+   "unans:missing_detail": {
+    "n": 26,
+    "answered": 0
+   },
+   "unans:out_of_scope": {
+    "n": 25,
+    "answered": 1
+   }
+  }
+ },
+ "paired": {
+  "fixed": [
+   "a021",
+   "a039",
+   "a066",
+   "a070",
+   "a073",
+   "a076",
+   "a088",
+   "a095",
+   "a121",
+   "a143",
+   "a167",
+   "a184",
+   "a199"
+  ],
+  "broken": [
+   "a053",
+   "a156"
+  ]
+ }
+}
