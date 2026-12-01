@@ -7,10 +7,10 @@ import { renderFormattedContent } from '../utils/formatMarkdown';
 const DEFAULT_INDEXED_DOCS = [];
 
 const STARTER_PROMPTS = [
-  'What are the key concepts and summaries covered in the documents?',
-  'Can you provide a structured executive summary?',
-  'What methodology or workflow is outlined?',
-  'What are the main conclusions and takeaways?',
+  'What key topics and concepts do the documents cover?',
+  'Can you summarize the main information in these documents?',
+  'What steps, processes, or examples do these documents describe, if any?',
+  'What key facts and ideas are supported by the documents?',
 ];
 
 const RAG_PHASES = [
@@ -21,26 +21,35 @@ const RAG_PHASES = [
 
 const FEATURED_EXPLORATIONS = [
   {
-    category: 'Executive Summary',
-    prompt: 'What are the key concepts and summaries covered in the documents?',
-    tag: 'Overview',
+    category: 'Topics and concepts',
+    prompt: 'What key topics and concepts do the documents cover?',
+    tag: 'Topics',
   },
   {
-    category: 'Detailed Analysis',
-    prompt: 'Can you provide a structured executive summary?',
-    tag: 'Analysis',
+    category: 'Document summary',
+    prompt: 'Can you summarize the main information in these documents?',
+    tag: 'Summary',
   },
   {
-    category: 'Process & Methods',
-    prompt: 'What methodology or workflow is outlined?',
-    tag: 'Workflow',
+    category: 'Steps and examples',
+    prompt: 'What steps, processes, or examples do these documents describe, if any?',
+    tag: 'Details',
   },
   {
-    category: 'Key Findings',
-    prompt: 'What are the main conclusions and takeaways?',
-    tag: 'Findings',
+    category: 'Key information',
+    prompt: 'What key facts and ideas are supported by the documents?',
+    tag: 'Key points',
   },
 ];
+
+function isRefusalMessage(message) {
+  return message.model === 'abstained-by-gate'
+    || /^I could not find enough information\b/i.test(String(message.content || '').trim());
+}
+
+function getSourceFilename(source) {
+  return String(source).split(/[\\/]/).pop() || String(source);
+}
 
 export default function TryPage() {
   const [messages, setMessages] = useState([
@@ -127,7 +136,13 @@ export default function TryPage() {
     try {
       // Previous turns let the backend resolve follow-ups ("what about its second unit?").
       const history = messages
-        .filter((m) => m.role === 'user' || (m.role === 'system' && !m.isError && m.model !== 'docsage-engine' && m.model !== 'error'))
+        .filter((m) => m.role === 'user' || (
+          m.role === 'system'
+          && !m.isError
+          && m.model !== 'docsage-engine'
+          && m.model !== 'error'
+          && !isRefusalMessage(m)
+        ))
         .slice(-6)
         .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content || '').slice(0, 2000) }));
       const data = await askQuestion(query, abortControllerRef.current.signal, history);
@@ -139,6 +154,7 @@ export default function TryPage() {
           sources: data.sources || [],
           contexts: data.contexts || [],
           model: data.model || 'rag-pipeline',
+          gate: data.gate || null,
           stages: data.pipeline_stages || [],
         },
       ]);
@@ -678,19 +694,18 @@ export default function TryPage() {
                         </div>
 
                         {/* Citations & Evidence Grounding */}
-                        {msg.sources && msg.sources.length > 0 && (
+                        {((msg.sources && msg.sources.length > 0) || (msg.contexts && msg.contexts.length > 0)) && (
                           <div className="citations-container">
-                            <div className="citations-header">
-                              <span className="citations-label">Sources:</span>
-                              {msg.sources.map((src, sIdx) => {
-                                const filename = src.split('/').pop() || src;
-                                return (
-                                  <span key={sIdx} className="citation-pill" title={src}>
-                                    📄 {filename}
+                            {msg.sources && msg.sources.length > 0 && (
+                              <div className="citations-header">
+                                <span className="citations-label">Sources:</span>
+                                {[...new Set(msg.sources)].slice(0, 3).map((src) => (
+                                  <span key={src} className="citation-pill" title={src}>
+                                    📄 {getSourceFilename(src)}
                                   </span>
-                                );
-                              })}
-                            </div>
+                                ))}
+                              </div>
+                            )}
 
                             {/* Expandable Ground-Truth Chunks */}
                             {msg.contexts && msg.contexts.length > 0 && (
@@ -728,7 +743,9 @@ export default function TryPage() {
                                       <div key={cIdx} className="chunk-card">
                                         <div className="chunk-card__header">
                                           <span className="chunk-rank">Rank #{cIdx + 1}</span>
-                                          <span className="chunk-source">{msg.sources[cIdx]?.split('/').pop() || 'Knowledge Base'}</span>
+                                          <span className="chunk-source">
+                                            {msg.sources?.[cIdx] ? getSourceFilename(msg.sources[cIdx]) : 'Source not provided'}
+                                          </span>
                                         </div>
                                         <pre className="chunk-text">{chunk}</pre>
                                       </div>
@@ -739,6 +756,18 @@ export default function TryPage() {
                             )}
                           </div>
                         )}
+
+                        {msg.role === 'system'
+                          && msg.model !== 'docsage-engine'
+                          && !msg.isError
+                          && !msg.sources?.length
+                          && !msg.contexts?.length && (
+                            <p className="retrieval-empty-note" role="status">
+                              No source passages were returned
+                              {msg.gate?.decision ? ` (search status: ${msg.gate.decision})` : ''}.
+                              Check that the document is indexed, then try a specific topic or section.
+                            </p>
+                          )}
                       </>
                     )}
                   </div>

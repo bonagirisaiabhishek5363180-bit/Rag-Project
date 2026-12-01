@@ -33,6 +33,49 @@ beforeEach(() => {
 });
 
 describe('TryPage Reset Functionality', () => {
+  it('sends a starter suggestion through the normal RAG query endpoint', async () => {
+    const requests = [];
+    global.fetch = vi.fn((url, options = {}) => {
+      if (url.includes('/api/documents')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ documents: [], total_chunks: 0 }),
+        });
+      }
+
+      if (url.includes('/api/query')) {
+        requests.push(JSON.parse(options.body));
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            answer: 'The documents describe their main topics [1].',
+            model: 'fake-model',
+            contexts: ['Document excerpt'],
+            sources: ['guide.pdf'],
+          }),
+        });
+      }
+
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+    });
+
+    await act(async () => {
+      render(
+        <BrowserRouter>
+          <AuthProvider>
+            <TryPage />
+          </AuthProvider>
+        </BrowserRouter>
+      );
+    });
+
+    const prompt = 'Can you summarize the main information in these documents?';
+    fireEvent.click(screen.getByRole('button', { name: `Ask: ${prompt}` }));
+
+    expect(await screen.findByText('The documents describe their main topics [1].')).toBeInTheDocument();
+    expect(requests).toEqual([{ query: prompt }]);
+  });
+
   it('Clicking Reset button clears chat, clears input, and shows visual success feedback', async () => {
     await act(async () => {
       render(
@@ -63,5 +106,67 @@ describe('TryPage Reset Functionality', () => {
     // Check that reset success badge is shown
     expect(screen.getByText(/reset!/i)).toBeInTheDocument();
     expect(screen.getByText(/conversation reset/i)).toBeInTheDocument();
+  });
+
+  it('shows retrieved chunks without source metadata and does not reuse a prior refusal as history', async () => {
+    const requests = [];
+    global.fetch = vi.fn((url, options = {}) => {
+      if (url.includes('/api/documents')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ documents: [], total_chunks: 0 }),
+        });
+      }
+
+      if (url.includes('/api/query')) {
+        requests.push(JSON.parse(options.body));
+        const data = requests.length === 1
+          ? {
+            answer: 'I could not find enough information in the provided documents to answer this question confidently.',
+            model: 'abstained-by-gate',
+            contexts: [],
+            sources: [],
+            gate: { decision: 'empty' },
+          }
+          : {
+            answer: 'The excerpts introduce Python resources.',
+            model: 'fake-model',
+            contexts: ['Retrieved excerpt text'],
+            sources: [],
+            gate: { decision: 'ok' },
+          };
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(data) });
+      }
+
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+    });
+
+    await act(async () => {
+      render(
+        <BrowserRouter>
+          <AuthProvider>
+            <TryPage />
+          </AuthProvider>
+        </BrowserRouter>
+      );
+    });
+
+    const input = screen.getByRole('textbox', { name: /ask a question across your documents/i });
+    const firstQuery = 'What are the key concepts and summaries covered in the documents?';
+    fireEvent.change(input, { target: { value: firstQuery } });
+    fireEvent.submit(input.closest('form'));
+
+    expect(await screen.findByText(/No source passages were returned/i)).toBeInTheDocument();
+    expect(screen.getByText(/search status: empty/i)).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: 'Summarize the Python material.' } });
+    fireEvent.submit(input.closest('form'));
+
+    expect(await screen.findByText('The excerpts introduce Python resources.')).toBeInTheDocument();
+    expect(requests[1].history).toEqual([{ role: 'user', content: firstQuery }]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect retrieved document chunks' }));
+    expect(await screen.findByText('Retrieved excerpt text')).toBeInTheDocument();
+    expect(screen.getByText('Source not provided')).toBeInTheDocument();
   });
 });

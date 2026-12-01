@@ -71,6 +71,7 @@ class QueryResponse(BaseModel):
     sources: list[str]
     pipeline_stages: list[str]
     verification: Optional[dict] = None
+    gate: Optional[dict] = None
     latency_ms: Optional[float] = None
 
 

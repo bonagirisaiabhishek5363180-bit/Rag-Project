@@ -27,3 +27,5 @@ groq
 python-dotenv
 
 ragas==0.4.3
+mcp
+httpx

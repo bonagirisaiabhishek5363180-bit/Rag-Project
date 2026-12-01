@@ -148,6 +148,49 @@ def test_auth_proxy_does_not_forward_app_session_cookie():
     assert out["cookie"] == "better-auth.session_token=keep" and "host" not in out
 
 
+def test_oauth_sync_accepts_verified_neon_session_cookies_only_for_matching_email(client, monkeypatch):
+    import httpx
+    import backend.routes.auth as auth_routes
+
+    monkeypatch.setattr(auth_routes, "is_test_environment", lambda: False)
+    monkeypatch.setattr(auth_routes, "verify_neon_oauth_token", lambda t, e: False)
+
+    class _FakeResp:
+        def __init__(self, payload):
+            self.status_code = 200
+            self._payload = payload
+        def json(self):
+            return self._payload
+
+    class _FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def get(self, url, headers=None):
+            if "signed_neon_cookie" in (headers or {}).get("Cookie", ""):
+                return _FakeResp({"user": {"email": "oauthuser@example.com"}})
+            return _FakeResp(None)
+
+    monkeypatch.setattr(httpx, "Client", _FakeClient)
+
+    client.cookies.clear()
+    client.cookies.set("__Secure-neon-auth.session_token", "signed_neon_cookie")
+
+    # Mismatched email must still be rejected
+    r_bad = client.post("/api/auth/oauth-sync", json={"email": "victim@example.com", "neon_token": "opaque32"})
+    assert r_bad.status_code == 401
+    assert "docsage_session" not in r_bad.cookies
+
+    # Matching email verified by Neon Auth /get-session succeeds and issues docsage_session
+    r_ok = client.post("/api/auth/oauth-sync", json={"email": "oauthuser@example.com", "name": "OAuth User", "neon_token": "opaque32"})
+    assert r_ok.status_code == 200
+    assert "docsage_session" in r_ok.cookies
+    assert r_ok.json()["user"]["email"] == "oauthuser@example.com"
+
+
 # ------------------------------------------------------------ STAIR structure / pool
 def test_short_section_keeps_its_own_heading():
     from langchain_core.documents import Document

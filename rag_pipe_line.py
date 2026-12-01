@@ -217,12 +217,26 @@ def looks_like_followup(query: str) -> bool:
     return len(words) <= 6 or bool(set(words) & _FOLLOWUP_WORDS)
 
 
+_RETRIEVAL_EXPANSIONS = (
+    (re.compile(r"\b(?:summary|summaries|summarize|summarized|summarizing|overview|topics?|concepts?)\b", re.I),
+     "overview introduction main topics key concepts"),
+    (re.compile(r"\b(?:methods?|methodology|workflow|process(?:es)?|steps?|examples?)\b", re.I),
+     "approach method workflow procedure process steps examples"),
+    (re.compile(r"\b(?:facts?|ideas?|points?|takeaways?|information)\b", re.I),
+     "main points facts key concepts summary"),
+)
+
+
 def retrieval_query_for(query: str, history) -> str:
-    """Follow-ups ("what about unit 3?") are retrieved together with the previous user question."""
+    """Expand broad question wording for search and retain context for follow-ups."""
+    search_query = query
+    for pattern, terms in _RETRIEVAL_EXPANSIONS:
+        if pattern.search(query):
+            search_query += f" {terms}"
     if not history or not looks_like_followup(query):
-        return query
+        return search_query
     prev = [str(t.get("content", "")) for t in history if str((t or {}).get("role", "")).lower() == "user"]
-    return f"{prev[-1].strip()[:300]} {query}".strip() if prev else query
+    return f"{prev[-1].strip()[:300]} {search_query}".strip() if prev else search_query
 
 
 # -------------------------------------------------------------- generation

@@ -1722,6 +1722,16 @@ body.page-try {
   gap: 8px;
 }
 
+.retrieval-empty-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--sw-accent);
+  background: var(--surface);
+  color: var(--sw-ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
 .citations-header {
   display: flex;
   align-items: center;

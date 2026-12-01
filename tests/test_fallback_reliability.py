@@ -75,6 +75,38 @@ def test_groq_fallback_model_list_is_used(monkeypatch):
     assert model == "llama-3.3-70b-versatile" and answer == "second model answer"
 
 
+def test_provider_chain_tries_both_gemini_keys_and_every_groq_model(monkeypatch):
+    monkeypatch.setenv("GROQ_MODEL", "primary-groq-model")
+    monkeypatch.setenv("GROQ_FALLBACK_MODELS", "groq-fallback-one,groq-fallback-two")
+    attempts = []
+
+    def gemini(prompt, api_key=None):
+        attempts.append(api_key)
+        raise StatusError("503 UNAVAILABLE", 503)
+
+    def groq(prompt, model_name=None):
+        model = model_name or "primary-groq-model"
+        attempts.append(model)
+        if model == "groq-fallback-two":
+            return "fallback answer", model
+        raise StatusError("model unavailable", 400)
+
+    monkeypatch.setattr(rp, "generate_with_gemini", gemini)
+    monkeypatch.setattr(rp, "generate_with_groq", groq)
+
+    answer, model, trace = rp.generate_answer_traced("p")
+
+    assert attempts == [
+        "k1-secret-value",
+        "k2-secret-value",
+        "primary-groq-model",
+        "groq-fallback-one",
+        "groq-fallback-two",
+    ]
+    assert (answer, model) == ("fallback answer", "groq-fallback-two")
+    assert trace[-1]["ok"] is True
+
+
 def test_all_providers_failing_raises_generation_error_with_safe_trace(monkeypatch):
     monkeypatch.setattr(rp, "generate_with_gemini", lambda p, api_key=None: (_ for _ in ()).throw(RuntimeError("bad key k1-secret-value")))
     monkeypatch.setattr(rp, "generate_with_groq", lambda p, model_name=None: (_ for _ in ()).throw(RuntimeError("boom")))

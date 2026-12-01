@@ -92,11 +92,40 @@ def test_context_budget_truncates_long_excerpts():
     assert len(ctx) < 3600
 
 
+def test_query_response_preserves_gate_diagnostics_for_the_client():
+    from server import QueryResponse
+
+    response = QueryResponse(
+        question="q",
+        answer=REFUSAL,
+        model="abstained-by-gate",
+        contexts=[],
+        sources=[],
+        pipeline_stages=[],
+        gate={"decision": "empty"},
+    )
+    assert response.model_dump()["gate"]["decision"] == "empty"
+
+
 def test_prompt_includes_history_and_old_templates_still_format(monkeypatch):
     p = rp.build_prompt("what about its libraries?", "CTX", [{"role": "user", "content": "Tell me about House Price Predictor"}])
     assert "User: Tell me about House Price Predictor" in p and "CTX" in p
     monkeypatch.setattr(rp, "PROMPT_TEMPLATE", "Context: {context}\nQ: {query}")
     assert rp.build_prompt("q", "c") == "Context: c\nQ: q"
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_term"),
+    [
+        ("What key topics and concepts do the documents cover?", "overview introduction main topics key concepts"),
+        ("Can you summarize the main information in these documents?", "overview introduction main topics key concepts"),
+        ("What steps, processes, or examples do these documents describe, if any?", "approach method workflow procedure process steps examples"),
+        ("What key facts and ideas are supported by the documents?", "main points facts key concepts summary"),
+    ],
+)
+def test_broad_starter_questions_expand_retrieval_terms(query, expected_term):
+    assert query in rp.retrieval_query_for(query, history=None)
+    assert expected_term in rp.retrieval_query_for(query, history=None)
 
 
 # -------------------------------------------------------------- gate / flow
@@ -108,27 +137,37 @@ def test_relevant_answer_is_returned_with_verification(pipeline):
     assert out["verification"]["confidence"] == "high"
 
 
-def test_top_k_default_is_5_and_configurable(pipeline, monkeypatch):
-    docs = [(doc(f"chunk {i} about property prices"), 5 - i, 5 - i) for i in range(8)]
-    llm, _ = pipeline(docs, "ok [1].", "ok [1].")
-    assert len(rp.rag_run("property prices")["contexts"]) == 5
-    monkeypatch.setenv("RERANK_TOP_K", "3")
-    assert len(rp.rag_run("property prices")["contexts"]) == 3
+def test_top_k_defaults_to_five_and_is_configurable(pipeline, monkeypatch):
+    docs = [
+        (doc(f"chunk {i} about property prices", source=f"sources/doc{i}.pdf", path=f"Section {i}"), 5 - i, 5 - i)
+        for i in range(8)
+    ]
+    pipeline(docs, "ok [1].", "ok [1].", "ok [1].")
+
+    default_result = rp.rag_run("property prices")
+    assert len(default_result["contexts"]) == 5
+
+    monkeypatch.setenv("RERANK_TOP_K", "8")
+    expanded_result = rp.rag_run("property prices")
+    assert len(expanded_result["contexts"]) == 8
+    assert len(expanded_result["sources"]) == 8
+
+    monkeypatch.setenv("RERANK_TOP_K", "2")
+    assert len(rp.rag_run("property prices")["contexts"]) == 2
 
 
 def test_gate_uses_raw_score_not_boilerplate_penalised_score(pipeline, monkeypatch):
-    # RC3: a relevant syllabus/terms chunk demoted by -3.0 used to fall under ABSTAIN_MIN_SCORE=-3.0
-    monkeypatch.setenv("ABSTAIN_MIN_SCORE", "-3.0")
+    monkeypatch.setenv("ABSTAIN_MIN_SCORE", "-11.37")
     terms = doc("Cancellation terms: refunds are processed within 7 days.", path="Terms and Conditions", bp=True)
-    llm, _ = pipeline([(terms, -3.5, -0.5)], "Refunds are processed within 7 days [1].")
+    llm, _ = pipeline([(terms, -12.0, -10.26)], "Refunds are processed within 7 days [1].")
     out = rp.rag_run("How long does it take to get money back?")
     assert out["gate"]["decision"] == "ok"
     assert out["model"] == "fake-model"
 
 
 def test_low_score_still_abstains_without_llm_call(pipeline, monkeypatch):
-    monkeypatch.setenv("ABSTAIN_MIN_SCORE", "-3.0")
-    llm, _ = pipeline([(ABSTRACT, -9.0, -9.0)])
+    monkeypatch.setenv("ABSTAIN_MIN_SCORE", "-11.37")
+    llm, _ = pipeline([(ABSTRACT, -11.5, -11.5)])
     out = rp.rag_run("What Mohs hardness is the sapphire glass?")
     assert out["model"] == "abstained-by-gate" and is_refusal(out["answer"])
     assert llm.prompts == []

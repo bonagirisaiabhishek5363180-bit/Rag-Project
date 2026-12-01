@@ -69,9 +69,14 @@ def verify_neon_oauth_token(token: str, expected_email: str) -> bool:
             if jwks_url:
                 jwks_client = jwt.PyJWKClient(jwks_url)
                 signing_key = jwks_client.get_signing_key_from_jwt(token)
-                data = jwt.decode(token, signing_key.key, algorithms=["RS256"], options={"verify_aud": False})
+                data = jwt.decode(
+                    token,
+                    signing_key.key,
+                    algorithms=["EdDSA", "ES256", "RS256"],
+                    options={"verify_aud": False},
+                )
                 token_email = (data.get("email") or "").strip().lower()
-                return token_email == expected_email.strip().lower()
+                return bool(token_email and token_email == expected_email.strip().lower())
         except Exception as e:
             logger.warning(f"Neon Auth JWKS validation failed: {e}")
 
@@ -83,17 +88,52 @@ def verify_neon_oauth_token(token: str, expected_email: str) -> bool:
             session_url = f"{base_url.rstrip('/')}/get-session"
             headers = {
                 "Authorization": f"Bearer {token}",
-                "Cookie": f"better-auth.session_token={token}",
+                "Cookie": (
+                    f"__Secure-neon-auth.session_token={token}; "
+                    f"__Secure-better-auth.session_token={token}; "
+                    f"better-auth.session_token={token}"
+                ),
             }
             with httpx.Client(timeout=4.0) as client:
                 res = client.get(session_url, headers=headers)
                 if res.status_code == 200:
                     data = res.json()
-                    user_data = data.get("user") or {}
-                    token_email = (user_data.get("email") or "").strip().lower()
-                    return token_email == expected_email.strip().lower()
+                    if isinstance(data, dict):
+                        user_data = data.get("user") or {}
+                        token_email = (user_data.get("email") or "").strip().lower()
+                        return bool(token_email and token_email == expected_email.strip().lower())
         except Exception as e:
             logger.warning(f"Neon Auth session endpoint validation failed: {e}")
+
+    return False
+
+
+def _verify_neon_session_cookies(request: Request, expected_email: str) -> bool:
+    """Verifies an active Neon Auth browser session by forwarding the request's
+    non-app cookies (e.g. signed Better Auth session cookies) to Neon Auth /get-session."""
+    settings = get_settings()
+    base_url = settings.NEON_AUTH_BASE_URL
+    if not base_url:
+        return False
+
+    forwarded = _forward_headers(request)
+    cookie_header = forwarded.get("cookie")
+    if not cookie_header:
+        return False
+
+    try:
+        import httpx
+        session_url = f"{base_url.rstrip('/')}/get-session"
+        with httpx.Client(timeout=4.0) as client:
+            res = client.get(session_url, headers={"Cookie": cookie_header})
+            if res.status_code == 200:
+                data = res.json()
+                if isinstance(data, dict):
+                    user_data = data.get("user") or {}
+                    token_email = (user_data.get("email") or "").strip().lower()
+                    return bool(token_email and token_email == expected_email.strip().lower())
+    except Exception as e:
+        logger.warning(f"Neon Auth cookie session validation failed: {e}")
 
     return False
 
@@ -206,12 +246,15 @@ def oauth_sync(
     # APP_ENV == "production"; with the default APP_ENV=development anyone could POST a victim's
     # email and receive a session for that account.
     if not is_test_environment():
-        if not token:
-            raise UnauthorizedError(
-                code="UNAUTHORIZED",
-                message="Authentication verification token is required."
-            )
-        if not verify_neon_oauth_token(token, email_clean):
+        verified = bool(token and verify_neon_oauth_token(token, email_clean))
+        if not verified:
+            verified = _verify_neon_session_cookies(request, email_clean)
+        if not verified:
+            if not token:
+                raise UnauthorizedError(
+                    code="UNAUTHORIZED",
+                    message="Authentication verification token is required."
+                )
             raise UnauthorizedError(
                 code="INVALID_OAUTH_TOKEN",
                 message="OAuth authentication verification failed."
@@ -353,13 +396,19 @@ async def proxy_neon_auth_catchall(subpath: str, request: Request):
                 headers=headers,
                 content=body,
             )
-            # Strip hop-by-hop from response headers too
-            resp_headers = {k: v for k, v in resp.headers.items() if k.lower() not in hop_by_hop}
-            return StarletteResponse(
+            # Strip hop-by-hop from response headers and preserve multiple Set-Cookie headers
+            resp_headers = {
+                k: v for k, v in resp.headers.items()
+                if k.lower() not in hop_by_hop and k.lower() != "set-cookie"
+            }
+            out_resp = StarletteResponse(
                 content=resp.content,
                 status_code=resp.status_code,
                 headers=resp_headers,
             )
+            for sc in resp.headers.get_list("set-cookie"):
+                out_resp.headers.append("set-cookie", sc)
+            return out_resp
     except httpx.ConnectError as e:
         logger.error(f"Neon Auth proxy connect error [{subpath}]: {e}")
         return StarletteResponse(content=b'{"error":"Authentication service unavailable"}', status_code=503, media_type="application/json")

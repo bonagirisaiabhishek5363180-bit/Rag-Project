@@ -86,7 +86,7 @@ All configuration is loaded from a local `.env` file (which is git-ignored). A t
 | `GROQ_FALLBACK_MODELS` | No | Comma-separated Groq models tried on failure | Config | `qwen/qwen3.8-27b,openai/gpt-oss-120b` |
 | `USE_STAIR` | No | Enable structure-aware hierarchical retrieval (`1`/`0`) | Config | `1` |
 | `CHROMA_DIR` | No | Local ChromaDB vector database directory | Config | `./chroma_db_stair_v2` |
-| `ABSTAIN_MIN_SCORE` | No | Score floor threshold; abstain if top score is below | Config (calibrated: `-3.0`) | `-3.0` |
+| `ABSTAIN_MIN_SCORE` | No | Raw-score floor; abstain when top relevance is lower | Config (conservative starting point: `-11.37`) | `-11.37` |
 | `ROUTE_MARGIN` | No | Document routing margin threshold | Config (calibrated: `3.5`) | `3.5` |
 | `RERANK_TOP_K` | No | Excerpts passed to generator after reranking | Config (calibrated: `8`) | `8` |
 | `CONTEXT_MAX_CHARS` | No | Maximum character budget for context excerpts | Config (default: `14000`) | `14000` |
