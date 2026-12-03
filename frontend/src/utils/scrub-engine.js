@@ -247,7 +247,13 @@ function mountLetsScroll(container, config) {
       attachVideo(CLIP_BLOB_CACHE.get(url));
     } else {
       fetch(url)
-        .then(r => (r.ok ? r.blob() : Promise.reject(new Error('404'))))
+        .then((r) => {
+          const ct = (r.headers.get('content-type') || '').toLowerCase();
+          if (!r.ok || ct.includes('text/html')) {
+            return Promise.reject(new Error('Invalid video response'));
+          }
+          return r.blob();
+        })
         .then(blob => {
           const blobUrl = URL.createObjectURL(blob);
           CLIP_BLOB_CACHE.set(url, blobUrl);

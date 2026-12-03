@@ -93,12 +93,12 @@ sources/
 *.so
 *.dylib
 *.mp4
+!frontend/public/assets/*.mp4
 *.avi
 *.mov
 *.webm
 lets-scroll-main/assets/
 frontend/public/assets/*.exe
-frontend/public/assets/*.mp4
 frontend/public/assets/*.pdf
 
 # ==============================================================================
