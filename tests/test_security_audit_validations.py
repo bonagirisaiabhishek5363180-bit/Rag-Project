@@ -156,6 +156,20 @@ def test_csrf_blocks_untrusted_origin_and_cross_site_posts(client):
     )
     assert cross_site.status_code == 403
 
+    cross_site_evil = client.post(
+        "/api/auth/login",
+        json={"email": "nobody@example.com", "password": "Password123!"},
+        headers={"Origin": "https://evil-attacker.example", "Sec-Fetch-Site": "cross-site"},
+    )
+    assert cross_site_evil.status_code == 403
+
+    cross_site_trusted = client.post(
+        "/api/auth/login",
+        json={"email": "nobody@example.com", "password": "Password123!"},
+        headers={"Origin": "http://localhost:5173", "Sec-Fetch-Site": "cross-site"},
+    )
+    assert cross_site_trusted.status_code != 403
+
     allowed = client.post(
         "/api/auth/login",
         json={"email": "nobody@example.com", "password": "Password123!"},

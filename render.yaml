@@ -1,0 +1,136 @@
+services:
+  - type: web
+    name: docsage-backend
+    runtime: python
+    # Free tier (512 MB RAM, sleeps after 15 min) works for testing auth/API,
+    # while running HuggingFace embeddings + CrossEncoder reranker + uploads reliably
+    # in production needs 2 GB RAM ('standard') + a persistent disk below.
+    plan: free
+    healthCheckPath: /health
+    buildCommand: >-
+      pip install --upgrade pip &&
+      pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch &&
+      pip install --no-cache-dir -r requirements.txt
+    startCommand: >-
+      python -m scripts.migrate &&
+      uvicorn server:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips=*
+    # Uncomment 'disks' when using a paid plan (starter/standard) so uploaded files
+    # and per-user Chroma indices survive restarts, and point CHROMA_DIR/SOURCES_DIR to /var/data:
+    # disks:
+    #   - name: docsage-data
+    #     mountPath: /var/data
+    #     sizeGB: 10
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: APP_ENV
+        value: production
+      # Change to /var/data/chroma_db and /var/data/sources when persistent disk is attached
+      - key: CHROMA_DIR
+        value: ./chroma_db
+      - key: SOURCES_DIR
+        value: ./sources
+      - key: MAX_REQUEST_SIZE_BYTES
+        value: "26214400"
+      - key: MAX_AVATAR_SIZE_BYTES
+        value: "2097152"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SESSION_COOKIE_NAME
+        value: docsage_session
+      - key: SESSION_EXPIRY_DAYS
+        value: "14"
+
+      # Database (Neon PostgreSQL - fill in Render Dashboard)
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+
+      # Frontend origin allowed for CORS & CSRF (e.g. https://your-app.vercel.app)
+      - key: FRONTEND_ORIGIN
+        sync: false
+
+      # Neon Auth (optional if using email/password only; fill if Google OAuth enabled)
+      - key: NEON_AUTH_BASE_URL
+        sync: false
+      - key: NEON_AUTH_JWKS_URL
+        sync: false
+
+      # Object Storage (S3-compatible / Neon Object Storage)
+      - key: STORAGE_BUCKET
+        sync: false
+      - key: STORAGE_REGION
+        value: us-east-2
+      - key: STORAGE_ENDPOINT_URL
+        sync: false
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
+        sync: false
+
+      # SMTP Email (signup verification & password reset)
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: SMTP_USE_TLS
+        value: "1"
+      - key: SMTP_USE_SSL
+        value: "0"
+
+      # LLM Providers & RAG Configuration
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY_2
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GENERATOR
+        value: auto
+      - key: GEMINI_GEN_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: USE_STAIR
+        value: "1"
+      - key: ABSTAIN_MIN_SCORE
+        value: "-11.37"
+      - key: ROUTE_MARGIN
+        value: "3.5"
+      - key: RERANK_TOP_K
+        value: "8"
+      - key: CONTEXT_MAX_CHARS
+        value: "14000"
+      - key: PROMPT_FILE
+        value: prompts/qa_4_grounded_reasoning.yaml
+      - key: GATE_AMBIGUOUS_ACTION
+        value: answer
+      - key: REFUSAL_RETRY
+        value: "1"
+      - key: REFUSAL_RETRY_MIN_SCORE
+        value: "0.0"
+      - key: VERIFY_STRICT
+        value: "0"
+      - key: ANCHOR_CHECK
+        value: "1"
+      - key: VERIFY_LLM
+        value: "1"
+      - key: LIST_CONTINUATION
+        value: "1"
+      - key: HISTORY_TURNS
+        value: "3"
+      - key: GEN_TIMEOUT_S
+        value: "30"
+      - key: GROQ_RETRIES
+        value: "3"
+      - key: GEN_RETRY_BACKOFF_S
+        value: "2.0"

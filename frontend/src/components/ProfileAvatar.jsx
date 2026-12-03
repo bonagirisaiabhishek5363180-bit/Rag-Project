@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { apiUrl } from '../api/config';
 
 export default function ProfileAvatar({
   avatarUrl,
@@ -9,10 +10,11 @@ export default function ProfileAvatar({
   initialClassName = '',
 }) {
   const [imageState, setImageState] = useState({ url: null, status: 'idle' });
+  const resolvedAvatarUrl = apiUrl(avatarUrl);
   const name = typeof displayName === 'string' ? displayName.trim() : '';
   const initial = Array.from(name)[0]?.toLocaleUpperCase() || 'U';
-  const imageStatus = imageState.url === avatarUrl ? imageState.status : 'loading';
-  const shouldRenderImage = Boolean(avatarUrl) && imageStatus !== 'error';
+  const imageStatus = imageState.url === resolvedAvatarUrl ? imageState.status : 'loading';
+  const shouldRenderImage = Boolean(resolvedAvatarUrl) && imageStatus !== 'error';
 
   return (
     <span
@@ -27,10 +29,10 @@ export default function ProfileAvatar({
           className={`profile-avatar__image ${imageClassName} ${
             imageStatus === 'loaded' ? 'profile-avatar__image--ready' : ''
           }`.trim()}
-          src={avatarUrl}
+          src={resolvedAvatarUrl}
           alt=""
-          onLoad={() => setImageState({ url: avatarUrl, status: 'loaded' })}
-          onError={() => setImageState({ url: avatarUrl, status: 'error' })}
+          onLoad={() => setImageState({ url: resolvedAvatarUrl, status: 'loaded' })}
+          onError={() => setImageState({ url: resolvedAvatarUrl, status: 'error' })}
         />
       )}
     </span>

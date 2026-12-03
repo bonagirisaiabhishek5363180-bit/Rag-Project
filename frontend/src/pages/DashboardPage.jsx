@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProfileAvatar from '../components/ProfileAvatar';
+import { apiUrl } from '../api/config';
 import { useAuth } from '../context/AuthContext';
 import '../styles/dashboard.css';
 
@@ -17,7 +18,7 @@ export default function DashboardPage() {
     setIndexState({ status: 'loading' });
 
     try {
-      const response = await fetch('/api/documents', { credentials: 'include' });
+      const response = await fetch(apiUrl('/api/documents'), { credentials: 'include' });
       if (!response.ok) {
         throw new Error(`Knowledge base request failed (${response.status}).`);
       }

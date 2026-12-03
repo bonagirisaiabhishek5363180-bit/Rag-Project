@@ -1,7 +1,7 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+import { apiUrl } from './config';
 
 export async function askQuestion(query, signal, history = []) {
-  const response = await fetch(`${API_BASE_URL}/api/query`, {
+  const response = await fetch(apiUrl('/api/query'), {
     method: 'POST',
     credentials: 'include',
     headers: {

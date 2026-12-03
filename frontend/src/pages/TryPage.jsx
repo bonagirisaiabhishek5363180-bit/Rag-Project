@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { AlertTriangleIcon, FileTextIcon, RotateCcwIcon } from '../components/Icons';
+import { apiUrl } from '../api/config';
 import { askQuestion } from '../api/ragClient';
 import { renderFormattedContent } from '../utils/formatMarkdown';
 
@@ -90,7 +91,7 @@ export default function TryPage() {
     window.scrollTo(0, 0);
 
     // Fetch live indexed documents and chunk statistics
-    fetch('/api/documents', { credentials: 'include' })
+    fetch(apiUrl('/api/documents'), { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         setIndexedDocs(data?.documents || []);
@@ -232,7 +233,7 @@ export default function TryPage() {
     formData.append('file', file);
 
     try {
-      const response = await fetch('/api/upload', {
+      const response = await fetch(apiUrl('/api/upload'), {
         method: 'POST',
         credentials: 'include',
         body: formData,
@@ -325,7 +326,7 @@ export default function TryPage() {
 
     setDeletingDoc(docName);
     try {
-      const response = await fetch(`/api/documents/${encodeURIComponent(docName)}`, {
+      const response = await fetch(apiUrl(`/api/documents/${encodeURIComponent(docName)}`), {
         method: 'DELETE',
         credentials: 'include',
       });

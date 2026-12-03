@@ -188,3 +188,22 @@ def test_account_deletion_removes_owned_data_and_keeps_other_profiles(
     assert f"avatars/{user_id}/avatar.webp" not in _MOCK_STORAGE
     assert "documents/another-profile/keep.pdf" in _MOCK_STORAGE
     assert "docsage_session" not in client.cookies
+
+
+def test_profile_sources_dir_respects_sources_dir_env_var(tmp_path, monkeypatch):
+    from backend.services import profile_data_service
+
+    monkeypatch.setattr(
+        profile_data_service,
+        "PROFILE_SOURCES_ROOT",
+        profile_data_service.DEFAULT_PROFILE_SOURCES_ROOT,
+    )
+    monkeypatch.setenv("SOURCES_DIR", str(tmp_path / "persisted_sources"))
+
+    profile_dir = profile_data_service.profile_sources_dir("user-42")
+    assert profile_dir.parent == (tmp_path / "persisted_sources").resolve() / "profiles"
+    profile_dir.mkdir(parents=True)
+    (profile_dir / "doc.pdf").write_bytes(b"pdf")
+
+    profile_data_service._remove_profile_sources("user-42")
+    assert not profile_dir.exists()

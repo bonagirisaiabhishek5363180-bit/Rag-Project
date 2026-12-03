@@ -145,8 +145,16 @@ class OriginCSRFMiddleware(BaseHTTPMiddleware):
             if self_origin:
                 trusted.add(self_origin)
 
+            origin_hdr = request.headers.get("origin")
+            referer_hdr = request.headers.get("referer")
+            origin_trusted = (
+                origin_hdr is not None
+                and origin_hdr.strip().lower() != "null"
+                and _normalize_origin(origin_hdr) in trusted
+            )
+
             sec_fetch_site = (request.headers.get("sec-fetch-site") or "").strip().lower()
-            if sec_fetch_site == "cross-site":
+            if sec_fetch_site == "cross-site" and not origin_trusted:
                 return JSONResponse(
                     status_code=403,
                     content={
@@ -157,10 +165,8 @@ class OriginCSRFMiddleware(BaseHTTPMiddleware):
                     },
                 )
 
-            origin_hdr = request.headers.get("origin")
-            referer_hdr = request.headers.get("referer")
             if origin_hdr is not None:
-                if origin_hdr.strip().lower() == "null" or _normalize_origin(origin_hdr) not in trusted:
+                if not origin_trusted:
                     return JSONResponse(
                         status_code=403,
                         content={

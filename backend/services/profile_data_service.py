@@ -1,4 +1,5 @@
 import logging
+import os
 import shutil
 from pathlib import Path
 
@@ -13,15 +14,25 @@ from backend.services.storage_service import StorageDeletionError, delete_object
 from retrieval.vector_search import delete_profile_store, profile_storage_key
 
 logger = logging.getLogger("docsage.profile_data")
-PROFILE_SOURCES_ROOT = Path(__file__).resolve().parents[2] / "sources" / "profiles"
+DEFAULT_PROFILE_SOURCES_ROOT = Path(__file__).resolve().parents[2] / "sources" / "profiles"
+PROFILE_SOURCES_ROOT = DEFAULT_PROFILE_SOURCES_ROOT
+
+
+def _sources_root() -> Path:
+    if PROFILE_SOURCES_ROOT != DEFAULT_PROFILE_SOURCES_ROOT:
+        return PROFILE_SOURCES_ROOT
+    env_dir = os.getenv("SOURCES_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser().resolve() / "profiles"
+    return PROFILE_SOURCES_ROOT
 
 
 def profile_sources_dir(user_id: str) -> Path:
-    return PROFILE_SOURCES_ROOT / profile_storage_key(user_id)
+    return _sources_root() / profile_storage_key(user_id)
 
 
 def _remove_profile_sources(user_id: str):
-    root = PROFILE_SOURCES_ROOT.resolve()
+    root = _sources_root().resolve()
     path = profile_sources_dir(user_id).resolve()
     if path.parent != root:
         raise ValueError("Profile source path is outside its expected directory.")

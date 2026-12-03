@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+import { API_BASE_URL, apiUrl } from './config';
 
 export class ApiError extends Error {
   constructor(status, code, message, details = {}) {
@@ -11,7 +11,7 @@ export class ApiError extends Error {
 }
 
 async function request(endpoint, options = {}) {
-  const url = `${API_BASE_URL}${endpoint}`;
+  const url = apiUrl(endpoint);
   const config = {
     ...options,
     credentials: 'include',
