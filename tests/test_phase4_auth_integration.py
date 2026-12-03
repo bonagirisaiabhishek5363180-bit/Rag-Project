@@ -168,3 +168,200 @@ def test_password_reset_flow_single_use_and_expires(client, test_db, monkeypatch
         "password": "OldPassword123!"
     })
     assert res_login_old.status_code == 401
+
+
+def test_development_password_reset_returns_a_local_link(client, monkeypatch):
+    from backend.core.config import Settings
+    from backend.services import auth_service, email_service
+
+    client.post("/api/auth/signup", json={
+        "email": "dev-reset@example.com",
+        "password": "SecurePassword123!",
+    })
+    settings = Settings(
+        _env_file=None,
+        APP_ENV="development",
+        FRONTEND_ORIGIN="http://localhost:5173",
+        SMTP_HOST=None,
+        SMTP_USERNAME=None,
+        SMTP_PASSWORD=None,
+        SMTP_FROM_EMAIL=None,
+    )
+    monkeypatch.setattr(auth_service, "get_settings", lambda: settings)
+    monkeypatch.setattr(email_service, "get_settings", lambda: settings)
+    auth_rate_limiter.reset("reset:testclient")
+
+    response = client.post("/api/auth/forgot-password", json={"email": "dev-reset@example.com"})
+
+    assert response.status_code == 200
+    link = response.json()["development_reset_link"]
+    assert link.startswith("http://localhost:5173/reset-password?token=")
+
+
+def test_development_password_reset_sends_email_when_smtp_is_configured(client, monkeypatch):
+    from backend.core.config import Settings
+    from backend.services import auth_service, email_service
+
+    client.post("/api/auth/signup", json={
+        "email": "dev-smtp-reset@example.com",
+        "password": "SecurePassword123!",
+    })
+    settings = Settings(
+        _env_file=None,
+        APP_ENV="development",
+        FRONTEND_ORIGIN="http://localhost:5173",
+        SMTP_HOST="smtp.gmail.com",
+        SMTP_USERNAME="sender@gmail.com",
+        SMTP_PASSWORD="synthetic-test-app-password",
+        SMTP_FROM_EMAIL="sender@gmail.com",
+    )
+    sent = []
+    monkeypatch.setattr(auth_service, "get_settings", lambda: settings)
+    monkeypatch.setattr(email_service, "get_settings", lambda: settings)
+    monkeypatch.setattr(
+        auth_service,
+        "send_password_reset_email",
+        lambda email, link: sent.append((email, link)),
+    )
+    auth_rate_limiter.reset("reset:testclient")
+
+    response = client.post(
+        "/api/auth/forgot-password",
+        json={"email": "dev-smtp-reset@example.com"},
+    )
+
+    assert response.status_code == 200
+    assert "development_reset_link" not in response.json()
+    assert sent[0][0] == "dev-smtp-reset@example.com"
+    assert sent[0][1].startswith("http://localhost:5173/reset-password?token=")
+
+
+def test_email_signup_requires_code_before_login_and_verifies_before_issuing_session(client, monkeypatch):
+    from backend.core.config import Settings
+    from backend.services import auth_service, email_service
+
+    settings = Settings(
+        _env_file=None,
+        APP_ENV="development",
+        SESSION_SECRET="s" * 40,
+        FRONTEND_ORIGIN="http://localhost:5173",
+        SMTP_HOST="smtp.gmail.com",
+        SMTP_USERNAME="sender@gmail.com",
+        SMTP_PASSWORD="synthetic-test-app-password",
+        SMTP_FROM_EMAIL="sender@gmail.com",
+    )
+    sent_codes = []
+    monkeypatch.setattr(auth_service, "get_settings", lambda: settings)
+    monkeypatch.setattr(email_service, "get_settings", lambda: settings)
+    monkeypatch.setattr(
+        auth_service,
+        "send_email_verification_code",
+        lambda email, code: sent_codes.append((email, code)),
+    )
+    auth_rate_limiter.reset("signup:testclient")
+    auth_rate_limiter.reset("login:testclient")
+    auth_rate_limiter.reset("login:account:verify-me@example.com")
+    auth_rate_limiter.reset("verification-check:testclient")
+
+    signup_response = client.post(
+        "/api/auth/signup",
+        json={"email": "verify-me@example.com", "password": "SecurePassword123!"},
+    )
+
+    assert signup_response.status_code == 201
+    assert signup_response.json()["status"] == "verification_required"
+    assert "docsage_session" not in signup_response.cookies
+    assert sent_codes[0][0] == "verify-me@example.com"
+
+    login_response = client.post(
+        "/api/auth/login",
+        json={"email": "verify-me@example.com", "password": "SecurePassword123!"},
+    )
+    assert login_response.status_code == 401
+    assert login_response.json()["error"]["code"] == "EMAIL_NOT_VERIFIED"
+
+    wrong_code = f"{(int(sent_codes[0][1]) + 1) % 1_000_000:06d}"
+    invalid_response = client.post(
+        "/api/auth/verify-email",
+        json={"email": "verify-me@example.com", "code": wrong_code},
+    )
+    assert invalid_response.status_code == 401
+
+    resend_response = client.post(
+        "/api/auth/resend-verification",
+        json={"email": "verify-me@example.com"},
+    )
+    assert resend_response.status_code == 200
+    assert len(sent_codes) == 2
+
+    old_code_response = client.post(
+        "/api/auth/verify-email",
+        json={"email": "verify-me@example.com", "code": sent_codes[0][1]},
+    )
+    assert old_code_response.status_code == 401
+
+    verify_response = client.post(
+        "/api/auth/verify-email",
+        json={"email": "verify-me@example.com", "code": sent_codes[1][1]},
+    )
+
+    assert verify_response.status_code == 200
+    assert verify_response.json()["user"]["email_verified"] is True
+    assert "docsage_session" in verify_response.cookies
+
+
+def test_production_password_reset_sends_email_through_configured_smtp(client, monkeypatch):
+    from backend.core.config import Settings
+    from backend.services import auth_service, email_service
+
+    client.post("/api/auth/signup", json={
+        "email": "smtp-reset@example.com",
+        "password": "SecurePassword123!",
+    })
+    settings = Settings(
+        _env_file=None,
+        APP_ENV="production",
+        FRONTEND_ORIGIN="https://app.example.com",
+        SMTP_HOST="smtp.example.com",
+        SMTP_USERNAME="mailer",
+        SMTP_PASSWORD="synthetic-test-password",
+        SMTP_FROM_EMAIL="no-reply@example.com",
+    )
+    sent = []
+    monkeypatch.setattr(auth_service, "get_settings", lambda: settings)
+    monkeypatch.setattr(email_service, "get_settings", lambda: settings)
+    monkeypatch.setattr(
+        auth_service,
+        "send_password_reset_email",
+        lambda email, link: sent.append((email, link)),
+    )
+    auth_rate_limiter.reset("reset:testclient")
+
+    response = client.post("/api/auth/forgot-password", json={"email": "smtp-reset@example.com"})
+
+    assert response.status_code == 200
+    assert "development_reset_link" not in response.json()
+    assert sent[0][0] == "smtp-reset@example.com"
+    assert sent[0][1].startswith("https://app.example.com/reset-password?token=")
+
+
+def test_production_password_reset_reports_missing_smtp_configuration(client, monkeypatch):
+    from backend.core.config import Settings
+    from backend.services import auth_service, email_service
+
+    settings = Settings(
+        _env_file=None,
+        APP_ENV="production",
+        SMTP_HOST=None,
+        SMTP_USERNAME=None,
+        SMTP_PASSWORD=None,
+        SMTP_FROM_EMAIL=None,
+    )
+    monkeypatch.setattr(auth_service, "get_settings", lambda: settings)
+    monkeypatch.setattr(email_service, "get_settings", lambda: settings)
+    auth_rate_limiter.reset("reset:testclient")
+
+    response = client.post("/api/auth/forgot-password", json={"email": "nobody@example.com"})
+
+    assert response.status_code == 503
+    assert "temporarily unavailable" in response.json()["error"]["message"]

@@ -245,7 +245,7 @@ To operate reliably on free-tier APIs without unexpected crashes or silent hangs
 - **Vulnerability to Vocabulary-Dense Near-Misses**: As demonstrated in `hn02`, queries with high lexical overlap can bypass cross-encoder score floors, placing reliance on LLM prompt adherence.
 - **In-Sample Gate Tuning**: `ROUTE_MARGIN=3.5` and `ABSTAIN_MIN_SCORE=-3.0` were tuned on the 5 known wrong answers from the 50-question dev set.
 - **Layout-Specific Heuristics**: STAIR's section extraction is tailored to academic syllabi, slide decks, and markdown specs. Documents with differing structures fall back to standard chunking.
-- **Testing Scope**: Automated browser end-to-end testing (e.g., Playwright/Cypress) is not currently implemented; verification relies on backend pytest integration suites (107 tests), frontend vitest component suites (12 tests), and manual staging browser testing.
+- **Testing Scope**: Verified across backend pytest integration/security suites, frontend Vitest component/render suites, and headless Playwright E2E specs (`e2e/`).
 
 ---
 
@@ -325,7 +325,7 @@ python evaluation/compare_answer_fix.py
 
 ## Full-Stack Web Application (DocSage)
 
-In addition to the core RAG research and evaluation engine, DocSage includes a full-stack web application powered by **Neon Serverless PostgreSQL**, **Neon Managed Better Auth**, and **Neon Object Storage**:
+In addition to the core RAG research and evaluation engine, DocSage includes a full-stack web application powered by **Neon Serverless PostgreSQL**, **Neon Auth (Managed Better Auth)**, and **Neon Object Storage**:
 
 ```
                        [ DocSage Web Platform ]
@@ -333,36 +333,37 @@ In addition to the core RAG research and evaluation engine, DocSage includes a f
          ┌─────────────────────────┴─────────────────────────┐
          ▼                                                   ▼
 [ React 18 + Vite Frontend ]                        [ FastAPI Backend Server ]
-(Space Grotesk UI, React Router v7,                 (REST API, Auth Handlers, S3,
- Try Studio, Profile Avatar Uploads)                 Session Cookies, RAG Engine)
+(Dark Glassmorphism UI, React Router v7,            (REST API, Auth Proxy, S3,
+ Scrub Journey, Dashboard, RAG Studio)               Session Cookies, RAG Engine)
          │                                                   │
          ├─────────────────────────┬─────────────────────────┤
          ▼                         ▼                         ▼
- [ Neon Managed Auth ]     [ Neon PostgreSQL ]       [ Neon Object Storage ]
- (Better Auth SDK,         (PostgreSQL 16+,          (S3-compatible bucket 'uploads',
-  `neon_auth` schema)       Alembic migrations)       boto3 presigned URLs)
+    [ Neon Auth ]          [ Neon PostgreSQL ]       [ Neon Object Storage ]
+ (Better Auth SDK:        (PostgreSQL 16+,          (S3-compatible bucket
+  OTP Verify, Reset Link,  Alembic migrations,       'uploads', boto3
+  Google OAuth)            per-user metadata)        presigned URLs)
 ```
 
 ### Full-Stack Architecture & Security Features
-- **Frontend SPA**: React 18 with Vite, React Router v7 (`react-router-dom@7.18.7` with 0 npm audit vulnerabilities), custom Space Grotesk dark design tokens, and live query streaming interface.
-- **Managed & Local Authentication**: Dual-track auth supporting HttpOnly session cookies (`docsage_session`) and Google OAuth social sign-in via Neon's Managed Better Auth SDK (`@neon/auth`) routed through a transparent backend proxy (`/api/neon-auth/*`).
-- **Persistent Object Storage**: Profile avatars and documents stored in branch-aware Neon Object Storage (`uploads` bucket) via boto3 with secure, short-lived 1-hour presigned URLs.
+- **Frontend SPA**: React 18 with Vite, React Router v7, custom obsidian + electric lime (`#D7FF4F`) dark glassmorphism theme ([tokens.css](frontend/src/styles/tokens.css), [glassmorphism.css](frontend/src/styles/glassmorphism.css)), 3D camera-scrubbed Home landing experience, interactive pipeline explorer, authenticated workspace Dashboard, Profile settings, and live **RAG Studio** (`/try`).
+- **Neon Auth & Session Synchronization**: Managed email verification OTP codes (`/verify-email`), password reset links (`/forgot-password`, `/reset-password`), and Google OAuth powered by `@neon/auth` via the backend proxy (`/api/neon-auth/*`), synchronized into HttpOnly backend session cookies (`docsage_session` via `/api/auth/oauth-sync`).
+- **Per-User Isolated Knowledge Base**: Authenticated uploads (`.pdf`, `.pptx`, `.docx`, `.txt`, `.md`) are isolated per user profile under `chroma_db` and synchronized with Neon Object Storage (`uploads` bucket) via boto3 with short-lived presigned URLs.
 - **Security Controls**:
-  - Content-Security-Policy with `'unsafe-eval'` removed; nosniff, DENY frame options, and referrer policy enforced.
+  - Content-Security-Policy without `'unsafe-eval'`, `nosniff`, `DENY` frame options, HTTPS-conditional HSTS, and strict referrer policy.
   - Dual-key sliding window rate-limiting (IP + Account Email) on auth endpoints, and IP-based rate limiting on `/api/query`.
   - Automatic EXIF metadata stripping from uploaded avatars via Pillow re-encoding to 512x512 WebP.
-  - Path traversal checks with `is_relative_to` containment verification and basename sanitization.
+  - Path traversal containment (`is_relative_to`) and filename sanitization.
   - Streaming request caps (5 MB general, 2 MB avatars) to prevent chunked transfer encoding DoS.
-  - Zero-state guarded BM25 and Cross-Encoder retrieval preventing `ZeroDivisionError` on empty document databases.
+  - Zero-state guarded BM25 and Cross-Encoder retrieval preventing empty-index failures.
 
 ### Quality & Audit Verification
 
-DocSage verification, security audit findings, and defect remediation are documented in the audit logs:
+DocSage verification, security audit findings, and evaluation benchmarks are documented in the repository:
 
-- **Backend Pytest Suite**: 107 backend tests passing (`pytest tests/ -v --tb=short`)
-- **Frontend Vitest Suite**: 12 frontend tests passing (`npm test` in `frontend/`)
-- **Supply Chain Security**: 0 vulnerabilities (`npm audit`)
-- **Audit Reports**: 
+- **Backend Pytest Suite**: Full API, auth/Neon proxy, tenant isolation, provider failover, and RAG pipeline tests (`pytest tests/ -v --tb=short`)
+- **Frontend Vitest Suites**: Component and rendering tests across auth forms, Dashboard, Marketing/Docs pages, Profile avatar, RAG history, and reset flows (`npm test --prefix frontend`)
+- **Playwright E2E Suite**: End-to-end browser verification in `e2e/` (`npx playwright test`)
+- **Audit Reports**:
   - Comprehensive 300-Question Evaluation Report (2026-11-30): [docs/DocSage_300Q_Evaluation.pdf](docs/DocSage_300Q_Evaluation.pdf) & [evaluation/eval300/results/final_review_300.csv](evaluation/eval300/results/final_review_300.csv)
   - Comprehensive Audit Report (2026-11-28): [docs/DocSage_RAG_Audit_Report_2026-11-28.pdf](docs/DocSage_RAG_Audit_Report_2026-11-28.pdf) & [docs/AUDIT_NOTES.md](docs/AUDIT_NOTES.md)
   - Historical Baseline Report: [docs/audit_report.md](docs/audit_report.md)
@@ -378,26 +379,28 @@ Double-click `start.bat` or run from terminal:
 start.bat
 
 # Or direct commands:
-start.bat 1   # Production Server (FastAPI + Built React SPA at http://127.0.0.1:8000)
+start.bat 1   # Production + Vite App (FastAPI :8000 + Frontend :5173)
 start.bat 2   # Development Mode (Backend API :8000 + Vite HMR :5173)
-start.bat 3   # Run Full Test Suite (107 Backend Tests + 12 Frontend Tests)
+start.bat 3   # Run Automated Tests (Backend Pytest + Frontend Vitest)
 start.bat 4   # System Health Diagnostic (scripts.doctor)
 start.bat 5   # Database Migrations (scripts.migrate)
 start.bat 6   # Interactive RAG CLI (predict.py)
 start.bat 7   # Rebuild Frontend Production Bundle (npm run build)
 start.bat 8   # Start Original HTML Website (lets-scroll-main at :8080)
+start.bat 0   # Run Playwright E2E Tests (e2e/)
 start.bat 9   # Exit
 ```
 
 ### 2. Development & Test Scripts
 ```bash
 # Run automated test suites
-pytest tests/ -v --tb=short   # 107 Backend pytest integration tests
-npm test --prefix frontend    # 12 Frontend Vitest component tests
+pytest tests/ -v --tb=short   # Backend pytest integration & unit tests
+npm test --prefix frontend    # Frontend Vitest suites
+npx playwright test           # End-to-end Playwright suite
 
 # Run development servers
-python server.py              # Backend API at :8000
-npm run dev --prefix frontend # Frontend Vite at :5173
+python server.py              # Backend API & SPA host at :8000
+npm run dev --prefix frontend # Frontend Vite dev server at :5173
 
 # Rebuild frontend production bundle
 npm run build --prefix frontend

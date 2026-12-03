@@ -114,7 +114,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "child-src 'self' blob:; "
             "connect-src 'self' http://localhost:* http://127.0.0.1:* https:;"
         )
-        if settings.APP_ENV == "production":
+        is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+        if settings.APP_ENV == "production" and is_https:
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
 
         return response

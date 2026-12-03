@@ -155,13 +155,23 @@ function mountLetsScroll(container, config) {
   const copies = [], dots = [];
   SECTIONS.forEach((s, i) => {
     const c = el('article', 'sw-copy'); c.style.setProperty('--sw-accent', s.accent || '');
+    const titleTag = i === 0 ? 'h1' : 'h2';
     c.innerHTML =
       `<span class="sw-copy__num">${pad(i + 1)} / ${pad(N)}</span>` +
       (s.eyebrow ? `<span class="sw-copy__eyebrow">${esc(s.eyebrow)}</span>` : '') +
-      (s.title ? `<h2 class="sw-copy__title">${esc(s.title)}</h2>` : '') +
+      (s.title ? `<${titleTag} class="sw-copy__title">${esc(s.title)}</${titleTag}>` : '') +
       (s.body ? `<p class="sw-copy__body">${esc(s.body)}</p>` : '') +
       (s.tags && s.tags.length ? `<ul class="sw-copy__tags">${s.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '') +
       (s.cta ? `<div class="sw-copy__cta">${ctaBtns(s.cta)}</div>` : '');
+    c.querySelectorAll('.sw-btn[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const idx = Number(btn.getAttribute('data-jump'));
+        if (Number.isInteger(idx) && SECTIONS[idx]) {
+          e.preventDefault();
+          jumpTo(idx);
+        }
+      });
+    });
     copylayer.appendChild(c); copies.push(c);
 
     const dot = el('button', 'sw-route__dot'); dot.style.setProperty('--sw-accent', s.accent || '');
@@ -391,8 +401,14 @@ function mountLetsScroll(container, config) {
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function ctaBtns(cta) {
     let h = '';
-    if (cta.primary) h += `<a class="sw-btn sw-btn--primary" href="${esc(cta.primary.href || '#')}" rel="noopener noreferrer">${esc(cta.primary.label)}</a>`;
-    if (cta.secondary) h += `<a class="sw-btn sw-btn--ghost" href="${esc(cta.secondary.href || '#')}" rel="noopener noreferrer">${esc(cta.secondary.label)}</a>`;
+    if (cta.primary) {
+      const jump = cta.primary.jumpTo != null ? ` data-jump="${esc(cta.primary.jumpTo)}"` : '';
+      h += `<a class="sw-btn sw-btn--primary" href="${esc(cta.primary.href || '#')}"${jump} rel="noopener noreferrer">${esc(cta.primary.label)}</a>`;
+    }
+    if (cta.secondary) {
+      const jump = cta.secondary.jumpTo != null ? ` data-jump="${esc(cta.secondary.jumpTo)}"` : '';
+      h += `<a class="sw-btn sw-btn--ghost" href="${esc(cta.secondary.href || '#')}"${jump} rel="noopener noreferrer">${esc(cta.secondary.label)}</a>`;
+    }
     return h;
   }
 }
@@ -504,8 +520,7 @@ function injectCSS() {
   document.head.appendChild(style);
 }
 
-// Expose for module + global use.
+// Expose for ES module + global browser usage.
 export { mountLetsScroll };
 export default mountLetsScroll;
-if (typeof module !== 'undefined' && module.exports) module.exports = { mountLetsScroll };
 if (typeof window !== 'undefined') window.mountLetsScroll = mountLetsScroll;

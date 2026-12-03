@@ -6,10 +6,8 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="footer-content">
         <div className="footer-logo">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4 16L12 4L20 16H16L12 10L8 16H4Z" fill="currentColor" />
-          </svg>
-          docsage
+          <img src="/favicon-docsage.svg" alt="" width="32" height="32" />
+          DocSage
         </div>
         <div className="footer-links">
           <Link to="/product">Product</Link>

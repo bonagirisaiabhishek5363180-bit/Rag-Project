@@ -2,6 +2,12 @@ import os
 import pytest
 
 os.environ["APP_ENV"] = "test"
+# Never let the test suite reach a real database. Environment variables take precedence over .env,
+# so without this the tests that import server.app connected with the developer's DATABASE_URL
+# (the production Neon database) whenever a .env file was present (audit 2026-12-02, finding TQ-01).
+_TEST_DB_URL = os.environ.get("DOCSAGE_TEST_DATABASE_URL", "sqlite:///./.pytest_docsage.db")
+for _var in ("DATABASE_URL", "DATABASE_URL_UNPOOLED"):
+    os.environ[_var] = _TEST_DB_URL
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool

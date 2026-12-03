@@ -1,4 +1,5 @@
 import re
+import threading
 
 from rank_bm25 import BM25Okapi
 from langchain_core.documents import Document
@@ -30,33 +31,34 @@ def _build(store):
     return docs, metas, bm
 
 
-documents, metadata, bm25 = [], [], None
-_loaded = False
+_cache = {}
+_cache_lock = threading.RLock()
 
 
 def _ensure_loaded():
-    global documents, metadata, bm25, _loaded
-    if not _loaded:
-        import retrieval.vector_search as vs
-        documents, metadata, bm25 = _build(vs.vector_db)
-        _loaded = True
+    import retrieval.vector_search as vs
+    key = vs.current_store_key()
+    with _cache_lock:
+        if key not in _cache:
+            _cache[key] = _build(vs.vector_db)
+        return _cache[key]
 
 
 def refresh_bm25():
     """Reloads BM25 index after new documents are ingested into vector_db."""
-    global documents, metadata, bm25, _loaded
     import retrieval.vector_search as vs
     try:
         vdb = vs.refresh_vector_db()
     except Exception:
         vdb = vs.vector_db
-    documents, metadata, bm25 = _build(vdb)
-    _loaded = True
-    return bm25
+    entry = _build(vdb)
+    with _cache_lock:
+        _cache[vs.current_store_key()] = entry
+    return entry[2]
 
 
 def bm25_search(query, top_n=8):
-    _ensure_loaded()
+    documents, metadata, bm25 = _ensure_loaded()
     if not bm25 or not documents:
         return []
     tokenized_query = tokenize(query)

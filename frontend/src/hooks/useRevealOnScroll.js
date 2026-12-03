@@ -2,19 +2,21 @@ import { useEffect } from 'react';
 
 export function useRevealOnScroll() {
   useEffect(() => {
-    const revealElements = document.querySelectorAll('.reveal-on-scroll');
+    const revealElements = Array.from(document.querySelectorAll('.reveal-on-scroll'));
     if (!revealElements.length) return;
 
-    // Immediately reveal elements that are already within the viewport on mount
-    const checkImmediate = () => {
+    const revealVisible = () => {
+      const viewportBottom = window.innerHeight * 0.96;
       revealElements.forEach((el) => {
+        if (el.classList.contains('is-visible')) return;
         const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
+        if (rect.top <= viewportBottom) {
           el.classList.add('is-visible');
         }
       });
     };
-    checkImmediate();
+
+    revealVisible();
 
     const revealObserver = new IntersectionObserver(
       (entries) => {
@@ -25,15 +27,19 @@ export function useRevealOnScroll() {
         });
       },
       {
-        threshold: 0.05,
-        rootMargin: '0px 0px -20px 0px',
+        threshold: 0.01,
+        rootMargin: '80px 0px 40px 0px',
       }
     );
 
     revealElements.forEach((el) => revealObserver.observe(el));
+    window.addEventListener('scroll', revealVisible, { passive: true });
+    window.addEventListener('resize', revealVisible, { passive: true });
 
     return () => {
       revealObserver.disconnect();
+      window.removeEventListener('scroll', revealVisible);
+      window.removeEventListener('resize', revealVisible);
     };
   }, []);
 }

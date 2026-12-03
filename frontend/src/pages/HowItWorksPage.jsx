@@ -3,28 +3,58 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 
-const STAGE_DETAILS = {
-  0: {
-    specs: 'Chunk Size: 500 characters • Overlap: 50 characters • Recursive Character Splitting',
-    tech: 'doc_loader.py (PyPDF2, python-pptx, LangChain TextSplitter)',
+const PIPELINE_STAGES = [
+  {
+    id: 'ingestion',
+    stepNum: '01 INGESTION & CHUNKING',
+    ariaLabel: '01 Ingestion and Chunking Details',
+    title: 'Process structure-aware documents.',
+    description:
+      'Documents are parsed cleanly with section paths and tables preserved into overlapping chunks per workspace.',
+    specs: 'Structure-Aware Chunking (size: 800 chars, overlap: 150) • Preserves headers, units & Markdown tables',
+    tech: 'doc_loader.py & retrieval/structure.py (PDF, PPTX, DOCX, MD, TXT)',
   },
-  1: {
+  {
+    id: 'embeddings',
+    stepNum: '02 EMBEDDINGS',
+    ariaLabel: '02 Embeddings Details',
+    title: 'Map meaning to dense vectors.',
+    description:
+      'Chunks and structural section headers are encoded into dense vector embeddings inside tenant-isolated indices.',
     specs: 'Dense Vectors: 384 dimensions • Model: sentence-transformers/all-MiniLM-L6-v2',
-    tech: 'HuggingFace Embeddings / Fast Embeddings Cache',
+    tech: 'HuggingFace Embeddings + Leaf Section-Path Index (retrieval/vector_search.py)',
   },
-  2: {
-    specs: 'Reciprocal Rank Fusion (RRF) • Formula: Score = 1 / (60 + rank_chroma) + 1 / (60 + rank_bm25)',
-    tech: 'ChromaDB Persistent Index + RankBM25 Lexical Engine',
+  {
+    id: 'retrieval',
+    stepNum: '03 STAIR HYBRID RETRIEVAL',
+    ariaLabel: '03 STAIR Hybrid Retrieval Details',
+    title: 'Section-Aware Chroma + BM25',
+    description:
+      'STAIR scores leaf sections first, then fuses section-focused and global Chroma + BM25 results with Reciprocal Rank Fusion.',
+    specs: 'Reciprocal Rank Fusion (K=60) • Section + Global Pool + List Continuation Expansion',
+    tech: 'retrieval/structure_retrieval.py + retrieval/bm25_search.py + retrieval/continuation.py',
   },
-  3: {
-    specs: 'Cross-Attention Evaluation • ms-marco-MiniLM-L-6-v2 • Top-K: 3 optimal chunks',
-    tech: 'SentenceTransformers CrossEncoder Singleton (105 tensors cached)',
+  {
+    id: 'reranking',
+    stepNum: '04 RERANKING & ANSWER GATE',
+    ariaLabel: '04 Reranking and Answer Gate Details',
+    title: 'Max-Passage Precision & Gate',
+    description:
+      'Overlapping passage windows are scored by a CrossEncoder and checked against relevance floor and document-margin gates.',
+    specs: 'Cross-Attention • ms-marco-MiniLM-L-6-v2 • Top-K: 8 • Margin Gate (ROUTE_MARGIN=3.5)',
+    tech: 'retrieval/reranker.py (passage_windows) + retrieval/gate.py',
   },
-  4: {
-    specs: 'Context Injection • Temperature: 0.2 • Grounded Synthesizer with automatic Groq fallback',
-    tech: 'Gemini 2.5 Flash / Groq Llama-3.3-70b-versatile',
+  {
+    id: 'generation',
+    stepNum: '05 GENERATION & VERIFICATION',
+    ariaLabel: '05 Generation and Verification Details',
+    title: 'Synthesize and verify every claim.',
+    description:
+      'Evidence-labelled excerpts feed Gemini (with automatic Groq fallback), followed by anchor and claim-level verification.',
+    specs: 'Gemini Primary + Groq Fallback • Subject Anchor Check • Second-Look & Sentence Verification',
+    tech: 'rag_pipe_line.py (gemini-3.1-flash-lite / openai/gpt-oss-20b) + retrieval/anchors.py + retrieval/llm_verify.py',
   },
-};
+];
 
 export default function HowItWorksPage() {
   const [selectedStage, setSelectedStage] = useState(0);
@@ -46,8 +76,8 @@ export default function HowItWorksPage() {
         });
       },
       {
-        threshold: 0.5,
-        rootMargin: '-10% 0px -10% 0px',
+        threshold: 0.4,
+        rootMargin: '-15% 0px -30% 0px',
       }
     );
     steps.forEach((step) => stepObserver.observe(step));
@@ -70,159 +100,81 @@ export default function HowItWorksPage() {
             Built for deeper<br />understanding.
           </h1>
           <p className="product-hero__body">
-            Explore the internal RAG architecture that powers DocSage's retrieval and synthesis engine.
+            Explore the STAIR hybrid retrieval, confidence gating, and multi-layer verification architecture behind DocSage.
           </p>
         </header>
 
         <section className="product-section">
           <h2 className="product-section__heading reveal-on-scroll">THE ARCHITECTURE</h2>
 
-          <div className="pipeline-container reveal-on-scroll" style={{ marginTop: '64px' }}>
-            <div
-              className={`pipeline-step ${selectedStage === 0 ? 'is-active' : ''}`}
-              data-step
-              onClick={() => setSelectedStage(0)}
-              style={{ cursor: 'pointer' }}
-              role="button"
-              tabIndex="0"
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSelectedStage(0)}
-              aria-label="01 Ingestion and Chunking Details"
-            >
-              <div className="step-num">01 INGESTION & CHUNKING</div>
-              <h3>Process unstructured text.</h3>
-              <p>Documents are ingested and semantically split into manageable chunks optimized for embeddings.</p>
-              {selectedStage === 0 && (
-                <div style={{ marginTop: '14px', padding: '12px', background: 'rgba(215, 255, 79, 0.05)', border: '1px solid rgba(215, 255, 79, 0.2)', borderRadius: '8px', fontSize: '0.74rem' }}>
-                  <div style={{ color: 'var(--sw-accent)', fontWeight: 600, marginBottom: '4px' }}>{STAGE_DETAILS[0].specs}</div>
-                  <div style={{ color: 'var(--sw-ink-soft)', fontFamily: 'var(--sw-font-mono)' }}>{STAGE_DETAILS[0].tech}</div>
+          <div className="pipeline-container reveal-on-scroll" style={{ marginTop: '48px' }}>
+            {PIPELINE_STAGES.map((stage, index) => {
+              const isActive = selectedStage === index;
+              return (
+                <div
+                  key={stage.id}
+                  className={`pipeline-step ${isActive ? 'is-active' : ''}`}
+                  data-step
+                  onClick={() => setSelectedStage(index)}
+                  style={{ cursor: 'pointer' }}
+                  role="button"
+                  tabIndex="0"
+                  aria-expanded={isActive}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedStage(index);
+                    }
+                  }}
+                  aria-label={stage.ariaLabel}
+                >
+                  <div className="step-num">{stage.stepNum}</div>
+                  <h3>{stage.title}</h3>
+                  <p>{stage.description}</p>
+                  {isActive && (
+                    <div className="pipeline-stage-detail">
+                      <div className="pipeline-stage-detail__specs">{stage.specs}</div>
+                      <div className="pipeline-stage-detail__tech">{stage.tech}</div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-
-            <div
-              className={`pipeline-step ${selectedStage === 1 ? 'is-active' : ''}`}
-              data-step
-              onClick={() => setSelectedStage(1)}
-              style={{ cursor: 'pointer' }}
-              role="button"
-              tabIndex="0"
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSelectedStage(1)}
-              aria-label="02 Embeddings Details"
-            >
-              <div className="step-num">02 EMBEDDINGS</div>
-              <h3>Map meaning to vectors.</h3>
-              <p>Chunks are passed through an embedding model to create dense vector representations.</p>
-              {selectedStage === 1 && (
-                <div style={{ marginTop: '14px', padding: '12px', background: 'rgba(215, 255, 79, 0.05)', border: '1px solid rgba(215, 255, 79, 0.2)', borderRadius: '8px', fontSize: '0.74rem' }}>
-                  <div style={{ color: 'var(--sw-accent)', fontWeight: 600, marginBottom: '4px' }}>{STAGE_DETAILS[1].specs}</div>
-                  <div style={{ color: 'var(--sw-ink-soft)', fontFamily: 'var(--sw-font-mono)' }}>{STAGE_DETAILS[1].tech}</div>
-                </div>
-              )}
-            </div>
-
-            <div
-              className={`pipeline-step ${selectedStage === 2 ? 'is-active' : ''}`}
-              data-step
-              onClick={() => setSelectedStage(2)}
-              style={{ cursor: 'pointer' }}
-              role="button"
-              tabIndex="0"
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSelectedStage(2)}
-              aria-label="03 Hybrid Retrieval Details"
-            >
-              <div className="step-num">03 HYBRID RETRIEVAL</div>
-              <h3>Chroma + BM25</h3>
-              <p>
-                Queries execute a semantic vector search in ChromaDB alongside a lexical BM25 search for exact keywords.
-                The results are merged.
-              </p>
-              {selectedStage === 2 && (
-                <div style={{ marginTop: '14px', padding: '12px', background: 'rgba(215, 255, 79, 0.05)', border: '1px solid rgba(215, 255, 79, 0.2)', borderRadius: '8px', fontSize: '0.74rem' }}>
-                  <div style={{ color: 'var(--sw-accent)', fontWeight: 600, marginBottom: '4px' }}>{STAGE_DETAILS[2].specs}</div>
-                  <div style={{ color: 'var(--sw-ink-soft)', fontFamily: 'var(--sw-font-mono)' }}>{STAGE_DETAILS[2].tech}</div>
-                </div>
-              )}
-            </div>
-
-            <div
-              className={`pipeline-step ${selectedStage === 3 ? 'is-active' : ''}`}
-              data-step
-              onClick={() => setSelectedStage(3)}
-              style={{ cursor: 'pointer' }}
-              role="button"
-              tabIndex="0"
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSelectedStage(3)}
-              aria-label="04 Reranking Details"
-            >
-              <div className="step-num">04 RERANKING</div>
-              <h3>CrossEncoder Precision</h3>
-              <p>
-                A specialized CrossEncoder scores the merged candidates against the query, pushing the strongest evidence
-                to the top.
-              </p>
-              {selectedStage === 3 && (
-                <div style={{ marginTop: '14px', padding: '12px', background: 'rgba(215, 255, 79, 0.05)', border: '1px solid rgba(215, 255, 79, 0.2)', borderRadius: '8px', fontSize: '0.74rem' }}>
-                  <div style={{ color: 'var(--sw-accent)', fontWeight: 600, marginBottom: '4px' }}>{STAGE_DETAILS[3].specs}</div>
-                  <div style={{ color: 'var(--sw-ink-soft)', fontFamily: 'var(--sw-font-mono)' }}>{STAGE_DETAILS[3].tech}</div>
-                </div>
-              )}
-            </div>
-
-            <div
-              className={`pipeline-step ${selectedStage === 4 ? 'is-active' : ''}`}
-              data-step
-              onClick={() => setSelectedStage(4)}
-              style={{ cursor: 'pointer' }}
-              role="button"
-              tabIndex="0"
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSelectedStage(4)}
-              aria-label="05 Generation Details"
-            >
-              <div className="step-num">05 GENERATION</div>
-              <h3>Synthesize the answer.</h3>
-              <p>The top context is injected into the LLM prompt. The generator synthesizes a grounded answer.</p>
-              {selectedStage === 4 && (
-                <div style={{ marginTop: '14px', padding: '12px', background: 'rgba(215, 255, 79, 0.05)', border: '1px solid rgba(215, 255, 79, 0.2)', borderRadius: '8px', fontSize: '0.74rem' }}>
-                  <div style={{ color: 'var(--sw-accent)', fontWeight: 600, marginBottom: '4px' }}>{STAGE_DETAILS[4].specs}</div>
-                  <div style={{ color: 'var(--sw-ink-soft)', fontFamily: 'var(--sw-font-mono)' }}>{STAGE_DETAILS[4].tech}</div>
-                </div>
-              )}
-            </div>
+              );
+            })}
           </div>
         </section>
 
         {/* Technical Flow Diagram */}
-        <section className="product-section" style={{ borderBottom: 'none', paddingBottom: '200px' }}>
+        <section className="product-section" style={{ borderBottom: 'none', paddingBottom: '140px' }}>
           <h2 className="product-section__heading reveal-on-scroll">DATA PIPELINE</h2>
 
           <div className="diagram reveal-on-scroll" style={{ alignItems: 'flex-start' }}>
-            <div className="diagram-node" style={{ borderColor: 'var(--sw-accent)' }}>DOCUMENTS</div>
+            <div className="diagram-node diagram-node--accent">DOCUMENTS</div>
             <div className="diagram-arrow">↓</div>
-            <div className="diagram-node">INGESTION & CHUNKING</div>
+            <div className="diagram-node">STRUCTURE-AWARE CHUNKING (800 CHARS)</div>
             <div className="diagram-arrow">↓</div>
-            <div className="diagram-node">EMBEDDINGS</div>
+            <div className="diagram-node">EMBEDDINGS &amp; LEAF SECTION INDEX</div>
             <div className="diagram-arrow">↓</div>
             <div className="diagram-row">
               <div className="diagram-node">
-                CHROMA<br />
-                <span style={{ color: 'var(--sw-ink-soft)', fontSize: '0.7rem' }}>SEMANTIC</span>
+                CHROMA
+                <span className="diagram-node__sub">SEMANTIC VECTOR</span>
               </div>
               <div style={{ fontSize: '1.5rem', color: 'var(--sw-ink-soft)' }}>+</div>
               <div className="diagram-node">
-                BM25<br />
-                <span style={{ color: 'var(--sw-ink-soft)', fontSize: '0.7rem' }}>KEYWORD</span>
+                BM25
+                <span className="diagram-node__sub">LEXICAL KEYWORD</span>
               </div>
             </div>
             <div className="diagram-arrow">↓</div>
-            <div className="diagram-node">MERGE</div>
+            <div className="diagram-node">STAIR RRF MERGE + CONTINUATION</div>
             <div className="diagram-arrow">↓</div>
-            <div className="diagram-node" style={{ borderColor: 'var(--sw-accent)' }}>CROSSENCODER RERANKING</div>
+            <div className="diagram-node diagram-node--accent">MAX-PASSAGE CROSS-ENCODER RERANKING</div>
             <div className="diagram-arrow">↓</div>
-            <div className="diagram-node">TOP CONTEXT</div>
+            <div className="diagram-node">CONFIDENCE ANSWER GATE</div>
             <div className="diagram-arrow">↓</div>
-            <div className="diagram-node">GENERATION</div>
+            <div className="diagram-node">GEMINI / GROQ + ANCHOR &amp; CLAIM VERIFICATION</div>
             <div className="diagram-arrow">↓</div>
-            <div className="diagram-node" style={{ background: 'var(--sw-ink)', color: 'var(--sw-bg)' }}>ANSWER</div>
+            <div className="diagram-node diagram-node--solid">GROUNDED ANSWER + CITATIONS</div>
           </div>
         </section>
       </main>

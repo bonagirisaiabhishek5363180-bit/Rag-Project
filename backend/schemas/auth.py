@@ -12,6 +12,15 @@ class LoginRequest(BaseModel):
     password: str = Field(..., description="User's password")
 
 
+class EmailVerificationRequest(BaseModel):
+    email: EmailStr = Field(..., description="User's email address")
+    code: str = Field(..., pattern=r"^\d{6}$", description="Six-digit email verification code")
+
+
+class ResendEmailVerificationRequest(BaseModel):
+    email: EmailStr = Field(..., description="User's email address")
+
+
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr = Field(..., description="User's registered email address")
 

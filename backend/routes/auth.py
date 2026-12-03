@@ -10,10 +10,12 @@ from backend.core.errors import UnauthorizedError
 from backend.core.security import clear_session_cookie, set_session_cookie
 from backend.models import User
 from backend.schemas.auth import (
+    EmailVerificationRequest,
     ForgotPasswordRequest,
     LoginRequest,
     OAuthSyncRequest,
     ProfileResponse,
+    ResendEmailVerificationRequest,
     ResetPasswordRequest,
     SignupRequest,
     UserResponse,
@@ -23,9 +25,11 @@ from backend.services.auth_service import (
     login_user,
     logout_user,
     perform_password_reset,
+    resend_email_verification,
     request_password_reset,
     signup_user,
     sync_oauth_user,
+    verify_email_address,
 )
 from backend.services.storage_service import is_test_environment
 
@@ -47,6 +51,20 @@ def get_client_ip(request: Request) -> str:
             if ip:
                 return ip
     return client_host
+
+
+def _neon_session_user_matches(res, expected_email: str) -> bool:
+    """Validates a Neon Auth /get-session response belongs to a verified expected_email."""
+    if res.status_code != 200:
+        return False
+    data = res.json()
+    if not isinstance(data, dict):
+        return False
+    user_data = data.get("user") or {}
+    if user_data.get("emailVerified") is False:
+        return False
+    token_email = (user_data.get("email") or "").strip().lower()
+    return bool(token_email and token_email == expected_email.strip().lower())
 
 
 def verify_neon_oauth_token(token: str, expected_email: str) -> bool:
@@ -96,12 +114,7 @@ def verify_neon_oauth_token(token: str, expected_email: str) -> bool:
             }
             with httpx.Client(timeout=4.0) as client:
                 res = client.get(session_url, headers=headers)
-                if res.status_code == 200:
-                    data = res.json()
-                    if isinstance(data, dict):
-                        user_data = data.get("user") or {}
-                        token_email = (user_data.get("email") or "").strip().lower()
-                        return bool(token_email and token_email == expected_email.strip().lower())
+                return _neon_session_user_matches(res, expected_email)
         except Exception as e:
             logger.warning(f"Neon Auth session endpoint validation failed: {e}")
 
@@ -126,12 +139,7 @@ def _verify_neon_session_cookies(request: Request, expected_email: str) -> bool:
         session_url = f"{base_url.rstrip('/')}/get-session"
         with httpx.Client(timeout=4.0) as client:
             res = client.get(session_url, headers={"Cookie": cookie_header})
-            if res.status_code == 200:
-                data = res.json()
-                if isinstance(data, dict):
-                    user_data = data.get("user") or {}
-                    token_email = (user_data.get("email") or "").strip().lower()
-                    return bool(token_email and token_email == expected_email.strip().lower())
+            return _neon_session_user_matches(res, expected_email)
     except Exception as e:
         logger.warning(f"Neon Auth cookie session validation failed: {e}")
 
@@ -203,10 +211,60 @@ def serialize_user(user: User) -> dict:
 
 
 @router.post("/auth/signup", status_code=status.HTTP_201_CREATED)
-def signup(payload: SignupRequest, response: Response, db: DBSession = Depends(get_db)):
-    user, session_token = signup_user(db, email=payload.email, password=payload.password)
+def signup(
+    payload: SignupRequest,
+    request: Request,
+    response: Response,
+    db: DBSession = Depends(get_db),
+):
+    user, session_token = signup_user(
+        db,
+        email=payload.email,
+        password=payload.password,
+        client_ip=get_client_ip(request),
+    )
+    if session_token:
+        set_session_cookie(response, session_token)
+        return {"user": serialize_user(user)}
+    return {
+        "status": "verification_required",
+        "email": user.email,
+        "message": "A verification code has been sent to your email address.",
+    }
+
+
+@router.post("/auth/verify-email", status_code=status.HTTP_200_OK)
+def verify_email(
+    payload: EmailVerificationRequest,
+    request: Request,
+    response: Response,
+    db: DBSession = Depends(get_db),
+):
+    user, session_token = verify_email_address(
+        db,
+        email=payload.email,
+        code=payload.code,
+        client_ip=get_client_ip(request),
+    )
     set_session_cookie(response, session_token)
     return {"user": serialize_user(user)}
+
+
+@router.post("/auth/resend-verification", status_code=status.HTTP_200_OK)
+def resend_verification(
+    payload: ResendEmailVerificationRequest,
+    request: Request,
+    db: DBSession = Depends(get_db),
+):
+    resend_email_verification(
+        db,
+        email=payload.email,
+        client_ip=get_client_ip(request),
+    )
+    return {
+        "status": "ok",
+        "message": "If that account needs verification, a code has been sent.",
+    }
 
 
 @router.post("/auth/login", status_code=status.HTTP_200_OK)
@@ -287,11 +345,16 @@ def get_me(user: User = Depends(get_current_user)):
 @router.post("/auth/forgot-password", status_code=status.HTTP_200_OK)
 def forgot_password(payload: ForgotPasswordRequest, request: Request, db: DBSession = Depends(get_db)):
     client_ip = get_client_ip(request)
-    request_password_reset(db, email=payload.email, client_ip=client_ip)
-    return {
+    development_reset_link = request_password_reset(
+        db, email=payload.email, client_ip=client_ip
+    )
+    result = {
         "status": "ok",
         "message": "If that email address is in our system, we have sent a password reset link."
     }
+    if development_reset_link:
+        result["development_reset_link"] = development_reset_link
+    return result
 
 
 @router.post("/auth/reset-password", status_code=status.HTTP_200_OK)
@@ -305,101 +368,44 @@ def reset_password(payload: ResetPasswordRequest, response: Response, db: DBSess
     }
 
 
-@router.api_route("/auth/sign-in/{subpath:path}", methods=["GET", "POST", "OPTIONS"])
-async def proxy_neon_sign_in(subpath: str, request: Request):
-    """Transparent fallback proxy for Neon Auth sign-in routes."""
+async def _proxy_neon_auth_request(subpath: str, request: Request, timeout: float = 20.0):
+    """Forwards a request transparently to Neon Auth while preserving Set-Cookie headers
+    and stripping hop-by-hop or already-decompressed framing headers."""
+    import httpx
     settings = get_settings()
     base_url = settings.NEON_AUTH_BASE_URL or "https://ep-billowing-lake-bbctbsih.neonauth.c-15.us-east-1.aws.neon.tech/neondb/auth"
-    target_url = f"{base_url.rstrip('/')}/sign-in/{subpath}"
+    target_url = f"{base_url.rstrip('/')}/{subpath.lstrip('/')}"
     if request.url.query:
         target_url = f"{target_url}?{request.url.query}"
 
-    import httpx
     body = await request.body()
-    headers = _forward_headers(request)
+    strip_resp = {
+        "host",
+        "connection",
+        "transfer-encoding",
+        "te",
+        "trailer",
+        "upgrade",
+        "keep-alive",
+        "proxy-authorization",
+        "proxy-authenticate",
+        "content-encoding",
+        "content-length",
+        "set-cookie",
+    }
+    headers = _forward_headers(request, drop={"accept-encoding"})
 
     try:
-        async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as client:
+        async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
             resp = await client.request(
                 method=request.method,
                 url=target_url,
                 headers=headers,
                 content=body,
             )
-            return StarletteResponse(
-                content=resp.content,
-                status_code=resp.status_code,
-                headers=dict(resp.headers),
-            )
-    except Exception as e:
-        logger.error(f"Error proxying sign-in request to Neon Auth: {e}")
-        return StarletteResponse(content=b'{"error":"Failed to connect to authentication provider"}', status_code=502, media_type="application/json")
-
-
-@router.api_route("/auth/callback/{subpath:path}", methods=["GET", "POST", "OPTIONS"])
-async def proxy_neon_callback(subpath: str, request: Request):
-    """Transparent fallback proxy for Neon Auth callback routes."""
-    settings = get_settings()
-    base_url = settings.NEON_AUTH_BASE_URL or "https://ep-billowing-lake-bbctbsih.neonauth.c-15.us-east-1.aws.neon.tech/neondb/auth"
-    target_url = f"{base_url.rstrip('/')}/callback/{subpath}"
-    if request.url.query:
-        target_url = f"{target_url}?{request.url.query}"
-
-    import httpx
-    body = await request.body()
-    headers = _forward_headers(request)
-
-    try:
-        async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as client:
-            resp = await client.request(
-                method=request.method,
-                url=target_url,
-                headers=headers,
-                content=body,
-            )
-            return StarletteResponse(
-                content=resp.content,
-                status_code=resp.status_code,
-                headers=dict(resp.headers),
-            )
-    except Exception as e:
-        logger.error(f"Error proxying callback request to Neon Auth: {e}")
-        return StarletteResponse(content=b'{"error":"Failed to connect to authentication provider"}', status_code=502, media_type="application/json")
-
-
-# ---------------------------------------------------------------------------
-# Catch-all proxy: /api/neon-auth/{subpath} → Neon Auth base URL /{subpath}
-# This is used by the @neon/auth SDK client (neonAuth.js) so the browser
-# never talks to the external Neon URL directly.  All sign-in, sign-out,
-# get-session, sign-up, update-user, token and OAuth2 calls go through here.
-# ---------------------------------------------------------------------------
-@router.api_route("/neon-auth/{subpath:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"])
-async def proxy_neon_auth_catchall(subpath: str, request: Request):
-    """Full transparent proxy for all Neon Auth SDK endpoints."""
-    import httpx
-    settings = get_settings()
-    base_url = settings.NEON_AUTH_BASE_URL or "https://ep-billowing-lake-bbctbsih.neonauth.c-15.us-east-1.aws.neon.tech/neondb/auth"
-    target_url = f"{base_url.rstrip('/')}/{subpath}"
-    if request.url.query:
-        target_url = f"{target_url}?{request.url.query}"
-
-    body = await request.body()
-    # Forward headers, strip hop-by-hop and host
-    hop_by_hop = {"host", "connection", "transfer-encoding", "te", "trailer", "upgrade", "keep-alive", "proxy-authorization", "proxy-authenticate"}
-    headers = _forward_headers(request)
-
-    try:
-        async with httpx.AsyncClient(timeout=20.0, follow_redirects=False) as client:
-            resp = await client.request(
-                method=request.method,
-                url=target_url,
-                headers=headers,
-                content=body,
-            )
-            # Strip hop-by-hop from response headers and preserve multiple Set-Cookie headers
             resp_headers = {
                 k: v for k, v in resp.headers.items()
-                if k.lower() not in hop_by_hop and k.lower() != "set-cookie"
+                if k.lower() not in strip_resp
             }
             out_resp = StarletteResponse(
                 content=resp.content,
@@ -415,3 +421,27 @@ async def proxy_neon_auth_catchall(subpath: str, request: Request):
     except Exception as e:
         logger.error(f"Neon Auth proxy error [{subpath}]: {e}")
         return StarletteResponse(content=b'{"error":"Authentication proxy error"}', status_code=502, media_type="application/json")
+
+
+@router.api_route("/auth/sign-in/{subpath:path}", methods=["GET", "POST", "OPTIONS"])
+async def proxy_neon_sign_in(subpath: str, request: Request):
+    """Transparent fallback proxy for Neon Auth sign-in routes."""
+    return await _proxy_neon_auth_request(f"sign-in/{subpath}", request, timeout=15.0)
+
+
+@router.api_route("/auth/callback/{subpath:path}", methods=["GET", "POST", "OPTIONS"])
+async def proxy_neon_callback(subpath: str, request: Request):
+    """Transparent fallback proxy for Neon Auth callback routes."""
+    return await _proxy_neon_auth_request(f"callback/{subpath}", request, timeout=15.0)
+
+
+# ---------------------------------------------------------------------------
+# Catch-all proxy: /api/neon-auth/{subpath} → Neon Auth base URL /{subpath}
+# This is used by the @neon/auth SDK client (neonAuth.js) so the browser
+# never talks to the external Neon URL directly.  All sign-in, sign-out,
+# get-session, sign-up, update-user, token and OAuth2 calls go through here.
+# ---------------------------------------------------------------------------
+@router.api_route("/neon-auth/{subpath:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"])
+async def proxy_neon_auth_catchall(subpath: str, request: Request):
+    """Full transparent proxy for all Neon Auth SDK endpoints."""
+    return await _proxy_neon_auth_request(subpath, request, timeout=20.0)

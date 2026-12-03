@@ -1,67 +1,85 @@
-/* Design tokens - DocSage UI/UX Pro Max Theme (Minimalism & Swiss Style) */
+/* Design tokens — DocSage UI/UX Pro Max Dark Glassmorphism System */
 :root,
 .sw-root {
-  /* Rendering & Antialiasing */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+  /* Atmospheric Obsidian Canvas */
+  --sw-bg: #07080a;
+  --bg-elevated: #0c0e13;
 
-  /* Surface & Background Hierarchy */
-  --sw-bg: #080808;
-  --surface: #121210;
-  --surface-raised: #1A1A17;
-  --surface-hover: #22221E;
-  --surface-active: #2A2A26;
+  /* Translucent Frosted Glass Surfaces */
+  --surface: rgba(18, 20, 26, 0.62);
+  --surface-raised: rgba(26, 29, 38, 0.72);
+  --surface-subtle: rgba(13, 15, 20, 0.48);
+  --surface-hover: rgba(36, 40, 52, 0.78);
+  --surface-active: rgba(46, 51, 66, 0.86);
+  --surface-solid: #111318;
 
-  /* Typography / Inks */
-  --sw-ink: #F1F0EB;
-  --sw-ink-soft: #A4A29B;
-  --sw-ink-muted: #6E6D68;
-  --sw-font-display: 'Space Grotesk', -apple-system, sans-serif;
-  --sw-font-body: 'Inter', -apple-system, sans-serif;
+  /* Backdrop Blur Scale */
+  --glass-blur-sm: blur(12px) saturate(135%);
+  --glass-blur: blur(20px) saturate(145%);
+  --glass-blur-lg: blur(28px) saturate(160%);
+
+  /* Specular Edge & Inner Highlights */
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --glass-highlight-strong: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+
+  /* Typography & Accessible Dark-Glass Inks (>= 4.5:1 AA contrast) */
+  --sw-ink: #f4f3ee;
+  --sw-ink-soft: #b8b6ae;
+  --sw-ink-muted: #96948c;
+  --sw-font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sw-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --sw-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
-  /* Accents & Signals */
-  --sw-accent: #D7FF4F;
+  /* Accents & Semantic Signals */
+  --sw-accent: #d7ff4f;
   --sw-accent-dim: rgba(215, 255, 79, 0.12);
-  --sw-accent-glow: rgba(215, 255, 79, 0.25);
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-error: #EF4444;
+  --sw-accent-glow: rgba(215, 255, 79, 0.28);
+  --glass-ambient-lime: rgba(215, 255, 79, 0.085);
+  --glass-ambient-cyan: rgba(56, 189, 248, 0.075);
+  --glass-ambient-indigo: rgba(129, 140, 248, 0.065);
+  --color-success: #34d399;
+  --color-success-bg: rgba(16, 185, 129, 0.14);
+  --color-warning: #fbbf24;
+  --color-error: #f87171;
+  --color-error-bg: rgba(239, 68, 68, 0.14);
 
-  /* Borders & Dividers */
-  --border: rgba(241, 240, 235, 0.10);
-  --border-subtle: rgba(241, 240, 235, 0.05);
-  --border-hover: rgba(241, 240, 235, 0.22);
-  --border-focus: #D7FF4F;
+  /* Frosted Hairline Borders */
+  --border: rgba(244, 243, 238, 0.14);
+  --border-subtle: rgba(244, 243, 238, 0.08);
+  --border-hover: rgba(244, 243, 238, 0.28);
+  --border-focus: #d7ff4f;
 
-  /* Spacing Scale (4px standard base) */
+  /* Spacing Scale (8px base) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-10: 64px;
+  --space-12: 96px;
 
-  /* Concentric Radii (outer = inner + padding) */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
-  --radius-full: 9999px;
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
 
-  /* Transitions (Explicit properties, never transition: all) */
-  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: 240ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow: 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* Explicit Motion Tokens */
+  --transition-fast: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Elevation Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.65);
-  --shadow-glow: 0 0 16px var(--sw-accent-glow);
+  /* Layered Glass Depth Shadows */
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.36), var(--glass-highlight);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48), var(--glass-highlight);
+  --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.62), var(--glass-highlight-strong);
+
+  /* Z-Index Scale */
+  --z-ambient: 0;
+  --z-base: 1;
+  --z-sticky: 40;
+  --z-nav: 100;
+  --z-skip: 9999;
 }

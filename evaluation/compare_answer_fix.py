@@ -38,7 +38,7 @@ import time
 from pathlib import Path
 
 from dotenv import load_dotenv
-load_dotenv(override=True)
+load_dotenv(override=False)  # real environment variables (and the test suite's safe DB URL) win over .env
 
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE.parent))

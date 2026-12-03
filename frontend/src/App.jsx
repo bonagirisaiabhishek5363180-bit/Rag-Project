@@ -11,6 +11,7 @@ import AboutPage from './pages/AboutPage';
 import TryPage from './pages/TryPage';
 
 import SignupPage from './pages/SignupPage';
+import VerifyEmailPage from './pages/VerifyEmailPage';
 import LoginPage from './pages/LoginPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
@@ -20,6 +21,12 @@ import ProfilePage from './pages/ProfilePage';
 export default function App() {
   return (
     <AuthProvider>
+      <div className="glass-ambient-backdrop" aria-hidden="true">
+        <div className="glass-orb glass-orb--lime" />
+        <div className="glass-orb glass-orb--cyan" />
+        <div className="glass-orb glass-orb--indigo" />
+        <div className="glass-grid-mesh" />
+      </div>
       <Routes>
         {/* Core Marketing & RAG Routes */}
         <Route path="/" element={<HomePage />} />
@@ -37,11 +44,19 @@ export default function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/about.html" element={<Navigate to="/about" replace />} />
 
-        <Route path="/try" element={<TryPage />} />
+        <Route
+          path="/try"
+          element={
+            <ProtectedRoute>
+              <TryPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/try.html" element={<Navigate to="/try" replace />} />
 
         {/* Full-Stack Authentication & Profile Routes */}
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />

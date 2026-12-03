@@ -4,63 +4,113 @@ import { neonAuth } from '../api/neonAuth';
 
 const AuthContext = createContext(null);
 
+async function addProviderAvatar(user) {
+  if (!user || user.profile?.avatar_url) return user;
+
+  try {
+    const session = await neonAuth.getSession?.();
+    const image = session?.data?.user?.image;
+    if (typeof image !== 'string') return user;
+
+    const imageUrl = new URL(image);
+    if (imageUrl.protocol !== 'https:') return user;
+
+    return {
+      ...user,
+      profile: {
+        ...user.profile,
+        avatar_url: imageUrl.href,
+      },
+    };
+  } catch {
+    console.warn('Unable to load the profile photo from Neon Auth.');
+    return user;
+  }
+}
+
+function normalizeNeonError(err, fallbackMessage) {
+  const rawCode = err?.error?.code || err?.code || '';
+  const msg = err?.error?.message || err?.message || fallbackMessage;
+  const status = err?.error?.status || err?.status;
+  const isUnverified =
+    rawCode === 'EMAIL_NOT_VERIFIED' ||
+    rawCode === 'email_not_confirmed' ||
+    (status === 403 && /verif|confirm/i.test(msg));
+
+  const normalized = new Error(
+    isUnverified
+      ? 'Verify your email address before logging in. Request a new verification code if needed.'
+      : msg
+  );
+  normalized.code = isUnverified ? 'EMAIL_NOT_VERIFIED' : rawCode || 'AUTH_ERROR';
+  normalized.status = status;
+  return normalized;
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
 
+  const syncNeonSession = useCallback(async (sessionPayload) => {
+    let nu = sessionPayload?.user || null;
+    let neonToken =
+      sessionPayload?.token ||
+      sessionPayload?.session?.token ||
+      sessionPayload?.session?.id ||
+      null;
+
+    if (!nu) {
+      const neonSession = await neonAuth.getSession?.();
+      nu = neonSession?.data?.user || null;
+      neonToken =
+        neonSession?.data?.session?.token ||
+        neonSession?.data?.session?.id ||
+        null;
+    }
+
+    if (!nu?.email) {
+      throw new Error('Could not establish an authenticated Neon Auth session.');
+    }
+
+    const syncRes = await api.auth.oauthSync({
+      email: nu.email,
+      name: nu.name || nu.email.split('@')[0],
+      avatar_url: nu.image || null,
+      neon_token: neonToken,
+    });
+
+    if (!syncRes?.user) {
+      throw new Error('Failed to synchronize session with backend.');
+    }
+
+    const mergedUser = {
+      ...syncRes.user,
+      profile: {
+        ...syncRes.user.profile,
+        avatar_url: syncRes.user.profile?.avatar_url || nu.image || null,
+      },
+    };
+    setUser(mergedUser);
+    setAuthError(null);
+    return mergedUser;
+  }, []);
+
   const fetchCurrentUser = useCallback(async () => {
     try {
       const data = await api.auth.getMe();
-      setUser(data.user);
+      setUser(await addProviderAvatar(data.user));
       setAuthError(null);
     } catch (err) {
-      // If local session is not found, check if Neon Auth has an active session (e.g. from Google OAuth)
+      // If local session is not found, check if Neon Auth has an active session
       try {
-        const neonSession = await neonAuth.getSession();
+        const neonSession = await neonAuth.getSession?.();
         if (neonSession?.data?.user) {
-          const nu = neonSession.data.user;
-          const neonToken = neonSession.data.session?.token || neonSession.data.session?.id || null;
-          // Synchronize with local backend to create/retrieve user & issue docsage_session cookie
-          try {
-            const syncRes = await api.auth.oauthSync({
-              email: nu.email,
-              name: nu.name || nu.email.split('@')[0],
-              avatar_url: nu.image || null,
-              neon_token: neonToken,
-            });
-            if (syncRes?.user) {
-              const mergedUser = {
-                ...syncRes.user,
-                profile: {
-                  ...syncRes.user.profile,
-                  avatar_url: syncRes.user.profile?.avatar_url || nu.image || null,
-                },
-              };
-              setUser(mergedUser);
-              setAuthError(null);
-              return;
-            }
-          } catch (syncErr) {
-            console.warn('OAuth sync notice:', syncErr);
-          }
-
-          // If sync was unavailable or offline, set user representation gracefully
-          setUser({
-            id: nu.id,
-            email: nu.email,
-            email_verified: nu.emailVerified ?? true,
-            created_at: nu.createdAt,
-            profile: {
-              display_name: nu.name || nu.email.split('@')[0],
-              avatar_url: nu.image || null,
-            },
-          });
-          setAuthError(null);
+          await syncNeonSession(neonSession.data);
           return;
         }
-      } catch (nErr) {
-        // Ignore Neon Auth session check error in offline/local dev
+      } catch (syncErr) {
+        console.warn('Neon Auth session sync notice:', syncErr);
       }
 
       setUser(null);
@@ -71,7 +121,7 @@ export function AuthProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [syncNeonSession]);
 
   useEffect(() => {
     fetchCurrentUser();
@@ -80,27 +130,69 @@ export function AuthProvider({ children }) {
   const signup = async (email, password) => {
     setLoading(true);
     setAuthError(null);
+    const cleanEmail = email.trim();
     try {
-      // Register with Neon Managed Better Auth SDK
-      try {
-        await neonAuth.signUp.email({
-          email,
-          password,
-          name: email.split('@')[0],
-        });
-      } catch (neonErr) {
-        // Log info without failing local flow if offline
-        console.info('Neon Managed Auth note:', neonErr);
+      const res = await neonAuth.signUp.email({
+        email: cleanEmail,
+        password,
+        name: cleanEmail.split('@')[0],
+        callbackURL: `${window.location.origin}/dashboard`,
+      });
+      if (res?.error) {
+        throw res.error;
       }
-
-      const res = await api.auth.signup({ email, password });
-      setUser(res.user);
-      return res.user;
+      return res?.data || { status: 'verification_required', email: cleanEmail };
     } catch (err) {
-      setAuthError(err.message);
-      throw err;
+      const normalized = normalizeNeonError(err, 'Signup failed. Please try again.');
+      setAuthError(normalized.message);
+      throw normalized;
     } finally {
       setLoading(false);
+    }
+  };
+
+  const verifyEmail = async (email, code) => {
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const res = await neonAuth.emailOtp.verifyEmail({
+        email: email.trim(),
+        otp: code.trim(),
+      });
+      if (res?.error) {
+        throw res.error;
+      }
+      return await syncNeonSession(res?.data);
+    } catch (err) {
+      const normalized = normalizeNeonError(
+        err,
+        'Unable to verify your email. Request a new code and try again.'
+      );
+      setAuthError(normalized.message);
+      throw normalized;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resendVerification = async (email) => {
+    setAuthError(null);
+    try {
+      const res = await neonAuth.emailOtp.sendVerificationOtp({
+        email: email.trim(),
+        type: 'email-verification',
+      });
+      if (res?.error) {
+        throw res.error;
+      }
+      return {
+        status: 'ok',
+        message: 'If the account needs verification, a code has been sent via Neon Auth.',
+      };
+    } catch (err) {
+      const normalized = normalizeNeonError(err, 'Unable to send a new verification code.');
+      setAuthError(normalized.message);
+      throw normalized;
     }
   };
 
@@ -108,14 +200,62 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setAuthError(null);
     try {
-      const res = await api.auth.login({ email, password });
-      setUser(res.user);
-      return res.user;
+      const res = await neonAuth.signIn.email({
+        email: email.trim(),
+        password,
+      });
+      if (res?.error) {
+        throw res.error;
+      }
+      return await syncNeonSession(res?.data);
     } catch (err) {
-      setAuthError(err.message);
-      throw err;
+      const normalized = normalizeNeonError(
+        err,
+        'Invalid email or password.'
+      );
+      setAuthError(normalized.message);
+      throw normalized;
     } finally {
       setLoading(false);
+    }
+  };
+
+  const requestPasswordReset = async (email) => {
+    setAuthError(null);
+    try {
+      const res = await neonAuth.requestPasswordReset({
+        email: email.trim(),
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (res?.error) {
+        throw res.error;
+      }
+      return res?.data || { status: true };
+    } catch (err) {
+      const normalized = normalizeNeonError(err, 'Unable to process reset request.');
+      setAuthError(normalized.message);
+      throw normalized;
+    }
+  };
+
+  const resetPassword = async (token, newPassword) => {
+    setAuthError(null);
+    try {
+      const res = await neonAuth.resetPassword({
+        newPassword,
+        token: token.trim(),
+      });
+      if (res?.error) {
+        throw res.error;
+      }
+      return res?.data || { status: true };
+    } catch (err) {
+      const normalized = normalizeNeonError(
+        err,
+        'Password reset failed. The link may have expired.'
+      );
+      setAuthError(normalized.message);
+      throw normalized;
     }
   };
 
@@ -143,7 +283,7 @@ export function AuthProvider({ children }) {
       console.warn('Logout network error:', err);
     }
     try {
-      await neonAuth.signOut();
+      await neonAuth.signOut?.();
     } catch (err) {
       console.warn('Neon signOut notice:', err);
     } finally {
@@ -168,7 +308,11 @@ export function AuthProvider({ children }) {
         loading,
         authError,
         signup,
+        verifyEmail,
+        resendVerification,
         login,
+        requestPasswordReset,
+        resetPassword,
         signInWithGoogle,
         logout,
         refreshProfile,

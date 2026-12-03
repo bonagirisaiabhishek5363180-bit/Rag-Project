@@ -1,18 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import ProfileAvatar from '../components/ProfileAvatar';
+import { AlertTriangleIcon, CheckCircleIcon } from '../components/Icons';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api/client';
+import { useNavigate } from 'react-router-dom';
 import '../styles/auth.css';
 
 export default function ProfilePage() {
-  const { user, refreshProfile } = useAuth();
+  const { user, refreshProfile, logout } = useAuth();
+  const navigate = useNavigate();
 
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [savingText, setSavingText] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   // Avatar state
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -133,12 +139,30 @@ export default function ProfilePage() {
     }
   };
 
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
+    if (deleteConfirmation !== 'DELETE') return;
+
+    setServerError('');
+    setSuccessMessage('');
+    setDeletingAccount(true);
+
+    try {
+      await api.profile.deleteAccount({ confirmation: deleteConfirmation });
+      await logout();
+      navigate('/', { replace: true });
+    } catch (err) {
+      setServerError(err.message || 'Failed to delete your account and data.');
+      setDeletingAccount(false);
+    }
+  };
+
   return (
     <>
       <Navbar />
-      <main className="auth-container" id="main-content" style={{ alignItems: 'flex-start' }}>
-        <div className="auth-card" style={{ maxWidth: '640px' }}>
-          <div className="auth-header" style={{ textAlign: 'left' }}>
+      <main className="auth-container auth-container--profile" id="main-content">
+        <div className="auth-card auth-card--wide">
+          <div className="auth-header auth-header--left">
             <h1 className="auth-title">Profile Settings</h1>
             <p className="auth-subtitle">
               Manage your identity and avatar stored in Neon PostgreSQL
@@ -147,35 +171,34 @@ export default function ProfilePage() {
 
           {serverError && (
             <div className="error-banner" role="alert">
-              <span>⚠️</span>
+              <AlertTriangleIcon size={16} />
               <span>{serverError}</span>
             </div>
           )}
 
           {successMessage && (
             <div className="success-banner" role="status">
-              <span>✓</span>
+              <CheckCircleIcon size={16} />
               <span>{successMessage}</span>
             </div>
           )}
 
           {/* Avatar Management Section */}
           <div className="avatar-section">
-            <div className="avatar-preview-wrapper">
-              {previewUrl ? (
-                <img src={previewUrl} alt="Avatar preview" className="avatar-preview-img" />
-              ) : (
-                <span className="avatar-placeholder">
-                  {displayName.charAt(0).toUpperCase() || 'U'}
-                </span>
-              )}
-            </div>
+            <ProfileAvatar
+              avatarUrl={previewUrl}
+              displayName={displayName || user?.email?.split('@')[0] || 'User'}
+              size="profile"
+              className="avatar-preview-wrapper"
+              imageClassName="avatar-preview-img"
+              initialClassName="avatar-placeholder"
+            />
 
             <div className="avatar-controls">
-              <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--sw-ink, #F1F0EB)' }}>
+              <span className="avatar-section-title">
                 Profile Picture
               </span>
-              <span style={{ fontSize: '12px', color: 'var(--sw-ink-soft, #A4A29B)' }}>
+              <span className="avatar-section-help">
                 Supports JPEG, PNG, or WebP. Max 2 MB. Re-encoded at 512x512 WebP with stripped EXIF.
               </span>
 
@@ -201,8 +224,7 @@ export default function ProfilePage() {
                 {selectedFile && (
                   <button
                     type="button"
-                    className="btn-submit"
-                    style={{ width: 'auto', padding: '8px 16px', margin: 0 }}
+                    className="btn-submit btn-submit--inline"
                     onClick={handleUploadAvatar}
                     disabled={uploadingAvatar}
                   >
@@ -246,10 +268,9 @@ export default function ProfilePage() {
               <input
                 id="profile-email"
                 type="email"
-                className="form-input"
+                className="form-input form-input--readonly"
                 value={user?.email || ''}
                 disabled
-                style={{ opacity: 0.6, cursor: 'not-allowed' }}
               />
             </div>
 
@@ -283,7 +304,7 @@ export default function ProfilePage() {
                 placeholder="A short description about yourself..."
                 disabled={savingText}
               />
-              <span style={{ fontSize: '11px', color: 'var(--sw-ink-muted, #6E6D68)', textAlign: 'right' }}>
+              <span className="profile-char-count">
                 {bio.length} / 1000 characters
               </span>
             </div>
@@ -292,6 +313,39 @@ export default function ProfilePage() {
               {savingText ? 'Saving changes...' : 'Save Profile'}
             </button>
           </form>
+
+          <section className="profile-danger-zone" aria-labelledby="delete-account-heading">
+            <h2 id="delete-account-heading">Delete account and data</h2>
+            <p>
+              This permanently removes your DocSage profile, uploaded documents, indexed data,
+              avatar, and login sessions. Conversation history is not stored on the server.
+            </p>
+            <p>
+              Your Google/Neon Auth identity is not deleted. Signing in again with Google may
+              create a new DocSage profile.
+            </p>
+            <form onSubmit={handleDeleteAccount}>
+              <label className="form-label" htmlFor="delete-account-confirmation">
+                Type DELETE to confirm
+              </label>
+              <input
+                id="delete-account-confirmation"
+                className="form-input"
+                type="text"
+                value={deleteConfirmation}
+                onChange={(e) => setDeleteConfirmation(e.target.value)}
+                autoComplete="off"
+                disabled={deletingAccount}
+              />
+              <button
+                type="submit"
+                className="btn-danger"
+                disabled={deletingAccount || deleteConfirmation !== 'DELETE'}
+              >
+                {deletingAccount ? 'Deleting account and data...' : 'Delete my account and data'}
+              </button>
+            </form>
+          </section>
         </div>
       </main>
       <Footer />

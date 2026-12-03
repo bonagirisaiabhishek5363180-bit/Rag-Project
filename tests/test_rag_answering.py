@@ -436,3 +436,29 @@ def test_numbered_list_run_is_followed_until_numbering_stops():
     out, added = expand_continuations([intro], fetch=lambda sid: store.get(sid, []))
     assert added == 3
     assert out[0].page_content.endswith("1 Machine Learning Prediction Engine\nLinear Regression\n2 User & System Interface\nDashboard\n3 Data Processing Module\nPipelines")
+
+
+def test_expansion_widens_retrieval_but_ranking_uses_the_real_question(pipeline, monkeypatch):
+    """Regression (audit 2026-12-02): 7904abf ranked chunks ONLY against the expanded query
+    ("... overview introduction main topics key concepts"), lowering raw scores toward the gate.
+    Now each chunk keeps its best score over the real and the expanded question."""
+    calls = []
+    llm, _ = pipeline([(ABSTRACT, 5.0, 5.0)], "It estimates residential and commercial property prices [1].")
+    def rerank(q, docs):
+        calls.append(q)
+        s = 5.0 if "overview" not in q else 2.0     # expansion terms lower the score of a specific question
+        return [(ABSTRACT, s, s)]
+    monkeypatch.setattr(rp, "rerank_documents_with_raw", rerank)
+    out = rp.rag_run("What topics does the House Price Predictor cover?")
+    assert "overview introduction" in out["retrieval_query"]           # recall still widened
+    assert calls[0] == "What topics does the House Price Predictor cover?"
+    assert out["gate"]["top_score"] == 5.0                              # the real question's score wins
+    assert not is_refusal(out["answer"])
+
+
+def test_vague_overview_question_keeps_expansion_boost(pipeline, monkeypatch):
+    llm, _ = pipeline([(ABSTRACT, 1.0, 1.0)], "It covers property price prediction [1].")
+    monkeypatch.setattr(rp, "rerank_documents_with_raw",
+                        lambda q, docs: [(ABSTRACT, -2.0, -2.0)] if "overview" in q else [(ABSTRACT, -6.0, -6.0)])
+    out = rp.rag_run("Can you summarize the main information in these documents?")
+    assert out["gate"]["top_score"] == -2.0

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { api } from '../api/client';
+import { AlertTriangleIcon, CheckCircleIcon } from '../components/Icons';
+import { useAuth } from '../context/AuthContext';
 import '../styles/auth.css';
 
 export default function ForgotPasswordPage() {
@@ -10,6 +11,8 @@ export default function ForgotPasswordPage() {
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [pending, setPending] = useState(false);
+
+  const { requestPasswordReset } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -23,10 +26,9 @@ export default function ForgotPasswordPage() {
 
     setPending(true);
     try {
-      const res = await api.auth.forgotPassword({ email });
+      await requestPasswordReset(email.trim());
       setSuccessMessage(
-        res.message ||
-        'If this email is registered, a password reset link has been generated. (In development, check the server console).'
+        'If this email is registered, Neon Auth has sent a password reset link.'
       );
     } catch (err) {
       setServerError(err.message || 'Unable to process reset request.');
@@ -43,21 +45,23 @@ export default function ForgotPasswordPage() {
           <div className="auth-header">
             <h1 className="auth-title">Reset password</h1>
             <p className="auth-subtitle">
-              Enter your email to generate a single-use password reset link
+              Enter your email to receive a password reset link via Neon Auth
             </p>
           </div>
 
           {serverError && (
             <div className="error-banner" role="alert">
-              <span>⚠️</span>
+              <AlertTriangleIcon size={16} />
               <span>{serverError}</span>
             </div>
           )}
 
           {successMessage && (
             <div className="success-banner" role="status">
-              <span>✓</span>
-              <span>{successMessage}</span>
+              <CheckCircleIcon size={16} />
+              <div className="success-banner__content">
+                <span>{successMessage}</span>
+              </div>
             </div>
           )}
 
@@ -79,7 +83,7 @@ export default function ForgotPasswordPage() {
             </div>
 
             <button type="submit" className="btn-submit" disabled={pending || !!successMessage}>
-              {pending ? 'Generating link...' : 'Send reset link'}
+              {pending ? 'Sending reset link...' : 'Send reset link'}
             </button>
           </form>
 

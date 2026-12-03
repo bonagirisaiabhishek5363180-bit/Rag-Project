@@ -50,8 +50,8 @@ export default function AboutPage() {
             quality.
           </p>
 
-          <div className="reveal-on-scroll" style={{ marginTop: '80px', textAlign: 'center' }}>
-            <Link to="/try" className="btn-primary" style={{ display: 'inline-block' }}>
+          <div className="reveal-on-scroll about-cta-wrap">
+            <Link to="/try" className="btn-primary">
               Explore the Product ↗
             </Link>
           </div>

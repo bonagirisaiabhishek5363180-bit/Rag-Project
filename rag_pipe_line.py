@@ -227,16 +227,24 @@ _RETRIEVAL_EXPANSIONS = (
 )
 
 
+def rerank_query_for(query: str, history) -> str:
+    """The question used for RANKING and the answer gate: the user's own words, plus the previous
+    question for follow-ups. No expansion terms: the cross-encoder must judge relevance to what was
+    actually asked (expansion terms lowered raw scores by 0.6-3.3 on 9/50 golden questions)."""
+    if not history or not looks_like_followup(query):
+        return query
+    prev = [str(t.get("content", "")) for t in history if str((t or {}).get("role", "")).lower() == "user"]
+    return f"{prev[-1].strip()[:300]} {query}".strip() if prev else query
+
+
 def retrieval_query_for(query: str, history) -> str:
-    """Expand broad question wording for search and retain context for follow-ups."""
-    search_query = query
+    """The query used to COLLECT candidates: the ranking query plus expansion terms for broad
+    wording (summary, steps, topics ...), which widens recall without affecting ranking."""
+    search_query = rerank_query_for(query, history)
     for pattern, terms in _RETRIEVAL_EXPANSIONS:
         if pattern.search(query):
             search_query += f" {terms}"
-    if not history or not looks_like_followup(query):
-        return search_query
-    prev = [str(t.get("content", "")) for t in history if str((t or {}).get("role", "")).lower() == "user"]
-    return f"{prev[-1].strip()[:300]} {search_query}".strip() if prev else search_query
+    return search_query
 
 
 # -------------------------------------------------------------- generation
@@ -508,9 +516,17 @@ def rag_run(query: str, sources=None, history=None):
     t0 = time.perf_counter()
     normalized_query = str(query).strip()
     retrieval_query = retrieval_query_for(normalized_query, history)
+    ranking_query = rerank_query_for(normalized_query, history)
 
     retrieved_docs = retrieve_documents(retrieval_query, sources=sources)
-    scored_raw = rerank_documents_with_raw(retrieval_query, retrieved_docs)
+    scored_raw = rerank_documents_with_raw(ranking_query, retrieved_docs)
+    if retrieval_query != ranking_query:
+        # Score against the user's real question AND the expanded one; keep each chunk's best.
+        # Specific questions keep their true relevance (expansion terms used to lower it by up to
+        # 3.3 points), while vague overview questions ("summarize the documents") keep the boost.
+        expanded = {id(d): (s, r) for d, s, r in rerank_documents_with_raw(retrieval_query, retrieved_docs)}
+        scored_raw = sorted(((d, max(s, expanded.get(id(d), (s, r))[0]), max(r, expanded.get(id(d), (s, r))[1]))
+                             for d, s, r in scored_raw), key=lambda x: x[1], reverse=True)
     info, ranked = _gate(scored_raw, sources)
 
     top_k = max(1, _env_int("RERANK_TOP_K", 5))

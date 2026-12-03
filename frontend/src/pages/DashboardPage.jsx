@@ -2,20 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import ProfileAvatar from '../components/ProfileAvatar';
 import { useAuth } from '../context/AuthContext';
 import '../styles/dashboard.css';
-
-function ProfileAvatar({ avatarUrl, displayName }) {
-  if (avatarUrl) {
-    return <img className="dashboard-avatar" src={avatarUrl} alt="" />;
-  }
-
-  return (
-    <span className="dashboard-avatar dashboard-avatar--initial" aria-hidden="true">
-      {displayName.charAt(0).toUpperCase()}
-    </span>
-  );
-}
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -99,7 +88,13 @@ export default function DashboardPage() {
             <div className="dashboard-side">
               <section className="dashboard-account" aria-labelledby="account-title">
                 <div className="dashboard-account__identity">
-                  <ProfileAvatar avatarUrl={avatarUrl} displayName={displayName} />
+                  <ProfileAvatar
+                    avatarUrl={avatarUrl}
+                    displayName={displayName}
+                    size="dashboard"
+                    className="dashboard-avatar"
+                    initialClassName="dashboard-avatar--initial"
+                  />
                   <div className="dashboard-account__details">
                     <h2 id="account-title">{displayName}</h2>
                     <p>{user?.email}</p>
@@ -114,8 +109,8 @@ export default function DashboardPage() {
               <section className="dashboard-index" aria-labelledby="index-title">
                 <div className="dashboard-index__heading">
                   <div>
-                    <h2 id="index-title">Shared knowledge base</h2>
-                    <p>Available for document questions</p>
+                    <h2 id="index-title">Your private knowledge base</h2>
+                    <p>Only you can access your indexed documents.</p>
                   </div>
                 </div>
 

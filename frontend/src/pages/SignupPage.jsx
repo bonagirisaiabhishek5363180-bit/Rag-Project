@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { AlertTriangleIcon } from '../components/Icons';
 import { useAuth } from '../context/AuthContext';
 import '../styles/auth.css';
 
@@ -62,7 +63,7 @@ export default function SignupPage() {
 
     try {
       await signup(email, password);
-      navigate('/dashboard');
+      navigate('/verify-email', { state: { email: email.trim() } });
     } catch (err) {
       setServerError(err.message || 'Signup failed. Please try again.');
     } finally {
@@ -82,7 +83,7 @@ export default function SignupPage() {
 
           {serverError && (
             <div className="error-banner" role="alert">
-              <span>⚠️</span>
+              <AlertTriangleIcon size={16} />
               <span>{serverError}</span>
             </div>
           )}
@@ -171,6 +172,8 @@ export default function SignupPage() {
 
           <div className="auth-footer">
             Already have an account? <Link to="/login">Log in here</Link>
+            <br />
+            Already signed up? <Link to="/verify-email" state={{ email: email.trim() }}>Verify your email</Link>
           </div>
         </div>
       </main>

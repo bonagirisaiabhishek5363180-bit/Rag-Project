@@ -13,6 +13,7 @@ Reports the four Ragas metrics plus what Ragas hides:
 Writes evaluation/comparison_<before>_vs_<after>.md
 """
 import json
+import os
 import sys
 from pathlib import Path
 

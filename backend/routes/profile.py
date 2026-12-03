@@ -7,11 +7,13 @@ from sqlalchemy.orm import Session as DBSession
 
 from backend.core.config import get_settings
 from backend.core.db import get_db
+from backend.core.security import clear_session_cookie
 from backend.core.errors import AppError, NotFoundError, PayloadTooLargeError
 from backend.models import User
 from backend.routes.auth import get_current_user
-from backend.schemas.profile import ProfileUpdateRequest
+from backend.schemas.profile import DeleteProfileRequest, ProfileUpdateRequest
 from backend.services.auth_service import ensure_profile
+from backend.services.profile_data_service import delete_profile_account
 from backend.services.storage_service import (
     delete_object,
     get_avatar_url,
@@ -23,6 +25,19 @@ from backend.services.storage_service import (
 logger = logging.getLogger("docsage.profile")
 
 router = APIRouter(prefix="/api/profile", tags=["Profile"])
+
+
+@router.delete("", status_code=status.HTTP_200_OK)
+def remove_profile(
+    payload: DeleteProfileRequest,
+    response: Response,
+    user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    """Permanently deletes the authenticated user's DocSage account and stored data."""
+    delete_profile_account(db, user)
+    clear_session_cookie(response)
+    return {"status": "ok", "message": "Your DocSage account and data have been deleted."}
 
 
 def serialize_profile(profile, user_email: str) -> dict:

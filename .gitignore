@@ -136,7 +136,7 @@ Desktop.ini
 *.tasks.md
 
 # ==============================================================================
-# Logs & Scratch Files
+# Logs, Local Tooling & Scratch Files
 # ==============================================================================
 *.log
 *.tmp
@@ -149,4 +149,17 @@ playwright-report/
 tests/__tmp__/
 .neon
 scratch/
-
+.pytest_docsage.db
+audit_local.db
+.claude/
+audit/
+AUDIT_BRANCH_README.txt
+*.bundle
+design-system/
+brag-output/
+.ruff_cache/
+.mypy_cache/
+coverage/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example

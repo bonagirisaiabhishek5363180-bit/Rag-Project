@@ -90,6 +90,8 @@ async function request(endpoint, options = {}) {
 export const api = {
   auth: {
     signup: (body) => request('/api/auth/signup', { method: 'POST', body }),
+    verifyEmail: (body) => request('/api/auth/verify-email', { method: 'POST', body }),
+    resendVerification: (body) => request('/api/auth/resend-verification', { method: 'POST', body }),
     login: (body) => request('/api/auth/login', { method: 'POST', body }),
     oauthSync: (body) => request('/api/auth/oauth-sync', { method: 'POST', body }),
     logout: () => request('/api/auth/logout', { method: 'POST' }),
@@ -100,6 +102,7 @@ export const api = {
   profile: {
     get: () => request('/api/profile', { method: 'GET' }),
     update: (body) => request('/api/profile', { method: 'PATCH', body }),
+    deleteAccount: (body) => request('/api/profile', { method: 'DELETE', body }),
     deleteAvatar: () => request('/api/profile/avatar', { method: 'DELETE' }),
     uploadAvatarWithProgress: (file, onProgress) => {
       return new Promise((resolve, reject) => {

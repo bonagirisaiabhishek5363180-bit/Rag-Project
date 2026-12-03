@@ -17,6 +17,7 @@ Env knobs: STAIR_TOP_SECTIONS(3) STAIR_SECTION_VEC_K(6) STAIR_SECTION_BM25_K(6)
 import math
 import os
 import re
+import threading
 from collections import defaultdict
 from itertools import zip_longest
 
@@ -98,17 +99,20 @@ class _Index:
         self.n_legacy = sum(s["legacy"] for s in self.sections.values())
 
 
-_INDEX = None
+_INDEXES = {}
+_INDEX_LOCK = threading.RLock()
 
 
 def get_index(refresh=False):
-    global _INDEX
-    if _INDEX is None or refresh:
-        _INDEX = _Index()
-        if _INDEX.n_legacy:
-            print(f"[STAIR] {_INDEX.n_legacy} source(s) have no section metadata; "
-                  "re-index with STRUCTURE_AWARE=1 for the full effect.")
-    return _INDEX
+    key = vs.current_store_key()
+    with _INDEX_LOCK:
+        if key not in _INDEXES or refresh:
+            _INDEXES[key] = _Index()
+        index = _INDEXES[key]
+    if index.n_legacy:
+        print(f"[STAIR] {index.n_legacy} source(s) have no section metadata; "
+              "re-index with STRUCTURE_AWARE=1 for the full effect.")
+    return index
 
 
 def select_sections(query, idx=None, top_n=TOP_SECTIONS, allowed_sids=None):

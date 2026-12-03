@@ -1,15 +1,46 @@
 import io
+from types import SimpleNamespace
+
 import pytest
 from fastapi.testclient import TestClient
 
 from server import app
 
 
+class FakeCollection:
+    def count(self):
+        return 0
+
+    def get(self, include=None):
+        return {"ids": [], "documents": [], "metadatas": []}
+
+
+class FakeStore:
+    def __init__(self):
+        self._collection = FakeCollection()
+
+    def as_retriever(self, **kwargs):
+        return object()
+
+
 @pytest.fixture
-def client(monkeypatch):
-    # These tests exercise file validation, not auth: ingestion now requires a signed-in user
-    # (see tests/test_audit_security_fixes.py), so opt in to the anonymous demo mode here.
-    monkeypatch.setenv("ALLOW_ANONYMOUS_INGEST", "1")
+def client(monkeypatch, tmp_path):
+    import retrieval.vector_search as vector_search
+    import server
+
+    user = SimpleNamespace(id="test-profile")
+    monkeypatch.setenv("CHROMA_DIR", str(tmp_path / "chroma"))
+    monkeypatch.setattr(
+        server,
+        "profile_sources_dir",
+        lambda user_id: tmp_path / "sources" / vector_search.profile_storage_key(user_id),
+    )
+    monkeypatch.setattr(vector_search, "_stores", {})
+    monkeypatch.setattr(vector_search, "_create", lambda path: (FakeStore(), object()))
+    monkeypatch.delitem(vector_search.__dict__, "vector_db", raising=False)
+    monkeypatch.delitem(vector_search.__dict__, "retriever", raising=False)
+    monkeypatch.setitem(server.app.dependency_overrides, server.get_current_user, lambda: user)
+    monkeypatch.setitem(server.app.dependency_overrides, server.require_ingest_user, lambda: user)
     return TestClient(app)
 
 
@@ -54,9 +85,10 @@ def test_delete_document_not_found(client):
 
 
 def test_delete_document_success(client, tmp_path):
-    from pathlib import Path
-    sources_dir = Path("sources")
-    sources_dir.mkdir(exist_ok=True)
+    import server
+
+    sources_dir = server.profile_sources_dir("test-profile")
+    sources_dir.mkdir(parents=True, exist_ok=True)
     test_file = sources_dir / "temp_unit_test_doc.txt"
     test_file.write_text("DocSage deletion test content")
 

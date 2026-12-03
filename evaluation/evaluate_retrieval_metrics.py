@@ -19,7 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
 from dotenv import load_dotenv
-load_dotenv(override=True)
+load_dotenv(override=False)  # real environment variables (and the test suite's safe DB URL) win over .env
 
 import rag_pipe_line
 from retrieval.gate import source_of

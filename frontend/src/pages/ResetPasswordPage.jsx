@@ -2,21 +2,26 @@ import React, { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { api } from '../api/client';
+import { AlertTriangleIcon, CheckCircleIcon } from '../components/Icons';
+import { useAuth } from '../context/AuthContext';
 import '../styles/auth.css';
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
   const tokenFromUrl = searchParams.get('token') || '';
+  const errorFromUrl = searchParams.get('error') || '';
 
   const [token, setToken] = useState(tokenFromUrl);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState({});
-  const [serverError, setServerError] = useState('');
+  const [serverError, setServerError] = useState(
+    errorFromUrl ? 'The password reset link is invalid or has expired. Please request a new one.' : ''
+  );
   const [successMessage, setSuccessMessage] = useState('');
   const [pending, setPending] = useState(false);
 
+  const { resetPassword } = useAuth();
   const navigate = useNavigate();
 
   const validate = () => {
@@ -47,11 +52,8 @@ export default function ResetPasswordPage() {
     setPending(true);
 
     try {
-      const res = await api.auth.resetPassword({
-        token: token.trim(),
-        new_password: newPassword,
-      });
-      setSuccessMessage(res.message || 'Password reset successfully! Redirecting to login...');
+      await resetPassword(token.trim(), newPassword);
+      setSuccessMessage('Password reset successfully! Redirecting to login...');
       setTimeout(() => {
         navigate('/login');
       }, 2000);
@@ -74,14 +76,14 @@ export default function ResetPasswordPage() {
 
           {serverError && (
             <div className="error-banner" role="alert">
-              <span>⚠️</span>
+              <AlertTriangleIcon size={16} />
               <span>{serverError}</span>
             </div>
           )}
 
           {successMessage && (
             <div className="success-banner" role="status">
-              <span>✓</span>
+              <CheckCircleIcon size={16} />
               <span>{successMessage}</span>
             </div>
           )}

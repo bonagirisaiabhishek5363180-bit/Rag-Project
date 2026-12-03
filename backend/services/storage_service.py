@@ -23,6 +23,10 @@ logger = logging.getLogger("docsage.storage")
 _MOCK_STORAGE: dict[str, Tuple[bytes, str]] = {}
 
 
+class StorageDeletionError(RuntimeError):
+    """Raised when an object-storage prefix cannot be fully removed."""
+
+
 def detect_image_type_from_magic_bytes(header: bytes) -> str:
     """
     Validates file format strictly by inspecting leading magic bytes.
@@ -223,3 +227,42 @@ def get_avatar_url(key: Optional[str]) -> Optional[str]:
 
     # Fallback to local streaming endpoint
     return f"/api/profile/avatar/view?key={key}"
+
+
+def delete_objects_by_prefix(prefix: str):
+    """Deletes every stored object under a user-owned prefix."""
+    if not prefix or prefix.startswith("/") or not prefix.endswith("/") or ".." in prefix.split("/"):
+        raise ValueError("A safe object-storage prefix is required.")
+
+    client = get_s3_client()
+    settings = get_settings()
+    bucket = settings.STORAGE_BUCKET or "uploads"
+
+    if not client:
+        for key in list(_MOCK_STORAGE):
+            if key.startswith(prefix):
+                _MOCK_STORAGE.pop(key, None)
+        return
+
+    try:
+        paginator = client.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
+            contents = page.get("Contents") or []
+            for offset in range(0, len(contents), 1000):
+                objects = [{"Key": item["Key"]} for item in contents[offset:offset + 1000]]
+                if not objects:
+                    continue
+                result = client.delete_objects(
+                    Bucket=bucket,
+                    Delete={"Objects": objects, "Quiet": True},
+                )
+                if result.get("Errors"):
+                    raise StorageDeletionError("Object storage reported incomplete deletion.")
+    except Exception as exc:
+        if isinstance(exc, StorageDeletionError):
+            raise
+        raise StorageDeletionError("Could not remove stored profile files.") from exc
+
+    for key in list(_MOCK_STORAGE):
+        if key.startswith(prefix):
+            _MOCK_STORAGE.pop(key, None)

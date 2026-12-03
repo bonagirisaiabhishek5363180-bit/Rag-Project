@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { AlertTriangleIcon } from '../components/Icons';
 import { useAuth } from '../context/AuthContext';
 import '../styles/auth.css';
 
@@ -10,6 +11,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
+  const [needsVerification, setNeedsVerification] = useState(false);
   const [pending, setPending] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
 
@@ -22,6 +24,7 @@ export default function LoginPage() {
 
   const handleGoogleSignIn = async () => {
     setServerError('');
+    setNeedsVerification(false);
     setGooglePending(true);
     try {
       await signInWithGoogle();
@@ -58,6 +61,8 @@ export default function LoginPage() {
       navigate(targetDestination, { replace: true });
     } catch (err) {
       setServerError(err.message || 'Login failed. Please check your credentials.');
+      const code = err.code || err.error?.code;
+      setNeedsVerification(code === 'EMAIL_NOT_VERIFIED' || code === 'email_not_confirmed');
     } finally {
       setPending(false);
     }
@@ -75,8 +80,18 @@ export default function LoginPage() {
 
           {serverError && (
             <div className="error-banner" role="alert">
-              <span>⚠️</span>
-              <span>{serverError}</span>
+              <AlertTriangleIcon size={16} />
+              <span>
+                {serverError}
+                {needsVerification && (
+                  <>
+                    {' '}
+                    <Link to="/verify-email" state={{ email: email.trim() }}>
+                      Verify your email
+                    </Link>
+                  </>
+                )}
+              </span>
             </div>
           )}
 

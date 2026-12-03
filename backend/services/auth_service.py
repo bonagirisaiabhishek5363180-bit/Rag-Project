@@ -1,3 +1,4 @@
+import hmac
 import hashlib
 import logging
 import secrets
@@ -11,13 +12,22 @@ from backend.core.errors import (
     UnauthorizedError,
     RateLimitExceededError,
 )
+from backend.services.email_service import (
+    EmailConfigurationError,
+    EmailDeliveryError,
+    password_reset_email_is_configured,
+    send_email_verification_code,
+    send_password_reset_email,
+    validate_password_reset_email_configuration,
+    validate_smtp_configuration,
+)
 from backend.core.security import (
     auth_rate_limiter,
     hash_password,
     validate_password_strength,
     verify_password,
 )
-from backend.models import User, Session, PasswordResetToken, Profile
+from backend.models import User, Session, PasswordResetToken, EmailVerificationCode, Profile
 
 logger = logging.getLogger("docsage.auth")
 
@@ -59,15 +69,36 @@ def create_user_session(db: DBSession, user: User) -> str:
     return session_token
 
 
-def signup_user(db: DBSession, email: str, password: str) -> Tuple[User, str]:
+def signup_user(
+    db: DBSession,
+    email: str,
+    password: str,
+    client_ip: str,
+) -> Tuple[User, Optional[str]]:
     """
     Registers a new user:
     - Enforces password strength rules
     - Checks email uniqueness
     - Automatically creates profile row in the same transaction
-    - Creates and returns initial session token
+    - Sends a verification code before granting a session
     """
+    settings = get_settings()
     email_clean = email.strip().lower()
+
+    if settings.APP_ENV != "test":
+        auth_rate_limiter.check_rate_limit(
+            key=f"signup:{client_ip}",
+            max_attempts=3,
+            window_seconds=600,
+        )
+        try:
+            validate_smtp_configuration()
+        except EmailConfigurationError as exc:
+            raise AppError(
+                code="EMAIL_DELIVERY_UNAVAILABLE",
+                message="Email verification is temporarily unavailable.",
+                status_code=503,
+            ) from exc
 
     # Validate password rules
     is_valid, err_msg = validate_password_strength(password)
@@ -81,11 +112,12 @@ def signup_user(db: DBSession, email: str, password: str) -> Tuple[User, str]:
 
     hashed_pw = hash_password(password)
 
-    # Create User + Profile + Session in a single transaction
+    # Existing accounts are grandfathered by migration; only new registrations need verification.
+    is_test_signup = settings.APP_ENV == "test"
     user = User(
         email=email_clean,
         hashed_password=hashed_pw,
-        email_verified=False,
+        email_verified=is_test_signup,
     )
     db.add(user)
     db.flush()  # generates user.id
@@ -98,8 +130,27 @@ def signup_user(db: DBSession, email: str, password: str) -> Tuple[User, str]:
     )
     db.add(profile)
 
-    # Create session
-    settings = get_settings()
+    if not is_test_signup:
+        code = _create_email_verification_code(db, user)
+        db.commit()
+        try:
+            send_email_verification_code(email_clean, code)
+        except EmailDeliveryError as exc:
+            db.query(EmailVerificationCode).filter(
+                EmailVerificationCode.user_id == user.id,
+                EmailVerificationCode.used.is_(False),
+            ).update({"used": True}, synchronize_session=False)
+            db.commit()
+            logger.exception("[Auth] Account verification email delivery failed.")
+            raise AppError(
+                code="EMAIL_DELIVERY_UNAVAILABLE",
+                message="We could not send the verification code. Please try again.",
+                status_code=503,
+            ) from exc
+        db.refresh(user)
+        return user, None
+
+    # Tests retain a direct session to keep unrelated integration fixtures lightweight.
     session_token = secrets.token_urlsafe(32)
     expires_at = datetime.now(timezone.utc) + timedelta(days=settings.SESSION_EXPIRY_DAYS)
     session = Session(
@@ -112,6 +163,132 @@ def signup_user(db: DBSession, email: str, password: str) -> Tuple[User, str]:
     db.commit()
     db.refresh(user)
 
+    return user, session_token
+
+
+def _verification_code_hash(user_id: str, code: str) -> str:
+    secret = get_settings().SESSION_SECRET.encode("utf-8")
+    return hmac.new(secret, f"{user_id}:{code}".encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def _create_email_verification_code(db: DBSession, user: User) -> str:
+    db.query(EmailVerificationCode).filter(
+        EmailVerificationCode.user_id == user.id,
+        EmailVerificationCode.used.is_(False),
+    ).update({"used": True}, synchronize_session=False)
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    db.add(
+        EmailVerificationCode(
+            user_id=user.id,
+            code_hash=_verification_code_hash(user.id, code),
+            expires_at=datetime.now(timezone.utc) + timedelta(minutes=10),
+            attempts=0,
+            used=False,
+        )
+    )
+    return code
+
+
+def resend_email_verification(db: DBSession, email: str, client_ip: str) -> None:
+    settings = get_settings()
+    if settings.APP_ENV != "test":
+        auth_rate_limiter.check_rate_limit(
+            key=f"verification-resend:{client_ip}",
+            max_attempts=3,
+            window_seconds=600,
+        )
+        try:
+            validate_smtp_configuration()
+        except EmailConfigurationError as exc:
+            raise AppError(
+                code="EMAIL_DELIVERY_UNAVAILABLE",
+                message="Email verification is temporarily unavailable.",
+                status_code=503,
+            ) from exc
+
+    user = db.query(User).filter(User.email == email.strip().lower()).first()
+    if not user or user.email_verified:
+        return
+
+    code = _create_email_verification_code(db, user)
+    db.commit()
+    try:
+        send_email_verification_code(user.email, code)
+    except EmailDeliveryError as exc:
+        db.query(EmailVerificationCode).filter(
+            EmailVerificationCode.user_id == user.id,
+            EmailVerificationCode.used.is_(False),
+        ).update({"used": True}, synchronize_session=False)
+        db.commit()
+        logger.exception("[Auth] Account verification email delivery failed.")
+        raise AppError(
+            code="EMAIL_DELIVERY_UNAVAILABLE",
+            message="We could not send the verification code. Please try again.",
+            status_code=503,
+        ) from exc
+
+
+def verify_email_address(
+    db: DBSession,
+    email: str,
+    code: str,
+    client_ip: str,
+) -> Tuple[User, str]:
+    settings = get_settings()
+    if settings.APP_ENV != "test":
+        auth_rate_limiter.check_rate_limit(
+            key=f"verification-check:{client_ip}",
+            max_attempts=10,
+            window_seconds=600,
+        )
+
+    user = db.query(User).filter(User.email == email.strip().lower()).first()
+    invalid_code = UnauthorizedError(
+        code="INVALID_VERIFICATION_CODE",
+        message="The verification code is invalid or expired. Request a new code and try again.",
+    )
+    if not user or user.email_verified:
+        raise invalid_code
+
+    record = (
+        db.query(EmailVerificationCode)
+        .filter(
+            EmailVerificationCode.user_id == user.id,
+            EmailVerificationCode.used.is_(False),
+        )
+        .order_by(EmailVerificationCode.created_at.desc())
+        .first()
+    )
+    if not record or record.attempts >= 5:
+        raise invalid_code
+
+    now = datetime.now(timezone.utc)
+    expires_at = record.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at <= now:
+        record.used = True
+        db.commit()
+        raise invalid_code
+
+    record.attempts += 1
+    if not hmac.compare_digest(record.code_hash, _verification_code_hash(user.id, code)):
+        if record.attempts >= 5:
+            record.used = True
+        db.commit()
+        raise invalid_code
+
+    record.used = True
+    user.email_verified = True
+    db.query(EmailVerificationCode).filter(
+        EmailVerificationCode.user_id == user.id,
+        EmailVerificationCode.id != record.id,
+    ).update({"used": True}, synchronize_session=False)
+
+    session_token = create_user_session(db, user)
+    db.commit()
+    db.refresh(user)
     return user, session_token
 
 
@@ -146,6 +323,9 @@ def sync_oauth_user(
         db.commit()
         db.refresh(user)
     else:
+        if not user.email_verified:
+            user.email_verified = True
+            db.commit()
         prof = ensure_profile(db, user)
         if name and name.strip() and (not prof.display_name or prof.display_name == email_clean.split("@")[0]):
             prof.display_name = name.strip()
@@ -192,6 +372,12 @@ def login_user(db: DBSession, email: str, password: str, client_ip: str) -> Tupl
     if not verify_password(password, user.hashed_password):
         raise UnauthorizedError(code="INVALID_CREDENTIALS", message=generic_err)
 
+    if not user.email_verified:
+        raise UnauthorizedError(
+            code="EMAIL_NOT_VERIFIED",
+            message="Verify your email address before logging in. Request a new verification code if needed.",
+        )
+
     # Reset rate limit on success
     auth_rate_limiter.reset(rate_key_ip)
     auth_rate_limiter.reset(rate_key_account)
@@ -231,10 +417,10 @@ def get_user_from_session_token(db: DBSession, session_token: Optional[str]) -> 
     return user
 
 
-def request_password_reset(db: DBSession, email: str, client_ip: str) -> bool:
+def request_password_reset(db: DBSession, email: str, client_ip: str) -> Optional[str]:
     """
     Generates a single-use password reset token.
-    In development, prints the reset link directly to the console.
+    Development returns the link for the local UI; production sends it by SMTP.
     """
     settings = get_settings()
     rate_key = f"reset:{client_ip}"
@@ -244,11 +430,24 @@ def request_password_reset(db: DBSession, email: str, client_ip: str) -> bool:
         window_seconds=settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS,
     )
 
+    if settings.APP_ENV != "test" and (
+        settings.APP_ENV != "development"
+        or password_reset_email_is_configured(settings)
+    ):
+        try:
+            validate_password_reset_email_configuration()
+        except EmailConfigurationError as exc:
+            raise AppError(
+                code="EMAIL_DELIVERY_UNAVAILABLE",
+                message="Password reset email is temporarily unavailable.",
+                status_code=503,
+            ) from exc
+
     email_clean = email.strip().lower()
     user = db.query(User).filter(User.email == email_clean).first()
     if not user:
-        # Return True silently to prevent user enumeration attacks
-        return True
+        # Do not reveal whether the address belongs to an account.
+        return None
 
     # Invalidate previous unused reset tokens for this user
     db.query(PasswordResetToken).filter(
@@ -270,12 +469,18 @@ def request_password_reset(db: DBSession, email: str, client_ip: str) -> bool:
     db.commit()
 
     reset_link = f"{settings.FRONTEND_ORIGIN.split(',')[0].strip()}/reset-password?token={raw_token}"
-    if settings.APP_ENV in ("development", "test"):
-        # Output link for local dev testing and test harnesses without requiring live SMTP
-        print(f"[DEV AUTH] Reset Link (Single-use, expires in 1h): {reset_link}")
-    logger.info(f"[Auth] Password reset link generated for {email_clean} (token masked)")
+    try:
+        send_password_reset_email(email_clean, reset_link)
+    except EmailDeliveryError:
+        reset_record.used = True
+        db.commit()
+        logger.exception("[Auth] Password reset email delivery failed.")
+        return None
 
-    return True
+    logger.info("[Auth] Password reset link generated (token masked).")
+    if settings.APP_ENV == "development" and not password_reset_email_is_configured(settings):
+        return reset_link
+    return None
 
 
 def perform_password_reset(db: DBSession, raw_token: str, new_password: str) -> User:

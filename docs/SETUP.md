@@ -57,6 +57,12 @@ All configuration is loaded from a local `.env` file (which is git-ignored). A t
 | `HOST` | No | Backend listening host | Config | `127.0.0.1` |
 | `PORT` | No | Backend listening port | Config | `8000` |
 | `FRONTEND_ORIGIN` | Yes | Allowed frontend origin for CORS | Frontend URL | `http://localhost:5173` |
+| `SMTP_HOST` | Required for email signup | SMTP server for verification and password-reset email | Email provider | `smtp.gmail.com` |
+| `SMTP_PORT` | No | SMTP server port | Email provider (default: `587`) | `587` |
+| `SMTP_USERNAME` | As required by SMTP provider | SMTP login username | Email provider | Your Gmail address |
+| `SMTP_PASSWORD` | As required by SMTP provider | SMTP login password/app password | Email provider | Gmail App Password; set privately |
+| `SMTP_FROM_EMAIL` | Required for email signup | Verified sender address | Email provider | Your Gmail address |
+| `SMTP_USE_TLS` / `SMTP_USE_SSL` | No | Enable STARTTLS or implicit TLS (choose one) | Email provider | `1` / `0` |
 | `SESSION_SECRET` | Yes | 32+ character random secret for signing | `openssl rand -hex 32` | `c3a8e998781...f3` |
 | `SESSION_COOKIE_NAME` | No | Cookie name for session identifier | Config | `docsage_session` |
 | `SESSION_EXPIRY_DAYS`| No | Session lifetime in days | Config (default: 14) | `14` |
@@ -85,7 +91,7 @@ All configuration is loaded from a local `.env` file (which is git-ignored). A t
 | `GROQ_MODEL` | No | Primary Groq model | Config | `openai/gpt-oss-20b` |
 | `GROQ_FALLBACK_MODELS` | No | Comma-separated Groq models tried on failure | Config | `qwen/qwen3.8-27b,openai/gpt-oss-120b` |
 | `USE_STAIR` | No | Enable structure-aware hierarchical retrieval (`1`/`0`) | Config | `1` |
-| `CHROMA_DIR` | No | Local ChromaDB vector database directory | Config | `./chroma_db_stair_v2` |
+| `CHROMA_DIR` | No | Base directory for per-profile Chroma databases (`profiles/<profile-hash>/`) | Config | `./chroma_db` |
 | `ABSTAIN_MIN_SCORE` | No | Raw-score floor; abstain when top relevance is lower | Config (conservative starting point: `-11.37`) | `-11.37` |
 | `ROUTE_MARGIN` | No | Document routing margin threshold | Config (calibrated: `3.5`) | `3.5` |
 | `RERANK_TOP_K` | No | Excerpts passed to generator after reranking | Config (calibrated: `8`) | `8` |
@@ -102,12 +108,26 @@ All configuration is loaded from a local `.env` file (which is git-ignored). A t
 | `GEN_TIMEOUT_S` | No | Generator request timeout in seconds | Config | `30` |
 | `GROQ_RETRIES` | No | Retry attempts on Groq API errors | Config | `3` |
 | `GEN_RETRY_BACKOFF_S` | No | Exponential backoff base in seconds | Config | `2.0` |
-| `ALLOW_ANONYMOUS_INGEST`| No | Allow unauthenticated doc uploads (`1`/`0`) | Config (default: `0`) | `0` |
 | `NEON_AUTH_BASE_URL` | No | Neon Managed Better Auth base URL | Neon Auth Console | `https://ep-...neonauth.../neondb/auth` |
 | `NEON_AUTH_JWKS_URL` | No | Neon Managed Better Auth JWKS endpoint | Neon Auth Console | `https://ep-...neonauth.../.well-known/jwks.json` |
 | `VITE_NEON_AUTH_URL` | No | Client-side Neon Auth URL endpoint | Neon Auth Console | `https://ep-...neonauth.../neondb/auth` |
 
 ---
+
+RAG Studio requires sign-in. Each profile's documents and vectors are stored in its own
+Chroma database under `CHROMA_DIR/profiles/`; web requests never query the previous shared index.
+Email/password signup requires a verification code sent by SMTP before the account can sign in.
+For local Gmail delivery, use Gmail's SMTP host `smtp.gmail.com`, port `587`, STARTTLS, your Gmail
+address as both `SMTP_USERNAME` and `SMTP_FROM_EMAIL`, and a Google App Password as `SMTP_PASSWORD`
+(enter the 16 characters without display spaces).
+Google requires 2-Step Verification to create an App Password; never use your regular Gmail password.
+Without SMTP settings, email signup and password resets are unavailable. Production requires SMTP.
+Previously created accounts are preserved as verified. Never commit SMTP credentials.
+
+Users can permanently delete their DocSage account from **Profile Settings** by entering
+`DELETE` to confirm. This removes their profile, sessions, uploaded documents, avatar objects,
+and profile-scoped vector data. The Google/Neon Auth identity is managed separately and is not
+deleted; signing in again may create a new DocSage profile.
 
 ## 4. Execution & Development Commands
 

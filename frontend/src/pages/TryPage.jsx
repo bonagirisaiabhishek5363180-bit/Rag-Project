@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { AlertTriangleIcon, FileTextIcon, RotateCcwIcon } from '../components/Icons';
 import { askQuestion } from '../api/ragClient';
 import { renderFormattedContent } from '../utils/formatMarkdown';
 
@@ -103,7 +104,11 @@ export default function TryPage() {
   }, []);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messages.length <= 1 && !loading) return;
+    const container = messagesEndRef.current?.parentElement;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
   }, [messages, loading]);
 
   // Loading phase ticker
@@ -203,9 +208,9 @@ export default function TryPage() {
       {
         role: 'system',
         content:
-          totalChunks > 0
-            ? `🔄 **Conversation reset.** You can ask any new question across the **${totalChunks} indexed chunks**, or click a starter prompt below.`
-            : '🔄 **Conversation reset.** Upload a document to start asking questions across your verified materials.',
+            totalChunks > 0
+              ? `**Conversation reset.** You can ask any new question across the **${totalChunks} indexed chunks**, or click a starter prompt below.`
+              : '**Conversation reset.** Upload a document to start asking questions across your verified materials.',
         model: 'docsage-engine',
         sources: [],
         contexts: [],
@@ -260,7 +265,7 @@ export default function TryPage() {
         ...prev,
         {
           role: 'system',
-          content: `✅ Successfully ingested **${result.name}** into the knowledge base (${result.chunks} new chunks generated). Total index size is now **${result.total_chunks} verified chunks**.\n\nYou can now ask questions about this document!`,
+          content: `Successfully ingested **${result.name}** into the knowledge base (${result.chunks} new chunks generated). Total index size is now **${result.total_chunks} verified chunks**.\n\nYou can now ask questions about this document!`,
           model: 'docsage-engine',
           sources: [result.name],
           contexts: [],
@@ -343,7 +348,7 @@ export default function TryPage() {
         ...prev,
         {
           role: 'system',
-          content: `🗑️ Successfully removed **${docName}** from the knowledge base (${result.deleted_chunks || 0} chunks removed). Active index now has **${result.total_chunks} verified chunks**.`,
+          content: `Successfully removed **${docName}** from the knowledge base (${result.deleted_chunks || 0} chunks removed). Active index now has **${result.total_chunks} verified chunks**.`,
           model: 'docsage-engine',
           sources: [],
           contexts: [],
@@ -358,9 +363,10 @@ export default function TryPage() {
 
   return (
     <>
-      <Navbar style={{ background: 'var(--sw-bg)', borderBottom: '1px solid var(--border)' }} />
+      <Navbar />
 
       <main id="main-content" className="try-layout" role="main">
+        <h1 className="sr-only">DocSage RAG Studio</h1>
         {/* Mobile View Switcher */}
         <div className="mobile-view-tabs" role="tablist" aria-label="View Switcher">
           <button
@@ -388,23 +394,24 @@ export default function TryPage() {
           <aside className={`try-sidebar ${mobileTab === 'docs' ? 'mobile-visible' : ''}`} aria-label="Knowledge Base">
             <div className="try-sidebar__header">
               <div className="sidebar-title-row">
-                <h3>Knowledge Base</h3>
+                <h2>Knowledge Base</h2>
                 <span className="doc-count-badge">{totalChunks} Chunks</span>
               </div>
               <p>Hybrid vector + BM25 indexed sources</p>
             </div>
 
             {/* Document List */}
-            <div className="doc-list" role="list">
+            <div className="doc-list">
               <div className="doc-list__title">INDEXED REPOSITORIES</div>
 
               {indexedDocs.length === 0 ? (
-                <div className="doc-empty-state" style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--sw-ink-soft, #A4A29B)', fontSize: '13px' }}>
-                  <p style={{ margin: '0 0 4px', fontWeight: 500, color: 'var(--sw-ink, #F1F0EB)' }}>No documents indexed yet</p>
-                  <p style={{ margin: 0, fontSize: '11px', opacity: 0.8 }}>Upload a document below to populate your knowledge base.</p>
+                <div className="doc-empty-state">
+                  <p className="doc-empty-state__title">No documents indexed yet</p>
+                  <p className="doc-empty-state__desc">Upload a document below to populate your knowledge base.</p>
                 </div>
               ) : (
-                indexedDocs.map((doc, idx) => (
+                <div className="doc-list__items" role="list" aria-label="Indexed repositories">
+                  {indexedDocs.map((doc, idx) => (
                   <div key={idx} className="doc-item" role="listitem">
                   <div className={`doc-icon-wrap ${doc.type}`}>
                     {doc.type === 'pdf' ? (
@@ -452,8 +459,10 @@ export default function TryPage() {
                       </svg>
                     )}
                   </button>
+                  </div>
+                  ))}
                 </div>
-              )))}
+              )}
             </div>
 
             {/* Upload Zone with Drag & Drop */}
@@ -523,8 +532,9 @@ export default function TryPage() {
               </p>
             </div>
             {uploadError && (
-              <div style={{ margin: '-10px 20px 14px 20px', padding: '8px 10px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '6px', color: '#EF4444', fontSize: '11px', textAlign: 'center' }}>
-                ⚠️ {uploadError}
+              <div className="upload-error-banner" role="alert">
+                <AlertTriangleIcon size={15} />
+                <span>{uploadError}</span>
               </div>
             )}
           </aside>
@@ -645,7 +655,8 @@ export default function TryPage() {
                               onClick={() => handleSend(msg.failedQuery)}
                               disabled={loading}
                             >
-                              Retry Query ↺
+                              <RotateCcwIcon size={14} />
+                              <span>Retry Query</span>
                             </button>
                           )}
                         </div>
@@ -701,7 +712,8 @@ export default function TryPage() {
                                 <span className="citations-label">Sources:</span>
                                 {[...new Set(msg.sources)].slice(0, 3).map((src) => (
                                   <span key={src} className="citation-pill" title={src}>
-                                    📄 {getSourceFilename(src)}
+                                    <FileTextIcon size={13} />
+                                    <span>{getSourceFilename(src)}</span>
                                   </span>
                                 ))}
                               </div>
@@ -724,10 +736,7 @@ export default function TryPage() {
                                     fill="none"
                                     stroke="currentColor"
                                     strokeWidth="2"
-                                    style={{
-                                      transform: expandedChunkIndex === index ? 'rotate(180deg)' : 'rotate(0deg)',
-                                      transition: 'transform 0.2s ease',
-                                    }}
+                                    className={`btn-inspect-chunks__chevron ${expandedChunkIndex === index ? 'is-expanded' : ''}`}
                                     aria-hidden="true"
                                   >
                                     <polyline points="6 9 12 15 18 9"></polyline>

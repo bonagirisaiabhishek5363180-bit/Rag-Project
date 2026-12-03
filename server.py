@@ -31,7 +31,7 @@ if __name__ == "__main__" and ("--check" in sys.argv or "--wait" in sys.argv):
 
 from contextlib import asynccontextmanager
 from typing import Optional
-from fastapi import FastAPI, HTTPException, UploadFile, File, Depends, Request
+from fastapi import FastAPI, HTTPException, UploadFile, File, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -41,7 +41,7 @@ from backend.core.config import get_settings
 from backend.core.security import SimpleRateLimiter
 from backend.core.errors import RateLimitExceededError
 from backend.models import User
-from backend.routes.auth import get_current_user, get_optional_user, get_client_ip
+from backend.routes.auth import get_current_user
 
 import logging
 logger = logging.getLogger("docsage.rag")
@@ -129,25 +129,25 @@ rag_rate_limiter = SimpleRateLimiter()
 @app.post("/api/query", response_model=QueryResponse, tags=["RAG Engine"])
 def handle_query(
     req: QueryRequest,
-    request: Request,
-    current_user: Optional[User] = Depends(get_optional_user),
+    current_user: User = Depends(get_current_user),
 ):
     if not req.query or not req.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty.")
 
-    # Rate limiting: 60 req/min for authenticated users, 20 req/min for anonymous IP
-    client_ip = get_client_ip(request)
-    rate_key = f"rag:user:{current_user.id}" if current_user else f"rag:ip:{client_ip}"
-    max_attempts = 60 if current_user else 20
+    # Rate limit each profile's private knowledge base independently.
+    rate_key = f"rag:user:{current_user.id}"
     try:
-        rag_rate_limiter.check_rate_limit(rate_key, max_attempts=max_attempts, window_seconds=60)
+        rag_rate_limiter.check_rate_limit(rate_key, max_attempts=60, window_seconds=60)
     except RateLimitExceededError as rle:
         raise HTTPException(status_code=429, detail=f"Rate limit exceeded: {rle}")
 
     try:
-        rag = get_rag_runner()
-        history = [t.model_dump() for t in req.history] if req.history else None
-        return rag(req.query.strip(), sources=req.sources or None, history=history)
+        from retrieval.vector_search import use_profile_store
+
+        with use_profile_store(current_user.id):
+            rag = get_rag_runner()
+            history = [t.model_dump() for t in req.history] if req.history else None
+            return rag(req.query.strip(), sources=req.sources or None, history=history)
     except ValueError as e:
         # e.g. "No indexed source matches ..." -> client error, safe message
         raise HTTPException(status_code=400, detail=str(e)[:300])
@@ -157,12 +157,15 @@ def handle_query(
         raise HTTPException(status_code=503, detail="The answer service is temporarily unavailable. Please try again.")
 
 
-def require_ingest_user(current_user: Optional[User] = Depends(get_optional_user)) -> Optional[User]:
-    """Upload/delete change the SHARED knowledge base that every user queries, so they need a
-    signed-in user. ALLOW_ANONYMOUS_INGEST=1 restores the old open demo behaviour (local only)."""
-    if current_user is None and os.getenv("ALLOW_ANONYMOUS_INGEST", "0") != "1":
-        raise HTTPException(status_code=401, detail="Authentication required to change the knowledge base.")
+def require_ingest_user(current_user: User = Depends(get_current_user)) -> User:
+    """Require a profile identity for private document operations."""
     return current_user
+
+
+def profile_sources_dir(user_id: str) -> Path:
+    from backend.services.profile_data_service import profile_sources_dir as get_profile_sources_dir
+
+    return get_profile_sources_dir(user_id)
 
 
 ALLOWED_EXTENSIONS = {
@@ -180,8 +183,10 @@ MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
 
 
 @app.get("/api/documents", tags=["RAG Documents"])
-def list_documents(current_user: Optional[User] = Depends(get_optional_user)):
-    sources_dir = Path(__file__).resolve().parent / "sources"
+def list_documents(current_user: User = Depends(get_current_user)):
+    from retrieval.vector_search import use_profile_store
+
+    sources_dir = profile_sources_dir(current_user.id)
     docs = []
     if sources_dir.exists():
         for f in sorted(sources_dir.iterdir()):
@@ -194,11 +199,8 @@ def list_documents(current_user: Optional[User] = Depends(get_optional_user)):
                     "description": f"Repository source file ({size_kb} KB)",
                     "meta": f"{size_kb} KB",
                 })
-    try:
-        from retrieval.vector_search import vector_db
+    with use_profile_store(current_user.id) as vector_db:
         total_chunks = vector_db._collection.count()
-    except Exception:
-        total_chunks = 0
 
     return {
         "documents": docs,
@@ -209,7 +211,7 @@ def list_documents(current_user: Optional[User] = Depends(get_optional_user)):
 @app.post("/api/upload", tags=["RAG Ingestion"])
 async def upload_document(
     file: UploadFile = File(...),
-    current_user: Optional[User] = Depends(require_ingest_user),
+    current_user: User = Depends(require_ingest_user),
 ):
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file provided.")
@@ -244,8 +246,11 @@ async def upload_document(
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
     # 1. Save locally to sources directory with path containment check
-    sources_dir = Path(__file__).resolve().parent / "sources"
-    sources_dir.mkdir(exist_ok=True)
+    from retrieval.vector_search import profile_storage_key
+
+    owner_key = profile_storage_key(current_user.id)
+    sources_dir = profile_sources_dir(current_user.id)
+    sources_dir.mkdir(parents=True, exist_ok=True)
     dest_path = (sources_dir / safe_name).resolve()
     if not dest_path.is_relative_to(sources_dir.resolve()):
         raise HTTPException(status_code=400, detail="Access denied: path traversal detected.")
@@ -255,7 +260,7 @@ async def upload_document(
     try:
         from backend.services.storage_service import upload_object
         content_type = file.content_type or ALLOWED_EXTENSIONS.get(ext) or "application/octet-stream"
-        upload_object(f"documents/{safe_name}", content, content_type)
+        upload_object(f"documents/{owner_key}/{safe_name}", content, content_type)
     except Exception as e:
         print(f"[Upload] Storage upload notice: {e}")
 
@@ -264,7 +269,7 @@ async def upload_document(
         from doc_loader import load_document
         from langchain_text_splitters import RecursiveCharacterTextSplitter
         from retrieval.structure import structure_split
-        from retrieval.vector_search import vector_db
+        from retrieval.vector_search import use_profile_store
         from retrieval.structure_retrieval import get_index
         from retrieval.bm25_search import refresh_bm25
 
@@ -281,18 +286,12 @@ async def upload_document(
             )
             chunks = splitter.split_documents(parsed_docs)
 
-        if chunks:
-            vector_db.add_documents(chunks)
-            try:
+        with use_profile_store(current_user.id) as vector_db:
+            if chunks:
+                vector_db.add_documents(chunks)
                 get_index(refresh=True)
-            except Exception as ie:
-                print(f"[Upload] Index refresh notice: {ie}")
-            try:
                 refresh_bm25()
-            except Exception as be:
-                print(f"[Upload] BM25 refresh notice: {be}")
-
-        total_count = vector_db._collection.count()
+            total_count = vector_db._collection.count()
 
         return {
             "success": True,
@@ -313,13 +312,16 @@ async def upload_document(
 @app.delete("/api/documents/{filename}", tags=["RAG Documents"])
 def delete_document(
     filename: str,
-    current_user: Optional[User] = Depends(require_ingest_user),
+    current_user: User = Depends(require_ingest_user),
 ):
     safe_filename = Path(filename).name.strip()
     if not safe_filename or safe_filename in (".", "..") or ".." in safe_filename or "/" in safe_filename or "\\" in safe_filename:
         raise HTTPException(status_code=400, detail="Invalid filename.")
 
-    sources_dir = Path(__file__).resolve().parent / "sources"
+    from retrieval.vector_search import profile_storage_key
+
+    owner_key = profile_storage_key(current_user.id)
+    sources_dir = profile_sources_dir(current_user.id)
     local_file = (sources_dir / safe_filename).resolve()
     if not local_file.is_relative_to(sources_dir.resolve()):
         raise HTTPException(status_code=400, detail="Access denied: path traversal detected.")
@@ -334,45 +336,37 @@ def delete_document(
     # Remove from Neon Object Storage if present
     try:
         from backend.services.storage_service import delete_object
-        delete_object(f"documents/{safe_filename}")
+        delete_object(f"documents/{owner_key}/{safe_filename}")
     except Exception as se:
         print(f"[Delete] Storage removal notice: {se}")
 
     deleted_chunks = 0
     total_chunks = 0
     try:
-        from retrieval.vector_search import vector_db
+        from retrieval.vector_search import use_profile_store
         from retrieval.structure_retrieval import get_index
         from retrieval.bm25_search import refresh_bm25
 
-        all_data = vector_db._collection.get(include=["metadatas"])
-        ids_to_delete = []
-        if all_data and "ids" in all_data and "metadatas" in all_data:
-            for doc_id, meta in zip(all_data["ids"], all_data["metadatas"]):
-                if not meta:
-                    continue
-                source = str(meta.get("source", ""))
-                # exact basename match only: the old `safe_filename in source` substring test
-                # deleted the chunks of OTHER documents whose path contained the name
-                if os.path.basename(source.replace("\\", "/")) == safe_filename:
-                    ids_to_delete.append(doc_id)
+        with use_profile_store(current_user.id) as vector_db:
+            all_data = vector_db._collection.get(include=["metadatas"])
+            ids_to_delete = []
+            if all_data and "ids" in all_data and "metadatas" in all_data:
+                for doc_id, meta in zip(all_data["ids"], all_data["metadatas"]):
+                    if not meta:
+                        continue
+                    source = str(meta.get("source", ""))
+                    if os.path.basename(source.replace("\\", "/")) == safe_filename:
+                        ids_to_delete.append(doc_id)
 
-        if ids_to_delete:
-            vector_db._collection.delete(ids=ids_to_delete)
-            deleted_chunks = len(ids_to_delete)
-
-        try:
-            get_index(refresh=True)
-        except Exception as ie:
-            print(f"[Delete] Structure index refresh notice: {ie}")
-        try:
-            refresh_bm25()
-        except Exception as be:
-            print(f"[Delete] BM25 refresh notice: {be}")
-
-        total_chunks = vector_db._collection.count()
+            if ids_to_delete:
+                vector_db._collection.delete(ids=ids_to_delete)
+                deleted_chunks = len(ids_to_delete)
+                get_index(refresh=True)
+                refresh_bm25()
+            total_chunks = vector_db._collection.count()
     except Exception as e:
-        print(f"[Delete] Vector store deletion notice: {e}")
+        logger.exception("Vector store deletion failed for %s", safe_filename)
+        raise HTTPException(status_code=500, detail="Failed to delete the document from your vector store.")
 
     if not file_existed and deleted_chunks == 0:
         raise HTTPException(status_code=404, detail=f"Document '{safe_filename}' not found in knowledge base.")

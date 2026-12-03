@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './styles/tokens.css';
 import './styles/style.css';
+import './styles/glassmorphism.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

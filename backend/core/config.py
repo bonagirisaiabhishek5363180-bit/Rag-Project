@@ -45,6 +45,16 @@ class Settings(BaseSettings):
         description="Neon Auth JWKS endpoint for JWT verification"
     )
 
+    # Password reset email delivery (required outside development/test)
+    SMTP_HOST: Optional[str] = None
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: Optional[str] = None
+    SMTP_PASSWORD: Optional[str] = Field(default=None, repr=False)
+    SMTP_FROM_EMAIL: Optional[str] = None
+    SMTP_USE_TLS: bool = True
+    SMTP_USE_SSL: bool = False
+    SMTP_TIMEOUT_SECONDS: int = 10
+
     # Neon PostgreSQL database
     # DATABASE_URL is the pooled connection string (-pooler host) for runtime
     DATABASE_URL: str = Field(

@@ -1,5 +1,7 @@
 """Regression tests for defects found in the 2026-11-28 audit (security + retrieval)."""
 import io
+from contextlib import contextmanager
+from types import SimpleNamespace
 
 import pytest
 from starlette.requests import Request
@@ -73,7 +75,7 @@ def test_anonymous_upload_and_delete_are_rejected(server_app):
 
 
 def test_signed_in_user_passes_ingest_auth(server_app):
-    server_app.app.dependency_overrides[server_app.require_ingest_user] = lambda: object()
+    server_app.app.dependency_overrides[server_app.require_ingest_user] = lambda: SimpleNamespace(id="test-profile")
     c = TestClient(server_app.app)
     r = c.post("/api/upload", files={"file": ("empty.txt", io.BytesIO(b""), "text/plain")})
     assert r.status_code == 400  # past auth, now rejected by validation
@@ -85,13 +87,29 @@ def test_delete_matches_exact_filename_not_substring(server_app, monkeypatch):
                        "3": ("r3", {"source": "sources\\report.pdf"})})
     monkeypatch.setitem(vs.__dict__, "vector_db", store)  # setattr would read (= lazily build) the real store
     monkeypatch.setattr(vs, "refresh_vector_db", lambda: (_ for _ in ()).throw(RuntimeError("offline")))
-    server_app.app.dependency_overrides[server_app.require_ingest_user] = lambda: object()
+    @contextmanager
+    def use_test_store(user_id):
+        yield store
+
+    monkeypatch.setattr(vs, "use_profile_store", use_test_store)
+    monkeypatch.setattr("retrieval.structure_retrieval.get_index", lambda refresh=False: None)
+    monkeypatch.setattr("retrieval.bm25_search.refresh_bm25", lambda: None)
+    server_app.app.dependency_overrides[server_app.require_ingest_user] = lambda: SimpleNamespace(id="test-profile")
     r = TestClient(server_app.app).delete("/api/documents/report.pdf")
     assert r.status_code == 200 and r.json()["deleted_chunks"] == 2
     assert list(store._collection.items) == ["2"]  # annual_report.pdf survives
 
 
 def test_query_errors_do_not_leak_internal_messages(server_app, monkeypatch):
+    import retrieval.vector_search as vector_search
+
+    @contextmanager
+    def use_test_store(user_id):
+        yield FakeStore({})
+
+    monkeypatch.setattr(vector_search, "use_profile_store", use_test_store)
+    server_app.app.dependency_overrides[server_app.get_current_user] = lambda: SimpleNamespace(id="test-profile")
+
     def boom(*a, **k):
         raise RuntimeError("Gemini failed with key AIza-SECRET and prompt text")
     monkeypatch.setattr(server_app, "get_rag_runner", lambda: boom)
@@ -101,6 +119,15 @@ def test_query_errors_do_not_leak_internal_messages(server_app, monkeypatch):
 
 
 def test_query_accepts_history_and_validates_roles(server_app, monkeypatch):
+    import retrieval.vector_search as vector_search
+
+    @contextmanager
+    def use_test_store(user_id):
+        yield FakeStore({})
+
+    monkeypatch.setattr(vector_search, "use_profile_store", use_test_store)
+    server_app.app.dependency_overrides[server_app.get_current_user] = lambda: SimpleNamespace(id="test-profile")
+
     seen = {}
     def fake(q, sources=None, history=None):
         seen.update(q=q, history=history)
@@ -154,6 +181,8 @@ def test_oauth_sync_accepts_verified_neon_session_cookies_only_for_matching_emai
 
     monkeypatch.setattr(auth_routes, "is_test_environment", lambda: False)
     monkeypatch.setattr(auth_routes, "verify_neon_oauth_token", lambda t, e: False)
+    # do not depend on the developer's .env providing NEON_AUTH_BASE_URL (audit 2026-12-02, TQ-02)
+    monkeypatch.setattr(auth_routes.get_settings(), "NEON_AUTH_BASE_URL", "https://auth.example.test/neondb/auth")
 
     class _FakeResp:
         def __init__(self, payload):
@@ -189,6 +218,74 @@ def test_oauth_sync_accepts_verified_neon_session_cookies_only_for_matching_emai
     assert r_ok.status_code == 200
     assert "docsage_session" in r_ok.cookies
     assert r_ok.json()["user"]["email"] == "oauthuser@example.com"
+
+
+def test_oauth_sync_rejects_unverified_neon_session_user(client, monkeypatch):
+    import httpx
+    import backend.routes.auth as auth_routes
+
+    monkeypatch.setattr(auth_routes, "is_test_environment", lambda: False)
+    monkeypatch.setattr(auth_routes, "verify_neon_oauth_token", lambda t, e: False)
+    monkeypatch.setattr(auth_routes.get_settings(), "NEON_AUTH_BASE_URL", "https://auth.example.test/neondb/auth")
+
+    class _FakeResp:
+        status_code = 200
+        def json(self):
+            return {"user": {"email": "unverified@example.com", "emailVerified": False}}
+
+    class _FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def get(self, url, headers=None):
+            return _FakeResp()
+
+    monkeypatch.setattr(httpx, "Client", _FakeClient)
+    client.cookies.clear()
+    client.cookies.set("__Secure-neon-auth.session_token", "signed_unverified")
+
+    res = client.post("/api/auth/oauth-sync", json={"email": "unverified@example.com"})
+    assert res.status_code == 401
+    assert "docsage_session" not in res.cookies
+
+
+def test_neon_auth_proxy_preserves_multi_set_cookie_and_strips_content_encoding(client, monkeypatch):
+    import httpx
+    import backend.routes.auth as auth_routes
+
+    monkeypatch.setattr(auth_routes.get_settings(), "NEON_AUTH_BASE_URL", "https://auth.example.test/neondb/auth")
+
+    class _FakeAsyncResp:
+        status_code = 200
+        content = b'{"ok":true}'
+        headers = httpx.Headers([
+            ("content-type", "application/json"),
+            ("content-encoding", "gzip"),
+            ("content-length", "999"),
+            ("set-cookie", "c1=v1; Path=/; HttpOnly"),
+            ("set-cookie", "c2=v2; Path=/; HttpOnly"),
+        ])
+
+    class _FakeAsyncClient:
+        def __init__(self, *a, **kw):
+            pass
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *a):
+            return False
+        async def request(self, **kwargs):
+            return _FakeAsyncResp()
+
+    monkeypatch.setattr(httpx, "AsyncClient", _FakeAsyncClient)
+    res = client.get("/api/neon-auth/ok")
+    assert res.status_code == 200
+    assert res.json() == {"ok": True}
+    assert "content-encoding" not in res.headers
+    set_cookies = res.headers.get_list("set-cookie")
+    assert len(set_cookies) == 2
 
 
 # ------------------------------------------------------------ STAIR structure / pool

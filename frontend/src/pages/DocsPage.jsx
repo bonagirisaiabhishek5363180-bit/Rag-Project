@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { CheckCircleIcon } from '../components/Icons';
 
 function CodeSnippet({ code }) {
   const [copied, setCopied] = useState(false);
@@ -21,7 +22,14 @@ function CodeSnippet({ code }) {
         onClick={handleCopy}
         aria-label={`Copy code: ${code}`}
       >
-        {copied ? 'Copied ✓' : 'Copy'}
+        {copied ? (
+          <>
+            <CheckCircleIcon size={14} />
+            <span>Copied</span>
+          </>
+        ) : (
+          'Copy'
+        )}
       </button>
     </div>
   );
@@ -57,7 +65,7 @@ export default function DocsPage() {
 
   return (
     <>
-      <Navbar style={{ background: 'var(--sw-bg)', borderBottom: '1px solid var(--border)' }} />
+      <Navbar />
 
       <div className="docs-layout">
         <aside className="docs-sidebar" aria-label="Documentation Navigation">
