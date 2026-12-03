@@ -34,6 +34,12 @@ def test_cors_preflight_allowed_vs_blocked():
     assert res_blocked.headers.get("access-control-allow-origin") != untrusted_origin
 
 
+    # 3. Trailing slash in FRONTEND_ORIGIN is normalized
+    s = Settings(FRONTEND_ORIGIN="https://app.vercel.app/, https://preview.vercel.app/ ")
+    assert "https://app.vercel.app" in s.allowed_origins
+    assert "https://preview.vercel.app" in s.allowed_origins
+
+
 def test_env_example_lists_all_read_variables():
     env_example_path = Path(__file__).resolve().parent.parent / ".env.example"
     assert env_example_path.exists(), ".env.example must be committed"

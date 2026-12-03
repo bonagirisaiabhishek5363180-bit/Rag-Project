@@ -368,6 +368,35 @@ def reset_password(payload: ResetPasswordRequest, response: Response, db: DBSess
     }
 
 
+def _rewrite_proxy_set_cookie(raw_cookie: str, settings) -> str:
+    """Upgrades proxied Neon Auth cookies to SameSite=None; Secure for cross-origin prod frontends."""
+    is_cross_origin_prod = settings.APP_ENV == "production" and "localhost" not in settings.FRONTEND_ORIGIN
+    if not is_cross_origin_prod:
+        return raw_cookie
+
+    parts = [p.strip() for p in raw_cookie.split(";") if p.strip()]
+    kept = []
+    has_secure = False
+    has_samesite = False
+    for p in parts:
+        low = p.lower()
+        if low.startswith("domain="):
+            continue
+        if low.startswith("samesite="):
+            kept.append("SameSite=None")
+            has_samesite = True
+        elif low == "secure":
+            kept.append("Secure")
+            has_secure = True
+        else:
+            kept.append(p)
+    if not has_samesite:
+        kept.append("SameSite=None")
+    if not has_secure:
+        kept.append("Secure")
+    return "; ".join(kept)
+
+
 async def _proxy_neon_auth_request(subpath: str, request: Request, timeout: float = 20.0):
     """Forwards a request transparently to Neon Auth while preserving Set-Cookie headers
     and stripping hop-by-hop or already-decompressed framing headers."""
@@ -392,6 +421,12 @@ async def _proxy_neon_auth_request(subpath: str, request: Request, timeout: floa
         "content-encoding",
         "content-length",
         "set-cookie",
+        "access-control-allow-origin",
+        "access-control-allow-credentials",
+        "access-control-allow-methods",
+        "access-control-allow-headers",
+        "access-control-expose-headers",
+        "access-control-max-age",
     }
     headers = _forward_headers(request, drop={"accept-encoding"})
 
@@ -413,7 +448,7 @@ async def _proxy_neon_auth_request(subpath: str, request: Request, timeout: floa
                 headers=resp_headers,
             )
             for sc in resp.headers.get_list("set-cookie"):
-                out_resp.headers.append("set-cookie", sc)
+                out_resp.headers.append("set-cookie", _rewrite_proxy_set_cookie(sc, settings))
             return out_resp
     except httpx.ConnectError as e:
         logger.error(f"Neon Auth proxy connect error [{subpath}]: {e}")

@@ -288,6 +288,23 @@ def test_neon_auth_proxy_preserves_multi_set_cookie_and_strips_content_encoding(
     assert len(set_cookies) == 2
 
 
+def test_neon_auth_proxy_upgrades_cookies_for_cross_origin_prod():
+    from types import SimpleNamespace
+    import backend.routes.auth as auth_routes
+
+    prod_settings = SimpleNamespace(APP_ENV="production", FRONTEND_ORIGIN="https://app.vercel.app")
+    rewritten = auth_routes._rewrite_proxy_set_cookie(
+        "__Secure-neon-auth.session_token=abc; Path=/; HttpOnly; SameSite=Lax; Domain=neon.tech",
+        prod_settings,
+    )
+    assert "SameSite=None" in rewritten
+    assert "Secure" in rewritten
+    assert "Domain=" not in rewritten
+
+    local_settings = SimpleNamespace(APP_ENV="development", FRONTEND_ORIGIN="http://localhost:5173")
+    assert auth_routes._rewrite_proxy_set_cookie("c=1; Path=/; SameSite=Lax", local_settings) == "c=1; Path=/; SameSite=Lax"
+
+
 # ------------------------------------------------------------ STAIR structure / pool
 def test_short_section_keeps_its_own_heading():
     from langchain_core.documents import Document

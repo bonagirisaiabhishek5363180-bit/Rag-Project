@@ -98,7 +98,7 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins(self) -> List[str]:
-        origins = [o.strip() for o in self.FRONTEND_ORIGIN.split(",") if o.strip()]
+        origins = [o.strip().rstrip("/") for o in self.FRONTEND_ORIGIN.split(",") if o.strip()]
         defaults = [
             "http://localhost:5173",
             "http://127.0.0.1:5173",

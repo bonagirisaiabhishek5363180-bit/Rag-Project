@@ -62,15 +62,18 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return False
 
 
+def _session_cookie_flags(settings) -> Tuple[str, bool]:
+    is_prod = settings.APP_ENV == "production"
+    # If frontend and backend are on different HTTPS domains in prod, browsers require SameSite=None + Secure.
+    same_site = "none" if (is_prod and "localhost" not in settings.FRONTEND_ORIGIN) else "lax"
+    secure = is_prod or same_site == "none"
+    return same_site, secure
+
+
 def set_session_cookie(response: Response, session_token: str):
     """Sets the secure httpOnly session cookie."""
     settings = get_settings()
-    is_prod = settings.APP_ENV == "production"
-    
-    # In dev with proxy, SameSite='lax' works seamlessly.
-    # If frontend and backend are on different domains in prod, 'none' + secure=True is used.
-    same_site = "none" if (is_prod and "localhost" not in settings.FRONTEND_ORIGIN) else "lax"
-    secure = is_prod or same_site == "none"
+    same_site, secure = _session_cookie_flags(settings)
 
     response.set_cookie(
         key=settings.SESSION_COOKIE_NAME,
@@ -86,11 +89,13 @@ def set_session_cookie(response: Response, session_token: str):
 def clear_session_cookie(response: Response):
     """Clears the session cookie."""
     settings = get_settings()
+    same_site, secure = _session_cookie_flags(settings)
     response.delete_cookie(
         key=settings.SESSION_COOKIE_NAME,
         path="/",
         httponly=True,
-        samesite="lax",
+        secure=secure,
+        samesite=same_site,
     )
 
 
