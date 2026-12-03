@@ -210,6 +210,20 @@ function mountLetsScroll(container, config) {
     window.scrollTo({ top: seg.start + (seg.end - seg.start) * 0.5, behavior: reduce ? 'auto' : 'smooth' });
   }
 
+  function scheduleRaf() {
+    if (!cancelled && !rafId) {
+      rafId = requestAnimationFrame(raf);
+    }
+  }
+
+  function preloadNextClip() {
+    if (cancelled || reduce) return;
+    const nextSeg = SEGMENTS.find((seg) => seg.clip && !seg.loading);
+    if (nextSeg) {
+      loadClip(nextSeg);
+    }
+  }
+
   function loadClip(s) {
     if (cancelled || reduce || s.loading || !s.clip) return;
     s.loading = true;
@@ -227,16 +241,21 @@ function mountLetsScroll(container, config) {
       v.src = srcUrl;
       v.addEventListener('loadedmetadata', () => {
         s.ready = true;
-        s.el.classList.add('has-clip');
+        if (v.readyState >= 2) {
+          s.el.classList.add('has-clip');
+        }
         read();
+        scheduleRaf();
       }, { once: true });
       v.addEventListener('loadeddata', () => {
         s.el.classList.add('has-clip');
         try { v.pause(); } catch (e) {}
         if (userReady) primeVideo(v);
-      });
+        scheduleRaf();
+      }, { once: true });
       v.addEventListener('seeked', () => {
         s.el.classList.add('has-clip');
+        scheduleRaf();
       });
       s.el.appendChild(v);
       s.video = v;
@@ -245,6 +264,7 @@ function mountLetsScroll(container, config) {
 
     if (CLIP_BLOB_CACHE.has(url)) {
       attachVideo(CLIP_BLOB_CACHE.get(url));
+      preloadNextClip();
     } else {
       fetch(url)
         .then((r) => {
@@ -258,10 +278,12 @@ function mountLetsScroll(container, config) {
           const blobUrl = URL.createObjectURL(blob);
           CLIP_BLOB_CACHE.set(url, blobUrl);
           attachVideo(blobUrl);
+          preloadNextClip();
         })
         .catch(() => {
           // Direct URL fallback if fetch is blocked or fails
           attachVideo(url);
+          preloadNextClip();
         });
     }
   }
@@ -281,7 +303,9 @@ function mountLetsScroll(container, config) {
       let outside = 0;
       if (y < s.start) outside = s.start - y; else if (y > s.end) outside = y - s.end;
       const op = smooth(1 - outside / fade);
-      s.el.style.opacity = op; s.visible = op > 0.001;
+      s.el.style.opacity = op;
+      s.visible = op > 0.001;
+      s.el.style.visibility = s.visible ? 'visible' : 'hidden';
       s.el.style.zIndex = (i === ci) ? '120' : String(100 + Math.round(op * 10));
       if (!s.hasClip || !s.ready) {
         const sc = reduce ? 1 : 1.03 + local * 0.14;
@@ -316,31 +340,45 @@ function mountLetsScroll(container, config) {
     hint.style.opacity = clamp(1 - y / (0.5 * vh));
     if (particles) particles.style.transform = `translate3d(0, ${-y * 0.05}px, 0)`;
     ticking = false;
+    scheduleRaf();
   }
 
   function raf() {
+    rafId = null;
     if (cancelled) return;
-    const eps = isMobile() ? 0.02 : 0.008;
+    const eps = isMobile() ? 0.025 : 0.018;
+    let activeNeedsRaf = false;
     for (let i = 0; i < NSEG; i++) {
       const s = SEGMENTS[i];
       if (!s.hasClip || !s.ready || !s.video) continue;
 
-      // Always interpolate virtual position smoothly towards scroll target
-      s.cur += (s.target - s.cur) * (reduce ? 1 : 0.25);
+      const delta = s.target - s.cur;
+      if (Math.abs(delta) < 0.0008) {
+        s.cur = s.target;
+      } else {
+        s.cur += delta * (reduce ? 1 : 0.34);
+        activeNeedsRaf = true;
+      }
 
       // Skip GPU seek if clip is offscreen or decoder is currently processing previous frame
       if (!s.visible && Math.abs(s.cur - s.target) < 0.002) continue;
-      if (s.video.seeking) continue;
+      if (s.video.seeking) {
+        activeNeedsRaf = true;
+        continue;
+      }
 
       const dur = s.video.duration || 1;
       const t = clamp(s.cur, 0, 0.999) * dur;
       if (Math.abs(s.video.currentTime - t) > eps) {
         try {
           s.video.currentTime = t;
+          if (s.video.seeking) activeNeedsRaf = true;
         } catch (e) {}
       }
     }
-    rafId = requestAnimationFrame(raf);
+    if (activeNeedsRaf) {
+      rafId = requestAnimationFrame(raf);
+    }
   }
 
   // iOS needs a user gesture before a muted video will decode/paint reliably.
@@ -359,12 +397,15 @@ function mountLetsScroll(container, config) {
   window.addEventListener('touchstart', onFirstGesture, { once: true, passive: true });
 
   // Particles
-  seedParticles(particles, reduce || coarse);
+  if (config.atmosphere !== false) {
+    seedParticles(particles, reduce || coarse);
+  }
 
+  let scrollRafId = null;
   const onScroll = () => {
     if (!ticking && !cancelled) {
       ticking = true;
-      requestAnimationFrame(read);
+      scrollRafId = requestAnimationFrame(read);
     }
   };
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -377,12 +418,12 @@ function mountLetsScroll(container, config) {
   window.addEventListener('orientationchange', layout);
   window.addEventListener('load', layout);
   layout();
-  rafId = requestAnimationFrame(raf);
 
   // Return comprehensive unmount cleanup to eliminate background leaks
   return function unmount() {
     cancelled = true;
     if (rafId) cancelAnimationFrame(rafId);
+    if (scrollRafId) cancelAnimationFrame(scrollRafId);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', onResize);
     window.removeEventListener('orientationchange', layout);

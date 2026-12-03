@@ -15,6 +15,7 @@ export default function HomePage() {
       cleanupScroll = mountLetsScroll(worldRef.current, {
         brand: null,
         nav: false,
+        atmosphere: false,
         diveScroll: 1.5,
         hint: 'SCROLL',
         sections: [
