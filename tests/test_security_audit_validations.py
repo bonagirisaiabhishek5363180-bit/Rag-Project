@@ -118,3 +118,138 @@ def test_rag_query_rate_limiting():
     finally:
         rag_rate_limiter.reset(test_key)
 
+
+def test_csp_header_blocks_unsafe_inline_scripts_and_objects(client):
+    res = client.get("/health")
+    csp = res.headers.get("content-security-policy", "")
+    directives = {
+        part.strip().split()[0]: part.strip()
+        for part in csp.split(";")
+        if part.strip()
+    }
+    assert "'unsafe-inline'" not in directives.get("script-src", "")
+    assert "'unsafe-eval'" not in directives.get("script-src", "")
+    assert "object-src 'none'" in csp
+    assert "frame-ancestors 'none'" in csp
+
+
+def test_csrf_blocks_untrusted_origin_and_cross_site_posts(client):
+    bad_origin = client.post(
+        "/api/auth/login",
+        json={"email": "nobody@example.com", "password": "Password123!"},
+        headers={"Origin": "https://evil-attacker.example"},
+    )
+    assert bad_origin.status_code == 403
+    assert bad_origin.json()["error"]["code"] == "CSRF_BLOCKED"
+
+    null_origin = client.post(
+        "/api/auth/login",
+        json={"email": "nobody@example.com", "password": "Password123!"},
+        headers={"Origin": "null"},
+    )
+    assert null_origin.status_code == 403
+
+    cross_site = client.post(
+        "/api/auth/login",
+        json={"email": "nobody@example.com", "password": "Password123!"},
+        headers={"Sec-Fetch-Site": "cross-site"},
+    )
+    assert cross_site.status_code == 403
+
+    allowed = client.post(
+        "/api/auth/login",
+        json={"email": "nobody@example.com", "password": "Password123!"},
+        headers={"Origin": "http://localhost:5173", "Sec-Fetch-Site": "same-site"},
+    )
+    assert allowed.status_code != 403
+
+
+def test_avatar_view_blocks_cross_user_idor_and_anonymous_fetch(client):
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (32, 32), color="red").save(buf, format="PNG")
+    client.post("/api/auth/signup", json={"email": "owner_avatar@example.com", "password": "Password123!"})
+    up = client.put("/api/profile/avatar", files={"avatar": ("a.png", buf.getvalue(), "image/png")})
+    assert up.status_code == 200
+    avatar_url = up.json()["profile"]["avatar_url"]
+
+    # Owner succeeds with private caching
+    own_res = client.get(avatar_url)
+    assert own_res.status_code == 200
+    assert "private" in own_res.headers.get("cache-control", "")
+
+    # Logged-out caller cannot fetch User A's avatar
+    client.post("/api/auth/logout")
+    anon_res = client.get(avatar_url)
+    assert anon_res.status_code == 403
+
+    # Different authenticated user cannot fetch User A's avatar (IDOR blocked)
+    client.post("/api/auth/signup", json={"email": "attacker_avatar@example.com", "password": "Password123!"})
+    other_res = client.get(avatar_url)
+    assert other_res.status_code == 403
+
+
+def test_document_upload_validates_magic_bytes_and_zip_bombs():
+    import zipfile
+    import pytest
+    from backend.core.errors import AppError, PayloadTooLargeError, UnsupportedMediaTypeError
+    from backend.services.storage_service import validate_document_upload
+
+    # Spoofed PDF
+    with pytest.raises(UnsupportedMediaTypeError):
+        validate_document_upload("evil.pdf", b"not a real pdf document")
+
+    # Binary executable renamed to .txt
+    with pytest.raises(UnsupportedMediaTypeError):
+        validate_document_upload("payload.txt", b"MZ\x90\x00\x03\x00binary")
+
+    # Invalid ZIP disguised as .docx
+    with pytest.raises(UnsupportedMediaTypeError):
+        validate_document_upload("corrupt.docx", b"plain bytes")
+
+    # Zip-slip path traversal inside OOXML archive
+    slip_buf = io.BytesIO()
+    with zipfile.ZipFile(slip_buf, "w") as zf:
+        zf.writestr("../../outside.xml", "bad")
+    with pytest.raises(AppError) as exc_info:
+        validate_document_upload("slip.docx", slip_buf.getvalue())
+    assert exc_info.value.code == "INVALID_ARCHIVE"
+
+    # Simulated high-ratio ZIP bomb
+    bomb_buf = io.BytesIO()
+    with zipfile.ZipFile(bomb_buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("word/document.xml", b"A" * (12 * 1024 * 1024))
+    with pytest.raises(PayloadTooLargeError):
+        validate_document_upload("bomb.docx", bomb_buf.getvalue())
+
+    # Valid PDF header passes
+    validate_document_upload("valid.pdf", b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\n")
+    validate_document_upload("notes.txt", b"Clean UTF-8 study notes.")
+
+
+def test_server_upload_endpoint_rejects_spoofed_pdf_and_rate_limits():
+    from types import SimpleNamespace
+    import server
+
+    server.app.dependency_overrides.clear()
+    user = SimpleNamespace(id="rate-limit-upload-user")
+    server.app.dependency_overrides[server.require_ingest_user] = lambda: user
+    key = f"upload:user:{user.id}"
+    server.rag_rate_limiter.reset(key)
+    try:
+        c = TestClient(server.app)
+        res = c.post("/api/upload", files={"file": ("fake.pdf", io.BytesIO(b"<html>bad</html>"), "application/pdf")})
+        assert res.status_code == 415
+
+        # Exhaust upload quota (1 done above + 14 more = 15 allowed, 16th rejected)
+        for _ in range(14):
+            r = c.post("/api/upload", files={"file": ("empty.txt", io.BytesIO(b""), "text/plain")})
+            assert r.status_code == 400
+        limited = c.post("/api/upload", files={"file": ("empty.txt", io.BytesIO(b""), "text/plain")})
+        assert limited.status_code == 429
+    finally:
+        server.rag_rate_limiter.reset(key)
+        server.app.dependency_overrides.clear()
+
+

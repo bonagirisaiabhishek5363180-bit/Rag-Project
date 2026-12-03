@@ -1,6 +1,7 @@
 import time
 from collections import defaultdict
 from typing import Dict, List, Tuple
+from urllib.parse import urlsplit
 import bcrypt
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -105,11 +106,14 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            "media-src 'self' data: blob: https: *; "
-            "img-src 'self' data: blob: https: *; "
+            "media-src 'self' data: blob: https:; "
+            "img-src 'self' data: blob: https:; "
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com data:; "
-            "script-src 'self' 'unsafe-inline'; "
+            "script-src 'self'; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "frame-ancestors 'none'; "
             "worker-src 'self' blob:; "
             "child-src 'self' blob:; "
             "connect-src 'self' http://localhost:* http://127.0.0.1:* https:;"
@@ -119,6 +123,66 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
 
         return response
+
+
+def _normalize_origin(raw_url: str) -> str:
+    parsed = urlsplit(raw_url.strip())
+    if not parsed.scheme or not parsed.netloc:
+        return ""
+    return f"{parsed.scheme.lower()}://{parsed.netloc.lower()}"
+
+
+class OriginCSRFMiddleware(BaseHTTPMiddleware):
+    """Enforces Origin / Referer / Sec-Fetch-Site checks on state-changing requests."""
+
+    UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+    async def dispatch(self, request: Request, call_next):
+        if request.method in self.UNSAFE_METHODS:
+            settings = get_settings()
+            trusted = {_normalize_origin(o) for o in settings.allowed_origins if _normalize_origin(o)}
+            self_origin = _normalize_origin(f"{request.url.scheme}://{request.url.netloc}")
+            if self_origin:
+                trusted.add(self_origin)
+
+            sec_fetch_site = (request.headers.get("sec-fetch-site") or "").strip().lower()
+            if sec_fetch_site == "cross-site":
+                return JSONResponse(
+                    status_code=403,
+                    content={
+                        "error": {
+                            "code": "CSRF_BLOCKED",
+                            "message": "Cross-site state-changing requests are not permitted.",
+                        }
+                    },
+                )
+
+            origin_hdr = request.headers.get("origin")
+            referer_hdr = request.headers.get("referer")
+            if origin_hdr is not None:
+                if origin_hdr.strip().lower() == "null" or _normalize_origin(origin_hdr) not in trusted:
+                    return JSONResponse(
+                        status_code=403,
+                        content={
+                            "error": {
+                                "code": "CSRF_BLOCKED",
+                                "message": "Untrusted request origin.",
+                            }
+                        },
+                    )
+            elif referer_hdr is not None:
+                if _normalize_origin(referer_hdr) not in trusted:
+                    return JSONResponse(
+                        status_code=403,
+                        content={
+                            "error": {
+                                "code": "CSRF_BLOCKED",
+                                "message": "Untrusted request referer.",
+                            }
+                        },
+                    )
+
+        return await call_next(request)
 
 
 class RequestSizeLimitMiddleware(BaseHTTPMiddleware):

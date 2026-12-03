@@ -101,6 +101,9 @@ def _warmup_rag():
 
 @asynccontextmanager
 async def server_lifespan(app_instance: FastAPI):
+    if settings.APP_ENV == "production":
+        settings.validate_runtime_env(strict=True)
+
     # Auto-initialize SQLite tables for local dev
     try:
         from backend.core.db import get_runtime_engine
@@ -180,6 +183,7 @@ ALLOWED_EXTENSIONS = {
 }
 
 MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
+MAX_USER_STORAGE_BYTES = 100 * 1024 * 1024  # 100 MB per workspace
 
 
 @app.get("/api/documents", tags=["RAG Documents"])
@@ -213,6 +217,11 @@ async def upload_document(
     file: UploadFile = File(...),
     current_user: User = Depends(require_ingest_user),
 ):
+    try:
+        rag_rate_limiter.check_rate_limit(f"upload:user:{current_user.id}", max_attempts=15, window_seconds=60)
+    except RateLimitExceededError as rle:
+        raise HTTPException(status_code=429, detail=f"Rate limit exceeded: {rle}")
+
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file provided.")
 
@@ -245,7 +254,10 @@ async def upload_document(
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
-    # 1. Save locally to sources directory with path containment check
+    from backend.services.storage_service import validate_document_upload
+    validate_document_upload(safe_name, content)
+
+    # 1. Save locally to sources directory with path containment and workspace quota checks
     from retrieval.vector_search import profile_storage_key
 
     owner_key = profile_storage_key(current_user.id)
@@ -254,6 +266,17 @@ async def upload_document(
     dest_path = (sources_dir / safe_name).resolve()
     if not dest_path.is_relative_to(sources_dir.resolve()):
         raise HTTPException(status_code=400, detail="Access denied: path traversal detected.")
+
+    existing_bytes = sum(
+        f.stat().st_size for f in sources_dir.iterdir()
+        if f.is_file() and f.name != safe_name
+    )
+    if existing_bytes + len(content) > MAX_USER_STORAGE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="Workspace storage limit exceeded (100 MB maximum). Remove unused documents before uploading.",
+        )
+
     dest_path.write_bytes(content)
 
     # 2. Upload to Neon Object Storage bucket using sanitized safe_name
@@ -273,8 +296,15 @@ async def upload_document(
         from retrieval.structure_retrieval import get_index
         from retrieval.bm25_search import refresh_bm25
 
-        parsed_docs = load_document(str(dest_path))
+        try:
+            parsed_docs = load_document(str(dest_path))
+        except Exception as parse_err:
+            dest_path.unlink(missing_ok=True)
+            logger.warning("Document parse failure for %s: %s", safe_name, type(parse_err).__name__)
+            raise HTTPException(status_code=422, detail="Could not parse document contents cleanly.")
+
         if not parsed_docs:
+            dest_path.unlink(missing_ok=True)
             raise HTTPException(status_code=422, detail="Could not extract any readable content from document.")
 
         structure_aware = os.getenv("STRUCTURE_AWARE", "1") == "1"
@@ -304,7 +334,8 @@ async def upload_document(
         }
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
+        dest_path.unlink(missing_ok=True)
         logger.exception("Indexing failed for %s", safe_name)
         raise HTTPException(status_code=500, detail="Failed to process and index document.")
 
@@ -314,6 +345,10 @@ def delete_document(
     filename: str,
     current_user: User = Depends(require_ingest_user),
 ):
+    try:
+        rag_rate_limiter.check_rate_limit(f"delete:user:{current_user.id}", max_attempts=30, window_seconds=60)
+    except RateLimitExceededError as rle:
+        raise HTTPException(status_code=429, detail=f"Rate limit exceeded: {rle}")
     safe_filename = Path(filename).name.strip()
     if not safe_filename or safe_filename in (".", "..") or ".." in safe_filename or "/" in safe_filename or "\\" in safe_filename:
         raise HTTPException(status_code=400, detail="Invalid filename.")

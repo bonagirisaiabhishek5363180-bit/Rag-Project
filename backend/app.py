@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.core.config import get_settings
 from backend.core.errors import register_error_handlers
-from backend.core.security import RequestSizeLimitMiddleware, SecurityHeadersMiddleware
+from backend.core.security import OriginCSRFMiddleware, RequestSizeLimitMiddleware, SecurityHeadersMiddleware
 
 
 # Configure structured logging without sensitive credentials
@@ -65,7 +65,10 @@ def create_app(strict_env_validation: bool = True, lifespan: Optional[Callable] 
     # 2. Security Headers (Helmet equivalent)
     app.add_middleware(SecurityHeadersMiddleware)
 
-    # 3. Request Payload Size Limit
+    # 3. Cross-Site Request Forgery (Origin / Sec-Fetch-Site) Defense
+    app.add_middleware(OriginCSRFMiddleware)
+
+    # 4. Request Payload Size Limit
     app.add_middleware(RequestSizeLimitMiddleware, max_size_bytes=settings.MAX_REQUEST_SIZE_BYTES)
 
     # 4. Standardized JSON error handlers: { "error": { "code", "message" } }

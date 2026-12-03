@@ -1,6 +1,7 @@
 import logging
 import uuid
 from datetime import datetime, timezone
+from typing import Optional
 from fastapi import APIRouter, Depends, File, Response, UploadFile, status
 from fastapi.responses import Response as StarletteResponse
 from sqlalchemy.orm import Session as DBSession
@@ -10,7 +11,7 @@ from backend.core.db import get_db
 from backend.core.security import clear_session_cookie
 from backend.core.errors import AppError, NotFoundError, PayloadTooLargeError
 from backend.models import User
-from backend.routes.auth import get_current_user
+from backend.routes.auth import get_current_user, get_optional_user
 from backend.schemas.profile import DeleteProfileRequest, ProfileUpdateRequest
 from backend.services.auth_service import ensure_profile
 from backend.services.profile_data_service import delete_profile_account
@@ -180,14 +181,20 @@ def remove_avatar(user: User = Depends(get_current_user), db: DBSession = Depend
 
 
 @router.get("/avatar/view", include_in_schema=False)
-def view_avatar(key: str):
-    """Local streaming fallback for viewing uploaded avatar objects (path-restricted)."""
+def view_avatar(key: str, user: Optional[User] = Depends(get_optional_user)):
+    """Owner-restricted streaming fallback for viewing uploaded avatar objects."""
     clean_key = key.replace("\\", "/").strip().lstrip("/")
     if ".." in clean_key or not clean_key.startswith("avatars/"):
+        raise AppError(code="FORBIDDEN", message="Access denied to requested resource.", status_code=403)
+    if not user or not clean_key.startswith(f"avatars/{user.id}/"):
         raise AppError(code="FORBIDDEN", message="Access denied to requested resource.", status_code=403)
 
     res = get_object_bytes(clean_key)
     if not res:
         raise NotFoundError(message="Avatar image not found.")
     data, content_type = res
-    return StarletteResponse(content=data, media_type=content_type)
+    return StarletteResponse(
+        content=data,
+        media_type=content_type,
+        headers={"Cache-Control": "private, max-age=3600"},
+    )

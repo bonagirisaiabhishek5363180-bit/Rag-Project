@@ -3,7 +3,9 @@ import logging
 import os
 import sys
 import uuid
+import zipfile
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Optional, Tuple
 import boto3
 from botocore.config import Config
@@ -56,6 +58,65 @@ def detect_image_type_from_magic_bytes(header: bytes) -> str:
     raise UnsupportedMediaTypeError(
         "Invalid image format. Only JPEG, PNG, and WebP images are permitted."
     )
+
+
+def validate_document_upload(filename: str, content: bytes) -> None:
+    """Validates document file contents against extension magic bytes and archive safety limits."""
+    ext = Path(filename).suffix.lower()
+    if not content:
+        raise AppError(code="EMPTY_FILE", message="Uploaded file is empty.", status_code=400)
+
+    if ext == ".pdf":
+        if not content.lstrip().startswith(b"%PDF-"):
+            raise UnsupportedMediaTypeError("Invalid PDF signature. File contents do not match .pdf format.")
+        return
+
+    if ext in (".docx", ".pptx"):
+        if not content.startswith((b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")):
+            raise UnsupportedMediaTypeError(f"Invalid OOXML archive signature for {ext} file.")
+        try:
+            with zipfile.ZipFile(io.BytesIO(content)) as zf:
+                infos = zf.infolist()
+                if len(infos) > 4096:
+                    raise PayloadTooLargeError("Archive contains too many entries.")
+                total_uncompressed = 0
+                for info in infos:
+                    if info.flag_bits & 0x1:
+                        raise UnsupportedMediaTypeError("Password-protected or encrypted archives are not supported.")
+                    entry_name = info.filename.replace("\\", "/")
+                    if entry_name.startswith("/") or ".." in Path(entry_name).parts:
+                        raise AppError(
+                            code="INVALID_ARCHIVE",
+                            message="Archive contains unsafe directory traversal entries.",
+                            status_code=400,
+                        )
+                    total_uncompressed += max(0, int(info.file_size))
+                    if total_uncompressed > 100 * 1024 * 1024:
+                        raise PayloadTooLargeError("Archive uncompressed size exceeds security limit.")
+                if total_uncompressed > 10 * 1024 * 1024 and total_uncompressed > max(len(content), 1) * 50:
+                    raise PayloadTooLargeError("Archive compression ratio exceeds security limit.")
+        except zipfile.BadZipFile:
+            raise UnsupportedMediaTypeError(f"Corrupt or invalid archive for {ext} file.")
+        return
+
+    if ext in (".doc", ".ppt"):
+        ole2_sig = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+        if not (content.startswith(ole2_sig) or (ext == ".doc" and content.lstrip().startswith(b"{\\rtf"))):
+            raise UnsupportedMediaTypeError(f"Invalid binary signature for {ext} document.")
+        return
+
+    if ext in (".txt", ".md", ".csv"):
+        if b"\x00" in content[:4096] or content.startswith((b"MZ", b"\x7fELF", b"\xfe\xed\xfa", b"\xcf\xfa\xed\xfe")):
+            raise UnsupportedMediaTypeError("Binary or executable payload rejected for plain-text document.")
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError:
+            text = content.decode("latin-1")
+        if text:
+            non_printable = sum(1 for ch in text[:8192] if ord(ch) < 32 and ch not in ("\n", "\r", "\t"))
+            if non_printable / min(len(text), 8192) > 0.10:
+                raise UnsupportedMediaTypeError("Plain-text file contains excessive non-printable control characters.")
+        return
 
 
 def process_and_optimize_avatar(raw_bytes: bytes, max_size_bytes: int = 2 * 1024 * 1024) -> Tuple[bytes, str, int]:
