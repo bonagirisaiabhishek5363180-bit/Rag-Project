@@ -238,7 +238,6 @@ function mountLetsScroll(container, config) {
       v.preload = 'auto';
       v.setAttribute('muted', '');
       v.setAttribute('playsinline', '');
-      v.src = srcUrl;
       v.addEventListener('loadedmetadata', () => {
         s.ready = true;
         if (v.readyState >= 2) {
@@ -257,6 +256,7 @@ function mountLetsScroll(container, config) {
         s.el.classList.add('has-clip');
         scheduleRaf();
       });
+      v.src = srcUrl;
       s.el.appendChild(v);
       s.video = v;
       s.hasClip = true;
