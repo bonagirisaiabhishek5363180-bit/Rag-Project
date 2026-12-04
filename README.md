@@ -1,452 +1,410 @@
-# DocSage --- Structure-Aware RAG Engine
+<div align="center">
 
-### An intelligent document question-answering system built for reliable retrieval, grounded generation, and hallucination mitigation.
+# DocSage
+### Structure-Aware Retrieval-Augmented Generation
 
-DocSage is a full-stack Retrieval-Augmented Generation (RAG) platform
-designed to improve question-answering reliability across technical
-documents, academic syllabi, presentations, and structured files.
+**Turn complex documents into grounded, evidence-backed answers.**
 
-Unlike conventional RAG pipelines that rely heavily on fixed-size text
-chunking, DocSage introduces **Structure-Aware Information Retrieval
-(STAIR)**, hierarchical document representation, confidence-gated
-retrieval, and multi-layer hallucination defenses.
+A full-stack RAG platform engineered around document structure, hybrid retrieval, confidence-gated generation, and multi-layer answer verification.
 
-The system combines hybrid search, cross-encoder reranking,
-document-level routing, subject-anchor verification, and post-generation
-fact-checking to produce more reliable, context-grounded answers.
+<br/>
 
-------------------------------------------------------------------------
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20DocSage-CBFF4A?style=for-the-badge&logo=vercel&logoColor=111111)](https://docsage-ai.vercel.app)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=111111)](https://react.dev/)
 
-## Project Highlights
+<br/>
 
-  Metric                                                                   Result
-  ----------------------------------------------- -------------------------------
-  Answerable-question accuracy                                          **94.0%**
-  Comprehensive evaluation size                                 **300 questions**
-  Measured hallucination rate                                            **0.3%**
-  Invented or misattributed facts                   **0 / 191 generated answers**
-  False refusals                                            Reduced from 20 to 10
-  Backend unit & integration tests                                **156 passing**
-  Frontend unit tests                                              **32 passing**
-  Mean end-to-end latency (retrieval benchmark)                  **4.94 seconds**
+**94.0% Answerable Accuracy** &nbsp;·&nbsp; **0.3% Audited Hallucination Rate** &nbsp;·&nbsp; **188 / 200 Correct Answers**
 
-> **Evaluation note:** The 94.0% accuracy is measured on 200 answerable
-> questions. The 0.3% hallucination rate is measured across all 300
-> questions. These are different evaluation metrics.
+</div>
 
-------------------------------------------------------------------------
+---
 
-## Why DocSage?
+## At a glance
 
-Traditional RAG systems can struggle when documents contain:
+DocSage is an end-to-end document intelligence application that lets users upload documents, build a private knowledge base, and ask questions across their content.
 
--   Tables and multi-column information.
--   Hierarchical sections and subsections.
--   Academic syllabi and structured course units.
--   Information distributed across multiple documents.
--   Queries requiring precise source attribution.
+Its central engineering contribution is **Structure-Aware Information Retrieval (STAIR)**: instead of treating a document as a flat sequence of fixed-size text chunks, DocSage preserves section hierarchy and contextual relationships to improve retrieval from structured content.
 
-Fixed-size chunking can split related information across multiple
-chunks, resulting in incomplete retrieval context. This can lead to
-unnecessary answer refusals, missing information, incorrect document
-attribution, and unsupported generated statements.
+The retrieval pipeline combines lexical and dense search, Reciprocal Rank Fusion, cross-encoder reranking, and confidence-based abstention. Generated answers are then checked against retrieved evidence before being returned.
 
-**DocSage addresses these challenges through structure-aware retrieval
-and layered verification mechanisms.**
+| What it does | How it is engineered |
+|---|---|
+| Understands structured documents | Hierarchical, section-aware representation |
+| Finds relevant evidence | BM25 + dense vector retrieval + RRF |
+| Prioritizes useful context | Cross-encoder reranking |
+| Handles weak evidence | Confidence-gated retrieval and abstention |
+| Checks generated claims | Subject-anchor verification and LLM fact-checking |
+| Runs within constrained hosting | Quantized ONNX inference and bounded memory settings |
 
-------------------------------------------------------------------------
+## Product walkthrough
 
-## Core Technical Contributions
+### 01 — Document intelligence, in one workspace
 
-### 1. Structure-Aware Retrieval (STAIR)
+Upload supported files, build a private knowledge base, and query documents through the DocSage interface.
 
-Implemented a retrieval strategy that preserves document hierarchy and
-semantic boundaries instead of relying exclusively on conventional
-fixed-size chunking.
+![DocSage homepage](assets/docsagehomepage.webp)
 
-Key components:
+### 02 — A workspace for document-grounded answers
 
--   Section-focused retrieval.
--   Hierarchical document representation.
--   Breadcrumb preservation.
--   Structure-aware handling of Markdown tables and academic units.
--   Global hybrid retrieval.
--   Cross-encoder reranking.
+The dashboard brings the user's document workspace, account information, and RAG Studio entry point together.
 
-### 2. Hybrid Information Retrieval
+![DocSage dashboard](assets/docsagedashboard.webp)
 
-Combines lexical and semantic retrieval to improve relevant document
-discovery.
+### 03 — Ask questions across your knowledge base
 
-**Pipeline:**
+The RAG Studio combines indexed repositories, suggested questions, and a query interface in one workspace.
 
-1.  BM25 lexical retrieval.
-2.  Dense vector search (Neon PostgreSQL `pgvector` in production; ChromaDB locally).
-3.  Reciprocal Rank Fusion (RRF).
-4.  Cross-encoder reranking.
-5.  Document-scoped context selection.
+![DocSage RAG Studio](assets/docsagechatbox.webp)
 
-**Retrieval components:**
+### 04 — Answers with supporting context
 
--   `sentence-transformers/all-MiniLM-L6-v2` embeddings (quantized `INT8` ONNX Runtime in production; Sentence Transformers locally).
--   Neon PostgreSQL `pgvector` (production) / ChromaDB (local).
--   BM25 (`rank-bm25`).
--   Reciprocal Rank Fusion (RRF).
--   `cross-encoder/ms-marco-MiniLM-L-6-v2` cross-encoder reranker (quantized `INT8` ONNX Runtime in production; PyTorch CrossEncoder locally).
+The query experience returns document-grounded responses with source references, rather than presenting generation as an unsupported black box.
 
-### 3. Confidence-Gated Retrieval
+![DocSage grounded response](assets/docsageresponse.webp)
 
-Implemented a two-pronged confidence gate to identify weak or ambiguous
-retrieval results before invoking the generation model.
+---
 
-The gate uses:
+## Engineering highlights
 
--   `ABSTAIN_MIN_SCORE = -11.37` *(default in `render.yaml` / `.env.example`; `-3.0` was evaluated in strict gate calibration sweeps)*
--   `ROUTE_MARGIN = 3.5`
+### 1. Structure-Aware Information Retrieval (STAIR)
 
-Queries that fail the configured confidence criteria can be rejected
-before generation. This helps reduce unnecessary LLM calls and prevents
-weak retrieval evidence from automatically becoming generated answers.
+Conventional fixed-size chunking can separate information that belongs together. This becomes especially problematic for documents containing nested sections, tables, academic units, and references spread across a document.
 
-### 4. Multi-Layer Hallucination Defense
+STAIR is designed to preserve and use document structure during retrieval.
 
-DocSage implements multiple verification mechanisms:
+- Hierarchical document representation.
+- Section-focused retrieval.
+- Breadcrumb and contextual hierarchy preservation.
+- Structure-aware handling of Markdown tables and academic units.
+- Global hybrid retrieval.
+- Cross-encoder reranking.
 
-  -----------------------------------------------------------------------
-  Mechanism                           Purpose
-  ----------------------------------- -----------------------------------
-  Subject Anchor Verification         Checks whether important query
-                                      entities appear in retrieved
-                                      evidence
+### 2. Hybrid retrieval pipeline
 
-  LLM Fact-Checking                   Validates generated assertions
-                                      against retrieved context
+DocSage combines lexical matching with semantic similarity so that retrieval is not dependent on either method alone.
 
-  List Continuation Expansion         Retrieves subsequent chunks when an
-                                      enumerated list is incomplete
-
-  Document-Scoped Routing             Restricts context to the selected
-                                      document
-
-  Confidence Gate                     Rejects insufficiently supported
-                                      retrieval results
-  -----------------------------------------------------------------------
-
-The post-generation verification layer checks generated claims against
-retrieved evidence and can remove unsupported claims or abstain.
-
-### 5. Production Resilience
-
-Designed the LLM provider integration to handle API failures and rate
-limits.
-
-Implemented:
-
--   Primary and secondary Gemini API key rotation.
--   Failed-key caching.
--   Automatic Groq provider fallback.
--   Exponential backoff for rate-limit errors.
--   Retry handling.
--   Unit tests for provider failover.
-
-------------------------------------------------------------------------
-
-## System Architecture
-
-``` mermaid
+```mermaid
 flowchart TD
     A[User Query] --> B[Hybrid Retrieval]
-    B --> C[BM25 Search]
+    B --> C[BM25 Lexical Search]
     B --> D[Dense Vector Search]
     C --> E[Reciprocal Rank Fusion]
     D --> E
     E --> F[Cross-Encoder Reranking]
     F --> G[Confidence Gate]
-    G -->|Insufficient Evidence| H[Abstain]
-    G -->|Sufficient Evidence| I[Document-Scoped Context]
+    G -->|Insufficient evidence| H[Abstain]
+    G -->|Sufficient evidence| I[Document-Scoped Context]
     I --> J[LLM Generation]
     J --> K[Subject Anchor Verification]
-    K --> L[List Continuation]
+    K --> L[List Continuation Expansion]
     L --> M[LLM Fact-Checking]
-    M --> N[Grounded Answer with Citations]
+    M --> N[Grounded Answer]
 ```
 
-### Full-Stack Application Architecture
+**Retrieval components**
 
-``` mermaid
+| Component | Implementation |
+|---|---|
+| Lexical retrieval | BM25 (`rank-bm25`) |
+| Dense retrieval | `sentence-transformers/all-MiniLM-L6-v2` |
+| Vector storage | Neon PostgreSQL + `pgvector` in production; ChromaDB locally |
+| Rank fusion | Reciprocal Rank Fusion (RRF) |
+| Reranking | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
+| Additional retrieval | MMR and document-scoped context selection |
+
+### 3. Confidence-gated generation
+
+Retrieval quality is evaluated before generation. The confidence gate can reject weak or ambiguous evidence rather than automatically passing it to the LLM.
+
+Configured thresholds include:
+
+- `ABSTAIN_MIN_SCORE = -11.37` — default in `render.yaml` and `.env.example`.
+- `ROUTE_MARGIN = 3.5`.
+- `-3.0` was also evaluated during strict gate-calibration sweeps.
+
+This design makes abstention an explicit part of the answer pipeline: when evidence does not meet configured confidence criteria, the system can avoid generating an unsupported response.
+
+### 4. Multi-layer hallucination defenses
+
+| Mechanism | Engineering purpose |
+|---|---|
+| Subject Anchor Verification | Checks whether important query entities appear in retrieved evidence |
+| LLM Fact-Checking | Validates generated assertions against retrieved context |
+| List Continuation Expansion | Retrieves subsequent chunks when an enumerated list is incomplete |
+| Document-Scoped Routing | Restricts context to the selected document |
+| Confidence Gate | Rejects retrieval results that do not meet configured confidence criteria |
+
+These mechanisms reduce unsupported generation, but they do not guarantee that hallucinations are impossible. Evaluation limitations are documented below.
+
+### 5. Production optimization under a 512 MB memory limit
+
+A significant deployment challenge was running retrieval and reranking within Render's 512 MB free-tier memory limit while keeping documents and vectors persistent across service restarts.
+
+DocSage addresses this with:
+
+- **Quantized ONNX inference:** INT8 ONNX Runtime models for embeddings and cross-encoder reranking in production, avoiding the PyTorch runtime overhead.
+- **Persistent vector storage:** Neon PostgreSQL `pgvector` stores document records and 384-dimensional embeddings.
+- **Bounded inference batches:** Embedding micro-batches of 4 and reranking micro-batches of 1.
+- **Memory tuning:** ONNX arena and memory-pattern settings, native thread limits, and `MALLOC_ARENA_MAX=2`.
+- **Provider resilience:** Gemini key rotation, failed-key caching, Groq fallback, retries, and exponential backoff for rate-limit errors.
+
+**Measured production-parity checks**
+
+| Measurement | Result |
+|---|---:|
+| Embedding cosine agreement vs. PyTorch | 0.991–0.995 |
+| Cross-encoder logit difference vs. PyTorch | 0.002–0.297 |
+| Idle RSS | 85.9 MB |
+| Cold-query peak RSS | 226.3 MB |
+| Warm-query peak RSS | 242.0 MB |
+| Peak RSS before arena tuning | 478.2 MB |
+| PyTorch peak RSS comparison | 702.3 MB |
+
+These are locally measured figures reported by the project's verification runs, not a universal hosting guarantee.
+
+---
+
+## Evaluation results
+
+DocSage was evaluated on retrieval quality, answer correctness, hallucination behavior, and refusal rates—not only on successful demo queries.
+
+### Comprehensive 300-question evaluation
+
+The original configuration was compared with the final production configuration using four public technical documents.
+
+| Metric | Original | Final |
+|---|---:|---:|
+| Correct answers on answerable questions | 177 / 200 | **188 / 200** |
+| Answerable-question accuracy | 88.5% | **94.0%** |
+| Hallucinations across 300 questions | 2 | **1** |
+| Hallucination rate | 0.7% | **0.3%** |
+| Invented or misattributed facts | 1 | **0** |
+| False refusals | 20 | **10** |
+
+> **Metric definitions matter:** 94.0% accuracy is calculated over 200 answerable questions. The 0.3% hallucination rate is calculated over all 300 questions. They use different denominators.
+
+### Retrieval benchmark
+
+| Metric | Baseline hybrid | STAIR |
+|---|---:|---:|
+| MRR | 0.8617 | **0.8940** |
+| Recall@1 | 84.0% | **88.0%** |
+| Recall@3 | 88.0% | **90.0%** |
+| Recall@5 | 90.0% | **92.0%** |
+
+### Same-generator comparison
+
+To isolate retrieval and confidence-gating changes from generator variation, both configurations were tested with the same Qwen generator across 50 questions.
+
+| Metric | Baseline | STAIR + Answer Gate |
+|---|---:|---:|
+| Correct answers | 38 / 50 | **42 / 50** |
+| Correctness | 76% | **84%** |
+| Refused / abstained | 12 | **8** |
+| LLM calls | 50 | **44** |
+
+### Evaluation limitations and next steps
+
+The evaluation also surfaced failure cases. They are included because reliable AI engineering requires understanding where a system does not yet work.
+
+- Answerable-query coverage dropped to 60% on a 10-question held-out answerable subset with frozen gate thresholds.
+- One hard near-miss query passed the confidence gate and produced a distractor answer.
+- One hallucination in the final 300-question audit was attributed to cross-document evidence bleed.
+- The 300-question evaluation does not establish a universal hallucination guarantee.
+
+These findings inform the next priorities: query expansion, stronger document-scoped routing, and improved retrieval coverage.
+
+---
+
+## Full-stack architecture
+
+```mermaid
 flowchart LR
-    A["React 18 + Vite (Vercel)"] --> B["FastAPI Backend (Render)"]
-    B --> C[RAG Engine]
-    B --> D[Neon Auth]
-    B --> E[Neon PostgreSQL + pgvector]
-    B --> F[Neon Object Storage]
+    A["React 18 + Vite<br/>Vercel"] --> B["FastAPI<br/>Render"]
+    B --> C["RAG Engine"]
+    B --> D["Neon Auth"]
+    B --> E["Neon PostgreSQL<br/>pgvector"]
+    B --> F["Neon Object Storage"]
     C --> E
-    C --> G["ChromaDB (Local Dev)"]
-    C --> H[LLM Providers]
+    C --> G["ChromaDB<br/>Local development"]
+    C --> H["Gemini / Groq"]
 ```
 
-### Application Capabilities
+## Technology stack
 
--   Authenticated document uploads (`.pdf`, `.pptx`, `.ppt`, `.docx`, `.doc`, `.txt`, `.md`, `.csv`; up to `25 MB` per file / `100 MB` per workspace).
--   User-isolated knowledge bases persisted in Neon PostgreSQL `pgvector` (`rag_documents` & `rag_chunks`).
--   Document question-answering with empty-workspace and unsupported-format guards.
--   Interactive RAG Studio.
--   Dashboard and profile management.
--   Email verification and password reset.
--   Google OAuth.
--   Per-user document metadata and storage.
+| Layer | Technologies |
+|---|---|
+| Language | Python 3.11 |
+| Backend | FastAPI, Uvicorn |
+| Frontend | React 18, Vite 6, React Router v7 |
+| Database | Neon Serverless PostgreSQL, `pgvector` |
+| Authentication | Neon Auth (Better Auth), HTTP-only session cookies |
+| Object storage | Neon Object Storage, S3-compatible API, `boto3` |
+| Retrieval | BM25, STAIR hybrid search, RRF, MMR |
+| Embeddings | `all-MiniLM-L6-v2`, ONNX Runtime INT8 / Sentence Transformers |
+| Reranking | `ms-marco-MiniLM-L-6-v2`, ONNX INT8 / PyTorch CrossEncoder |
+| LLM providers | Google Gemini (`gemini-3.5-flash-lite`), Groq (`openai/gpt-oss-20b`) fallback |
+| Testing | Pytest, Vitest, Playwright |
+| Migrations | Alembic |
+| Deployment | Vercel, Render, Neon |
 
-------------------------------------------------------------------------
+## Application capabilities
 
-## Technology Stack
+- Authenticated document uploads: PDF, PPTX, PPT, DOCX, DOC, TXT, MD, and CSV.
+- File size limit: 25 MB per file; 100 MB per workspace.
+- User-isolated knowledge bases persisted in Neon PostgreSQL `pgvector`.
+- Document question-answering with empty-workspace and unsupported-format guards.
+- Interactive RAG Studio, dashboard, and profile management.
+- Email verification, password reset, and Google OAuth.
+- Per-user document metadata and storage.
 
-  Category               Technologies
-  ---------------------- ---------------------------------------------------------------
-  Programming Language   Python 3.11
-  Backend                FastAPI, Uvicorn
-  Frontend               React 18, Vite 6, React Router v7
-  Database               Neon Serverless PostgreSQL + `pgvector`
-  Authentication         Neon Auth (Better Auth), HTTP-only session cookies
-  Object Storage         Neon Object Storage, S3-compatible API, `boto3`
-  Vector Database        Neon PostgreSQL `pgvector` (Production), ChromaDB (Local)
-  Retrieval              BM25, STAIR Hybrid Search, RRF, MMR
-  Embeddings             `all-MiniLM-L6-v2` (ONNX Runtime INT8 / Sentence Transformers)
-  Reranking              `ms-marco-MiniLM-L-6-v2` Cross-Encoder (ONNX INT8 / PyTorch)
-  LLM Providers          Google Gemini (`gemini-3.5-flash-lite`), Groq (`openai/gpt-oss-20b` fallback)
-  Deployment             Vercel (Frontend), Render Free Tier (Backend), Neon
-  Testing                Pytest (`156` tests), Vitest (`32` tests), Playwright
-  Database Migrations    Alembic
+## Security and reliability
 
-------------------------------------------------------------------------
+- Content Security Policy without `unsafe-eval`.
+- Secure HTTP-only `SameSite=None` cross-origin session cookies in production.
+- HTTPS-conditional HSTS and cross-site `Origin` CSRF validation.
+- Request rate limiting.
+- Upload size restrictions and magic-byte / zip-bomb inspection.
+- Unsupported upload extension rejection.
+- Filename sanitization and path traversal protection.
+- EXIF metadata stripping from uploaded avatars.
+- User-isolated document storage using owner IDs and SHA-256 profile-store isolation.
+- LLM provider fallback and Neon cold-start retry handling.
 
-## Evaluation & Benchmark Results
+---
 
-A central engineering objective of DocSage was to evaluate retrieval
-quality, answer correctness, hallucination behavior, and refusal rates
-rather than relying only on subjective demonstrations.
+## Testing and verification
 
-### Comprehensive 300-Question Evaluation
+The project includes backend, frontend, end-to-end, provider-failover, and retrieval-evaluation workflows.
 
-The original configuration was compared against the final production
-configuration using four public technical documents.
+| Test suite | Reported coverage |
+|---|---:|
+| Backend unit and integration tests | **156 passing** |
+| Frontend unit tests | **32 passing** |
+| End-to-end | Playwright |
+| Retrieval evaluation | Dedicated benchmark scripts |
+| Provider failover | Dedicated unit test |
 
-  Evaluation Metric                        Original           Final
-  ------------------------------------- ----------- ---------------
-  Answerable questions correct            177 / 200   **188 / 200**
-  Answerable accuracy                         88.5%       **94.0%**
-  Hallucinations across 300 questions             2           **1**
-  Hallucination rate                           0.7%        **0.3%**
-  Invented or misattributed facts                 1           **0**
-  False refusals                                 20          **10**
+Run the main checks:
 
-### Retrieval Evaluation
-
-  Metric       Baseline Hybrid        STAIR
-  ---------- ----------------- ------------
-  MRR                   0.8617   **0.8940**
-  Recall@1               84.0%    **88.0%**
-  Recall@3               88.0%    **90.0%**
-  Recall@5               90.0%    **92.0%**
-
-### Same-Generator Comparison
-
-To isolate retrieval and confidence-gating improvements from generator
-variation, both configurations were tested with the same Qwen generator
-across 50 questions.
-
-  Metric                  Baseline   STAIR + Answer Gate
-  --------------------- ---------- ---------------------
-  Correct answers          38 / 50           **42 / 50**
-  Correctness                  76%               **84%**
-  Refused / abstained           12                 **8**
-  LLM calls                     50                **44**
-
-### Evaluation Limitations
-
-The project also includes held-out and hard near-miss benchmarks. The
-evaluation identified several limitations:
-
--   Answerable-query coverage dropped to 60% on a 10-question held-out
-    answerable subset with frozen gate thresholds.
--   One hard near-miss query passed the confidence gate and produced a
-    distractor answer.
--   One hallucination was observed in the final 300-question audit due
-    to cross-document evidence bleed.
--   The 300-question evaluation does not establish a universal
-    hallucination guarantee.
-
-These findings informed the next engineering priorities: query
-expansion, improved document-scoped routing, and better retrieval
-coverage.
-
-### Render Free Tier Production Parity (`512 MB` RAM)
-
-To run DocSage cleanly inside Render Free Tier's `512 MB` RAM limit without losing document persistence when the container sleeps:
-
--   **Persistent Vectors & Documents (`RAG_VECTOR_STORE=pgvector`)**: Document records (`rag_documents`) and `384`-dimensional embeddings (`rag_chunks`) are stored per-user in Neon PostgreSQL `pgvector`, eliminating ephemeral disk data loss across Render restarts.
--   **Zero-PyTorch ONNX Runtime Inference (`EMBED_PROVIDER=onnx`, `RERANK_MODE=onnx`)**: Production uses the quantized `INT8` ONNX weights (`onnx/model_quint8_avx2.onnx`) of the exact same `sentence-transformers/all-MiniLM-L6-v2` and `cross-encoder/ms-marco-MiniLM-L-6-v2` models pre-cached during build (`requirements-render.txt`, `render.yaml`), avoiding ~`450 MB` of PyTorch runtime overhead and Gemini free-tier embedding rate limits.
--   **Verified Parity & Memory**: Locally measured `0.991–0.995` embedding cosine agreement and `0.002–0.297` CrossEncoder logit difference versus PyTorch FP32, matching PyTorch baseline behavior across a 20-question `eval300` verification subset while keeping peak RSS at **`254.1 MB`** (down from **`702.3 MB`** with PyTorch).
-
-------------------------------------------------------------------------
-
-## Security & Reliability
-
-Implemented security and reliability measures across the application:
-
--   Content Security Policy without `unsafe-eval`.
--   Secure HTTP-only `SameSite=None` cross-origin session cookies in production (`Vercel` + `Render`).
--   HTTPS-conditional HSTS and cross-site `Origin` CSRF validation.
--   Request rate limiting.
--   Upload size restrictions (`25 MB` max file / `100 MB` max workspace) and magic-byte / zip-bomb inspection.
--   Unsupported upload extension rejection (`415`) and empty-workspace query guard (`400`).
--   Filename sanitization and path traversal protection.
--   EXIF metadata stripping from uploaded avatars.
--   User-isolated document storage (`owner_id` / SHA-256 profile store isolation).
--   Provider fallback (`GEMINI_API_KEY` → `GEMINI_API_KEY_2` → `GROQ_API_KEY`) and Neon cold-start retry handling.
-
-------------------------------------------------------------------------
-
-## Testing & Verification
-
-The project includes automated testing across backend, frontend, and
-end-to-end workflows.
-
-**Backend**
-
-``` bash
+```bash
+# Backend
 pytest tests/ -v --tb=short
-```
 
-**Frontend**
-
-``` bash
+# Frontend tests
 npm test --prefix frontend
+
+# Frontend production build
 npm run build --prefix frontend
-```
 
-**Cloud Production Deployment (`Vercel` + `Render Free Tier`)**
-
--   **Frontend (Vercel)**: Set Root Directory to `frontend` and configure `VITE_API_URL=https://<your-render-service>.onrender.com`. SPA routing is handled via `frontend/vercel.json`.
--   **Backend (Render Blueprint `render.yaml`)**: Deploys natively on Python 3.11 using `requirements-render.txt` (`RAG_VECTOR_STORE=pgvector`, `EMBED_PROVIDER=onnx`, `RERANK_MODE=onnx`, `WARMUP_RAG=0`). Set `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `FRONTEND_ORIGIN`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `GEMINI_API_KEY`, and `GROQ_API_KEY` in the Render dashboard.
-
-**End-to-End**
-
-``` bash
+# End-to-end tests
 npx playwright test
-```
 
-**Provider Failover**
-
-``` bash
+# Provider failover
 python -m unittest tests/test_provider_failover.py
-```
 
-**Retrieval Evaluation**
-
-``` bash
+# Retrieval evaluation
 python evaluation/evaluate_retrieval_metrics.py
 ```
 
-Additional evaluation scripts cover same-generator comparisons, held-out
-queries, near-miss queries, confidence-gate calibration, and benchmark
-comparisons.
+---
 
-------------------------------------------------------------------------
-
-## Getting Started
+## Run locally
 
 ### Prerequisites
 
--   Python
--   Node.js and npm
--   Configured database and storage services
--   Configured LLM provider credentials
+- Python 3.11
+- Node.js and npm
+- Configured database and storage services
+- Configured LLM provider credentials
 
-### Run the Application
+### Windows launcher
 
-For the Windows launcher:
-
-``` bash
+```bash
 start.bat
 ```
 
-Available launcher options:
+The launcher provides the following options:
 
-  Option   Description
-  -------- -------------------------------
-  1        Production + Vite Application
-  2        Development Mode
-  3        Automated Tests
-  4        System Health Diagnostic
-  5        Database Migrations
-  6        Interactive RAG CLI
-  7        Rebuild Frontend
-  0        Playwright E2E Tests
+| Option | Action |
+|---:|---|
+| 1 | Production + Vite application |
+| 2 | Development mode |
+| 3 | Automated tests |
+| 4 | System health diagnostic |
+| 5 | Database migrations |
+| 6 | Interactive RAG CLI |
+| 7 | Rebuild frontend |
+| 0 | Playwright end-to-end tests |
 
-Alternative development commands:
+### Alternative commands
 
-**Backend**
-
-``` bash
+```bash
+# Backend
 python server.py
-```
 
-**Frontend**
-
-``` bash
+# Frontend
 npm run dev --prefix frontend
 ```
 
-> Configure the required environment variables and external services
-> before starting the application. Refer to the repository's
-> configuration files for the exact setup.
+Configure the required environment variables and external services before starting the application. Refer to `render.yaml`, `.env.example`, and the repository configuration for the exact values.
 
-------------------------------------------------------------------------
+### Deployment notes
 
-## Engineering Learnings
+The production deployment uses Vercel for the frontend, Render for the FastAPI backend, and Neon for database, authentication, and object storage services.
 
-Building DocSage involved working through several practical AI
-engineering challenges:
+For a manual deployment:
 
-1.  Understanding the limitations of fixed-size chunking in structured
-    documents.
-2.  Combining lexical and semantic retrieval.
-3.  Evaluating retrieval separately from generation.
-4.  Balancing hallucination prevention against answer coverage.
-5.  Designing confidence-based abstention mechanisms.
-6.  Handling cross-document semantic contamination.
-7.  Building reliable LLM provider fallback mechanisms.
-8.  Developing automated evaluation and regression-testing workflows.
-9.  Integrating an AI pipeline into a full-stack authenticated
-    application.
+- **Vercel:** Set the root directory to `frontend` and configure `VITE_API_URL` with the deployed Render backend URL. SPA routing is configured in `frontend/vercel.json`.
+- **Render:** Use the repository's `render.yaml` blueprint and `requirements-render.txt`. The deployment runs database migrations before starting Uvicorn.
+- **Environment variables:** Configure database URLs, session and auth settings, frontend origin, LLM credentials, and storage / SMTP credentials in the hosting environment. Never commit secrets.
 
-------------------------------------------------------------------------
+**Free-tier behavior:** Render free instances can spin down when idle. The first request after a restart may take approximately 25–35 seconds due to cold wake-up and initial ONNX model loading.
 
-## Future Improvements
+---
 
-Based on the observed evaluation failures, the next priorities are:
+## Engineering learnings
 
--   Query rewriting and synonym expansion.
--   Improved document-scoped retrieval.
--   Better held-out answerable-query coverage.
--   Stronger defenses against vocabulary-dense near-miss queries.
--   Improved logging and distributed tracing.
--   Production metrics and operational monitoring.
+Building DocSage involved solving practical problems across retrieval, evaluation, deployment, and full-stack integration:
 
-------------------------------------------------------------------------
+1. Preserving semantic relationships in hierarchical documents instead of relying only on fixed-size chunking.
+2. Combining lexical and dense retrieval without treating either as sufficient on its own.
+3. Evaluating retrieval separately from generation.
+4. Balancing hallucination mitigation against answer coverage.
+5. Calibrating confidence-based abstention thresholds.
+6. Identifying cross-document evidence contamination.
+7. Building resilient LLM provider fallback and retry behavior.
+8. Optimizing inference for a constrained production memory budget.
+9. Turning an AI pipeline into an authenticated, persistent full-stack application.
 
-## Project Summary
+## Roadmap
 
-DocSage demonstrates an end-to-end approach to AI engineering, combining
-information retrieval, RAG architecture, LLM integration, hallucination
-mitigation, automated evaluation, and full-stack application
-development.
+Based on observed evaluation failures, the next engineering priorities are:
 
-The primary focus is not simply generating answers from documents, but
-engineering a system that can retrieve relevant evidence, evaluate its
-confidence, verify generated claims, and recognize when sufficient
-evidence is unavailable.
+- Query rewriting and synonym expansion.
+- Improved document-scoped retrieval.
+- Better held-out answerable-query coverage.
+- Stronger defenses against vocabulary-dense near-miss queries.
+- Improved logging and distributed tracing.
+- Production metrics and operational monitoring.
 
-**Key areas:** Retrieval-Augmented Generation · Information Retrieval ·
-NLP · LLM Engineering · AI Evaluation · Python Backend Engineering ·
-Full-Stack Development
+---
+
+## Why this project matters
+
+DocSage is an exploration of a central challenge in applied AI engineering: **a useful RAG system must do more than retrieve text and call an LLM.**
+
+It needs to preserve document context, rank evidence, recognize uncertainty, constrain generation, verify claims, and operate reliably under real deployment constraints.
+
+The project brings together information retrieval, NLP, LLM integration, evaluation methodology, backend engineering, frontend development, and production optimization in one working application.
+
+<div align="center">
+
+**Structure-aware retrieval · Grounded generation · Measurable evaluation · Production-minded AI engineering**
+
+[**Explore the live application →**](https://docsage-ai.vercel.app)
+
+</div>
