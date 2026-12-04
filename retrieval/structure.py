@@ -18,7 +18,74 @@ import sys
 from collections import Counter
 
 from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+
+class RecursiveTextSplitter:
+    """Dependency-free recursive character splitter (avoids langchain_text_splitters importing torch)."""
+
+    def __init__(self, chunk_size: int = 800, chunk_overlap: int = 150, separators=None):
+        self.chunk_size = max(1, int(chunk_size))
+        self.chunk_overlap = max(0, min(int(chunk_overlap), self.chunk_size - 1))
+        self.separators = list(separators or ["\n\n", "\n", ". ", " ", ""])
+
+    def _split_recursive(self, text: str, seps: list[str]) -> list[str]:
+        if len(text) <= self.chunk_size:
+            return [text] if text else []
+        sep = seps[-1] if seps else ""
+        next_seps = seps[1:] if len(seps) > 1 else []
+        for idx, candidate in enumerate(seps):
+            if candidate == "" or candidate in text:
+                sep = candidate
+                next_seps = seps[idx + 1:]
+                break
+        if sep == "":
+            step = max(1, self.chunk_size - self.chunk_overlap)
+            return [text[i:i + self.chunk_size] for i in range(0, len(text), step)]
+
+        parts = [p for p in text.split(sep) if p]
+        final, good = [], []
+        for part in parts:
+            if len(part) <= self.chunk_size:
+                good.append(part)
+            else:
+                if good:
+                    final.extend(self._merge_parts(good, sep))
+                    good = []
+                final.extend(self._split_recursive(part, next_seps))
+        if good:
+            final.extend(self._merge_parts(good, sep))
+        return final
+
+    def _merge_parts(self, parts: list[str], sep: str) -> list[str]:
+        docs, current, total = [], [], 0
+        sep_len = len(sep)
+        for p in parts:
+            p_len = len(p)
+            added = p_len + (sep_len if current else 0)
+            if total + added > self.chunk_size and current:
+                chunk = sep.join(current).strip()
+                if chunk:
+                    docs.append(chunk)
+                while current and (total > self.chunk_overlap or total + p_len + sep_len > self.chunk_size):
+                    removed = current.pop(0)
+                    total -= len(removed) + (sep_len if current else 0)
+            current.append(p)
+            total += len(p) + (sep_len if len(current) > 1 else 0)
+        if current:
+            chunk = sep.join(current).strip()
+            if chunk:
+                docs.append(chunk)
+        return docs
+
+    def split_text(self, text: str) -> list[str]:
+        return self._split_recursive(text or "", self.separators)
+
+    def split_documents(self, documents) -> list[Document]:
+        out = []
+        for d in documents:
+            for chunk in self.split_text(getattr(d, "page_content", "") or ""):
+                out.append(Document(page_content=chunk, metadata=dict(getattr(d, "metadata", {}) or {})))
+        return out
 
 # ------------------------------------------------------------------ patterns
 _NUM = r"(?:[ivxlcdm]+|\d{1,2})"
@@ -259,7 +326,7 @@ def structure_split(documents, chunk_size=1000, chunk_overlap=150):
             order.append(src)
         by_source[src].append(d)
 
-    splitter = RecursiveCharacterTextSplitter(
+    splitter = RecursiveTextSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
         # no "," separator: it cut bullet lists and enumerations apart

@@ -218,24 +218,31 @@ def test_gemini_embeddings_failover_and_normalization(monkeypatch):
     assert len(calls) == 2
 
 
-def test_doc_loader_and_cloud_rag_modules_do_not_eagerly_import_torch():
+def test_doc_loader_and_cloud_rag_modules_work_without_importing_torch():
     import subprocess
+    import textwrap
 
+    script = textwrap.dedent("""
+        import os, sys, tempfile
+        os.environ['APP_ENV'] = 'production'
+        os.environ['RAG_VECTOR_STORE'] = 'pgvector'
+        os.environ['RERANK_MODE'] = 'lite'
+        import server, doc_loader, retrieval.embeddings, retrieval.pgvector_store, retrieval.reranker, retrieval.structure
+        retrieval.reranker.Reranker(mode='lite')
+        with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as tf:
+            tf.write('Hello Render Free Tier')
+            p = tf.name
+        try:
+            docs = doc_loader.load_document(p)
+            chunks = retrieval.structure.structure_split(docs, chunk_size=800, chunk_overlap=150)
+            assert len(chunks) == 1
+        finally:
+            os.unlink(p)
+        bad = [m for m in ('torch', 'sentence_transformers', 'langchain_huggingface', 'chromadb', 'langchain_chroma', 'langchain_text_splitters', 'langchain_community', 'ragas') if m in sys.modules]
+        assert not bad, f'Unexpected heavy imports: {bad}'
+    """)
     proc = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            (
-                "import os, sys; "
-                "os.environ['APP_ENV'] = 'production'; "
-                "os.environ['RAG_VECTOR_STORE'] = 'pgvector'; "
-                "os.environ['RERANK_MODE'] = 'lite'; "
-                "import server, doc_loader, retrieval.embeddings, retrieval.pgvector_store, retrieval.reranker; "
-                "retrieval.reranker.Reranker(mode='lite'); "
-                "bad = [m for m in ('torch', 'sentence_transformers', 'langchain_huggingface', 'chromadb', 'langchain_chroma', 'ragas') if m in sys.modules]; "
-                "assert not bad, f'Unexpected heavy imports: {bad}'"
-            ),
-        ],
+        [sys.executable, "-c", script],
         capture_output=True,
         text=True,
         check=False,

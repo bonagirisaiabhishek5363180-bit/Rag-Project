@@ -318,9 +318,8 @@ async def upload_document(
     # 3. Parse and chunk the document
     try:
         from doc_loader import load_document
-        from langchain_text_splitters import RecursiveCharacterTextSplitter
         from retrieval.embeddings import EmbeddingServiceError
-        from retrieval.structure import structure_split
+        from retrieval.structure import RecursiveTextSplitter, structure_split
         from retrieval.vector_search import use_profile_store
         from retrieval.structure_retrieval import get_index
         from retrieval.bm25_search import refresh_bm25
@@ -346,7 +345,7 @@ async def upload_document(
         if structure_aware:
             chunks = structure_split(parsed_docs, chunk_size=800, chunk_overlap=150)
         else:
-            splitter = RecursiveCharacterTextSplitter(
+            splitter = RecursiveTextSplitter(
                 chunk_size=800, chunk_overlap=150, separators=["\n\n", "\n", ",", ".", " ", ""]
             )
             chunks = splitter.split_documents(parsed_docs)

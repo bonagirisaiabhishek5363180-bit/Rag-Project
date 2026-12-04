@@ -6,7 +6,6 @@ python-multipart
 
 langchain-core==1.6.1
 langchain-community==0.4.1
-langchain-text-splitters
 rank-bm25
 numpy
 
