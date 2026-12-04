@@ -4,11 +4,21 @@ import { neonAuth } from '../api/neonAuth';
 
 const AuthContext = createContext(null);
 
+async function getNeonSessionSafe() {
+  if (typeof neonAuth?.getSession !== 'function') return null;
+  return await neonAuth.getSession();
+}
+
+async function signOutNeonSafe() {
+  if (typeof neonAuth?.signOut !== 'function') return;
+  await neonAuth.signOut();
+}
+
 async function addProviderAvatar(user) {
   if (!user || user.profile?.avatar_url) return user;
 
   try {
-    const session = await neonAuth.getSession?.();
+    const session = await getNeonSessionSafe();
     const image = session?.data?.user?.image;
     if (typeof image !== 'string') return user;
 
@@ -36,13 +46,22 @@ function normalizeNeonError(err, fallbackMessage) {
     rawCode === 'EMAIL_NOT_VERIFIED' ||
     rawCode === 'email_not_confirmed' ||
     (status === 403 && /verif|confirm/i.test(msg));
+  const isNetworkError =
+    err?.name === 'TypeError' ||
+    /failed to fetch|load failed|networkerror/i.test(String(msg));
 
-  const normalized = new Error(
-    isUnverified
-      ? 'Verify your email address before logging in. Request a new verification code if needed.'
-      : msg
-  );
-  normalized.code = isUnverified ? 'EMAIL_NOT_VERIFIED' : rawCode || 'AUTH_ERROR';
+  const friendlyMsg = isUnverified
+    ? 'Verify your email address before logging in. Request a new verification code if needed.'
+    : isNetworkError
+      ? 'Unable to reach the authentication server — if Render was waking up from sleep, wait 30 seconds and try again.'
+      : msg;
+
+  const normalized = new Error(friendlyMsg);
+  normalized.code = isUnverified
+    ? 'EMAIL_NOT_VERIFIED'
+    : isNetworkError
+      ? 'NETWORK_ERROR'
+      : rawCode || 'AUTH_ERROR';
   normalized.status = status;
   return normalized;
 }
@@ -61,7 +80,7 @@ export function AuthProvider({ children }) {
       null;
 
     if (!nu) {
-      const neonSession = await neonAuth.getSession?.();
+      const neonSession = await getNeonSessionSafe();
       nu = neonSession?.data?.user || null;
       neonToken =
         neonSession?.data?.session?.token ||
@@ -104,7 +123,7 @@ export function AuthProvider({ children }) {
     } catch (err) {
       // If local session is not found, check if Neon Auth has an active session
       try {
-        const neonSession = await neonAuth.getSession?.();
+        const neonSession = await getNeonSessionSafe();
         if (neonSession?.data?.user) {
           await syncNeonSession(neonSession.data);
           return;
@@ -269,8 +288,9 @@ export function AuthProvider({ children }) {
         callbackURL,
       });
     } catch (err) {
-      setAuthError(err.message || 'Failed to initiate Google sign-in.');
-      throw err;
+      const normalized = normalizeNeonError(err, 'Failed to initiate Google sign-in.');
+      setAuthError(normalized.message);
+      throw normalized;
     } finally {
       setLoading(false);
     }
@@ -283,7 +303,7 @@ export function AuthProvider({ children }) {
       console.warn('Logout network error:', err);
     }
     try {
-      await neonAuth.signOut?.();
+      await signOutNeonSafe();
     } catch (err) {
       console.warn('Neon signOut notice:', err);
     } finally {
