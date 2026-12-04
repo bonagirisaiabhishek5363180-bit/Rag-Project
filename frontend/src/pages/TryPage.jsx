@@ -352,7 +352,15 @@ export default function TryPage() {
         },
       ]);
     } catch (err) {
-      setUploadError(err.message || 'Failed to upload document.');
+      const msg = err?.message || 'Failed to upload document.';
+      const isNetworkErr =
+        err?.name === 'TypeError' ||
+        /failed to fetch|load failed|networkerror/i.test(msg);
+      setUploadError(
+        isNetworkErr
+          ? 'Unable to reach the DocSage backend service. If the server is waking up from sleep or restarting under memory limits, wait 30 seconds and try uploading again.'
+          : msg
+      );
     } finally {
       setUploading(false);
       if (fileInputRef.current) {

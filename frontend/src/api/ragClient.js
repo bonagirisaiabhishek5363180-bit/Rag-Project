@@ -13,7 +13,12 @@ export async function askQuestion(query, signal, history = []) {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.detail || errorData.error || `Error ${response.status}: Failed to get answer`);
+    const message =
+      (typeof errorData?.error?.message === 'string' && errorData.error.message) ||
+      (typeof errorData?.detail === 'string' && errorData.detail) ||
+      (typeof errorData?.error === 'string' && errorData.error) ||
+      `Error ${response.status}: Failed to get answer`;
+    throw new Error(message);
   }
 
   return await response.json();

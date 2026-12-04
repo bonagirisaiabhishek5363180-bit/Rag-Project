@@ -225,3 +225,42 @@ def test_deleting_same_named_document_only_changes_its_owners_store(tmp_path, mo
     assert deleted_keys == [
         f"documents/{vector_search.profile_storage_key(user_a.id)}/report.pdf"
     ]
+
+
+def test_documents_and_empty_query_do_not_load_models_when_store_is_empty(tmp_path, monkeypatch):
+    monkeypatch.setenv("CHROMA_DIR", str(tmp_path / "chroma"))
+    monkeypatch.setattr(
+        server,
+        "profile_sources_dir",
+        lambda user_id: tmp_path / "sources" / vector_search.profile_storage_key(user_id),
+    )
+    monkeypatch.setattr(
+        vector_search,
+        "_embedding_function",
+        lambda: (_ for _ in ()).throw(AssertionError("Embeddings model must not load on empty store!")),
+    )
+    monkeypatch.setitem(
+        server.app.dependency_overrides,
+        server.get_current_user,
+        lambda: SimpleNamespace(id="empty-user"),
+    )
+    client = TestClient(server.app)
+
+    docs_res = client.get("/api/documents")
+    assert docs_res.status_code == 200
+    assert docs_res.json() == {"documents": [], "total_chunks": 0}
+
+    query_res = client.post("/api/query", json={"query": "summarize"})
+    assert query_res.status_code == 400
+    assert "upload" in query_res.json()["error"]["message"].lower()
+
+
+def test_rerank_empty_docs_skips_loading_cross_encoder(monkeypatch):
+    import rag_pipe_line as rp
+
+    monkeypatch.setattr(
+        rp,
+        "get_reranker_instance",
+        lambda: (_ for _ in ()).throw(AssertionError("CrossEncoder must not load for empty candidate list!")),
+    )
+    assert rp.rerank_documents_with_raw("anything", []) == []

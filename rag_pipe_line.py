@@ -125,6 +125,8 @@ def rerank_documents_scored(query: str, docs, top_k=None):
 
 def rerank_documents_with_raw(query: str, docs):
     """[(doc, ranking_score, raw_score)] best-first by ranking score."""
+    if not docs:
+        return []
     reranker = get_reranker_instance()
     if hasattr(reranker, "rerank_scored_with_raw"):
         return reranker.rerank_scored_with_raw(query, docs)

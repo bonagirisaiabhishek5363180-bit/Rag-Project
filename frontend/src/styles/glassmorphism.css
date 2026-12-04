@@ -1174,6 +1174,155 @@ body.page-home .sw-copy__cta .sw-btn--ghost {
   }
 }
 
+/* 10a. Desktop Proportional Scale (keeps 100% Chrome zoom balanced on laptop screens) */
+@media (min-width: 861px) {
+  html {
+    font-size: 13px;
+  }
+
+  .custom-navbar {
+    padding: 10px clamp(18px, 3vw, 40px);
+  }
+
+  .logo {
+    gap: 9px;
+    margin-right: 22px;
+    font-size: 1.15rem;
+    min-height: 36px;
+  }
+
+  .logo img,
+  .footer-logo img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .nav-links {
+    gap: clamp(12px, 1.45vw, 24px);
+  }
+
+  .nav-links a {
+    font-size: 0.94rem;
+    padding: 4px 0;
+  }
+
+  .nav-right,
+  .nav-user-group,
+  .nav-auth-actions {
+    gap: 8px;
+  }
+
+  .nav-profile-link {
+    min-height: 32px;
+    gap: 6px;
+    padding: 2px 7px 2px 4px;
+  }
+
+  .profile-avatar--navbar {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+
+  .nav-user-name {
+    font-size: 12.5px;
+    max-width: 140px;
+  }
+
+  .btn-primary {
+    padding: 7px 15px;
+    font-size: 0.92rem;
+  }
+
+  .btn-nav-logout,
+  .nav-login-link,
+  .nav-signup-btn {
+    padding: 5px 12px;
+    min-height: 32px;
+    font-size: 12.5px;
+  }
+
+  .bottom-footer {
+    padding: 9px clamp(18px, 3vw, 40px) 11px;
+  }
+
+  .footer-left {
+    font-size: 0.72rem;
+    max-width: 140px;
+  }
+
+  .footer-steps {
+    gap: 14px;
+  }
+
+  .f-step {
+    min-width: 96px;
+    max-width: 138px;
+    padding: 2px 8px 2px 10px;
+  }
+
+  .f-step .step-num {
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+  }
+
+  .f-step h4 {
+    font-size: 0.85rem;
+    margin: 0 0 2px 0;
+  }
+
+  .f-step p {
+    font-size: 0.76rem;
+  }
+
+  .sw-copy {
+    left: clamp(22px, 4vw, 52px);
+    width: min(37vw, 400px);
+  }
+
+  .sw-copy__title {
+    font-size: clamp(2rem, 3.25vw, 3rem);
+  }
+
+  .sw-copy__body {
+    font-size: clamp(0.95rem, 1.06vw, 1.08rem);
+    margin-top: 14px;
+  }
+
+  .sw-copy__cta {
+    margin-top: 20px;
+  }
+
+  .sw-copy__cta .sw-btn {
+    font-size: 0.92rem;
+    padding: 9px 18px !important;
+  }
+
+  .sw-route {
+    right: 20px !important;
+    gap: 16px;
+  }
+
+  .sw-route__label {
+    font-size: 0.78rem !important;
+    padding: 3px 9px !important;
+  }
+
+  .try-layout {
+    padding-top: 76px;
+  }
+
+  .try-container {
+    height: calc(100vh - 140px);
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .product-page {
+    padding-top: 84px;
+  }
+}
+
 /* 11. Respect Reduced Motion Everywhere */
 @media (prefers-reduced-motion: reduce) {
   .glass-orb {

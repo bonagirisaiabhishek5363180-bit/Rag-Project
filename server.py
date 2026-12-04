@@ -92,6 +92,9 @@ def get_rag_runner():
         raise
 
 
+_DEFAULT_GET_RAG_RUNNER = get_rag_runner
+
+
 def _warmup_rag():
     try:
         get_rag_runner()
@@ -146,12 +149,20 @@ def handle_query(
         raise HTTPException(status_code=429, detail=f"Rate limit exceeded: {rle}")
 
     try:
-        from retrieval.vector_search import use_profile_store
+        from retrieval.vector_search import count_profile_chunks, use_profile_store
+
+        if get_rag_runner is _DEFAULT_GET_RAG_RUNNER and count_profile_chunks(current_user.id) == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="No indexed documents found in your workspace. Please upload at least one document first.",
+            )
 
         with use_profile_store(current_user.id):
             rag = get_rag_runner()
             history = [t.model_dump() for t in req.history] if req.history else None
             return rag(req.query.strip(), sources=req.sources or None, history=history)
+    except HTTPException:
+        raise
     except ValueError as e:
         # e.g. "No indexed source matches ..." -> client error, safe message
         raise HTTPException(status_code=400, detail=str(e)[:300])
@@ -189,7 +200,17 @@ MAX_USER_STORAGE_BYTES = 100 * 1024 * 1024  # 100 MB per workspace
 
 @app.get("/api/documents", tags=["RAG Documents"])
 def list_documents(current_user: User = Depends(get_current_user)):
-    from retrieval.vector_search import use_profile_store
+    from retrieval.vector_search import count_profile_chunks, is_pgvector_mode
+
+    if is_pgvector_mode():
+        from retrieval.pgvector_store import list_pg_documents
+
+        docs = list_pg_documents(current_user.id)
+        total_chunks = count_profile_chunks(current_user.id)
+        return {
+            "documents": docs,
+            "total_chunks": total_chunks,
+        }
 
     sources_dir = profile_sources_dir(current_user.id)
     docs = []
@@ -204,8 +225,7 @@ def list_documents(current_user: User = Depends(get_current_user)):
                     "description": f"Repository source file ({size_kb} KB)",
                     "meta": f"{size_kb} KB",
                 })
-    with use_profile_store(current_user.id) as vector_db:
-        total_chunks = vector_db._collection.count()
+    total_chunks = count_profile_chunks(current_user.id)
 
     return {
         "documents": docs,
@@ -259,9 +279,10 @@ async def upload_document(
     from backend.services.storage_service import validate_document_upload
     validate_document_upload(safe_name, content)
 
-    # 1. Save locally to sources directory with path containment and workspace quota checks
-    from retrieval.vector_search import profile_storage_key
+    # 1. Save temporarily (or persistently in local Chroma mode) with path containment and quota checks
+    from retrieval.vector_search import is_pgvector_mode, profile_storage_key
 
+    use_pg = is_pgvector_mode()
     owner_key = profile_storage_key(current_user.id)
     sources_dir = profile_sources_dir(current_user.id)
     sources_dir.mkdir(parents=True, exist_ok=True)
@@ -269,10 +290,15 @@ async def upload_document(
     if not dest_path.is_relative_to(sources_dir.resolve()):
         raise HTTPException(status_code=400, detail="Access denied: path traversal detected.")
 
-    existing_bytes = sum(
-        f.stat().st_size for f in sources_dir.iterdir()
-        if f.is_file() and f.name != safe_name
-    )
+    if use_pg:
+        from retrieval.pgvector_store import get_pg_workspace_bytes
+
+        existing_bytes = get_pg_workspace_bytes(current_user.id)
+    else:
+        existing_bytes = sum(
+            f.stat().st_size for f in sources_dir.iterdir()
+            if f.is_file() and f.name != safe_name
+        )
     if existing_bytes + len(content) > MAX_USER_STORAGE_BYTES:
         raise HTTPException(
             status_code=413,
@@ -282,9 +308,9 @@ async def upload_document(
     dest_path.write_bytes(content)
 
     # 2. Upload to Neon Object Storage bucket using sanitized safe_name
+    content_type = file.content_type or ALLOWED_EXTENSIONS.get(ext) or "application/octet-stream"
     try:
         from backend.services.storage_service import upload_object
-        content_type = file.content_type or ALLOWED_EXTENSIONS.get(ext) or "application/octet-stream"
         upload_object(f"documents/{owner_key}/{safe_name}", content, content_type)
     except Exception as e:
         print(f"[Upload] Storage upload notice: {e}")
@@ -293,6 +319,7 @@ async def upload_document(
     try:
         from doc_loader import load_document
         from langchain_text_splitters import RecursiveCharacterTextSplitter
+        from retrieval.embeddings import EmbeddingServiceError
         from retrieval.structure import structure_split
         from retrieval.vector_search import use_profile_store
         from retrieval.structure_retrieval import get_index
@@ -309,6 +336,12 @@ async def upload_document(
             dest_path.unlink(missing_ok=True)
             raise HTTPException(status_code=422, detail="Could not extract any readable content from document.")
 
+        if use_pg:
+            for parsed_doc in parsed_docs:
+                meta = dict(getattr(parsed_doc, "metadata", {}) or {})
+                meta["source"] = safe_name
+                parsed_doc.metadata = meta
+
         structure_aware = os.getenv("STRUCTURE_AWARE", "1") == "1"
         if structure_aware:
             chunks = structure_split(parsed_docs, chunk_size=800, chunk_overlap=150)
@@ -320,10 +353,25 @@ async def upload_document(
 
         with use_profile_store(current_user.id) as vector_db:
             if chunks:
-                vector_db.add_documents(chunks)
+                if use_pg:
+                    from backend.services.storage_service import get_s3_client
+
+                    storage_key = f"documents/{owner_key}/{safe_name}" if get_s3_client() is not None else None
+                    vector_db.add_documents(
+                        chunks,
+                        filename=safe_name,
+                        content_type=content_type,
+                        storage_key=storage_key,
+                        file_size_bytes=len(content),
+                    )
+                else:
+                    vector_db.add_documents(chunks)
                 get_index(refresh=True)
                 refresh_bm25()
             total_count = vector_db._collection.count()
+
+        if use_pg:
+            dest_path.unlink(missing_ok=True)
 
         return {
             "success": True,
@@ -336,6 +384,13 @@ async def upload_document(
         }
     except HTTPException:
         raise
+    except EmbeddingServiceError:
+        dest_path.unlink(missing_ok=True)
+        logger.exception("Embedding generation failed for %s", safe_name)
+        raise HTTPException(
+            status_code=503,
+            detail="The document indexing service is temporarily unavailable. Check your GEMINI_API_KEY or try again shortly.",
+        )
     except Exception:
         dest_path.unlink(missing_ok=True)
         logger.exception("Indexing failed for %s", safe_name)
@@ -380,27 +435,37 @@ def delete_document(
     deleted_chunks = 0
     total_chunks = 0
     try:
-        from retrieval.vector_search import use_profile_store
+        from retrieval.vector_search import is_pgvector_mode, use_profile_store
         from retrieval.structure_retrieval import get_index
         from retrieval.bm25_search import refresh_bm25
 
+        use_pg = is_pgvector_mode()
         with use_profile_store(current_user.id) as vector_db:
-            all_data = vector_db._collection.get(include=["metadatas"])
-            ids_to_delete = []
-            if all_data and "ids" in all_data and "metadatas" in all_data:
-                for doc_id, meta in zip(all_data["ids"], all_data["metadatas"]):
-                    if not meta:
-                        continue
-                    source = str(meta.get("source", ""))
-                    if os.path.basename(source.replace("\\", "/")) == safe_filename:
-                        ids_to_delete.append(doc_id)
+            if use_pg:
+                from retrieval.pgvector_store import delete_pg_document
 
-            if ids_to_delete:
-                vector_db._collection.delete(ids=ids_to_delete)
-                deleted_chunks = len(ids_to_delete)
-                get_index(refresh=True)
-                refresh_bm25()
-            total_chunks = vector_db._collection.count()
+                deleted_chunks = delete_pg_document(current_user.id, safe_filename)
+                if deleted_chunks:
+                    get_index(refresh=True)
+                    refresh_bm25()
+                total_chunks = vector_db._collection.count()
+            else:
+                all_data = vector_db._collection.get(include=["metadatas"])
+                ids_to_delete = []
+                if all_data and "ids" in all_data and "metadatas" in all_data:
+                    for doc_id, meta in zip(all_data["ids"], all_data["metadatas"]):
+                        if not meta:
+                            continue
+                        source = str(meta.get("source", ""))
+                        if os.path.basename(source.replace("\\", "/")) == safe_filename:
+                            ids_to_delete.append(doc_id)
+
+                if ids_to_delete:
+                    vector_db._collection.delete(ids=ids_to_delete)
+                    deleted_chunks = len(ids_to_delete)
+                    get_index(refresh=True)
+                    refresh_bm25()
+                total_chunks = vector_db._collection.count()
     except Exception as e:
         logger.exception("Vector store deletion failed for %s", safe_filename)
         raise HTTPException(status_code=500, detail="Failed to delete the document from your vector store.")

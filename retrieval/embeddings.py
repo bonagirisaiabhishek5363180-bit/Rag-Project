@@ -1,0 +1,170 @@
+"""Lightweight cloud embeddings via the Gemini Embeddings API (zero PyTorch)."""
+from __future__ import annotations
+
+from collections import OrderedDict
+import math
+import os
+import threading
+import time
+from typing import List, Optional
+
+from dotenv import load_dotenv
+
+load_dotenv(override=False)
+
+EMBED_DIM = 384
+DEFAULT_GEMINI_EMBED_MODEL = "gemini-embedding-001"
+_MAX_BATCH = 64
+_QUERY_CACHE_SIZE = 128
+
+
+class EmbeddingServiceError(RuntimeError):
+    """Raised when document or query embeddings cannot be generated."""
+
+
+def _normalize_vector(values) -> List[float]:
+    vec = [float(x) for x in values]
+    norm = math.sqrt(sum(x * x for x in vec))
+    if norm > 0.0:
+        return [x / norm for x in vec]
+    return vec
+
+
+def _is_retryable_embed_error(exc: Exception) -> bool:
+    status = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    if status in (408, 429, 500, 502, 503, 504):
+        return True
+    text = str(exc).lower()
+    return any(tok in text for tok in ("429", "503", "rate limit", "quota", "timeout", "timed out", "unavailable"))
+
+
+class GeminiEmbeddings:
+    """Drop-in LangChain-compatible embeddings adapter backed by Google Gemini."""
+
+    def __init__(self, model_name: Optional[str] = None, dimensions: int = EMBED_DIM):
+        self.model_name = (
+            model_name
+            or os.getenv("GEMINI_EMBED_MODEL", DEFAULT_GEMINI_EMBED_MODEL).strip()
+            or DEFAULT_GEMINI_EMBED_MODEL
+        )
+        self.dimensions = int(dimensions)
+        self._cache: OrderedDict[tuple[str, str], List[float]] = OrderedDict()
+        self._lock = threading.RLock()
+
+    def _api_keys(self) -> List[str]:
+        keys = []
+        for name in ("GEMINI_API_KEY", "GEMINI_API_KEY_2"):
+            val = (os.getenv(name) or "").strip()
+            if val and val not in keys:
+                keys.append(val)
+        return keys
+
+    def _timeout_ms(self) -> int:
+        try:
+            sec = float((os.getenv("GEN_TIMEOUT_S") or "30").strip())
+        except ValueError:
+            sec = 30.0
+        return max(1000, int(sec * 1000))
+
+    def _embed_batch(self, texts: List[str], task_type: str) -> List[List[float]]:
+        if not texts:
+            return []
+        keys = self._api_keys()
+        if not keys:
+            raise EmbeddingServiceError("GEMINI_API_KEY is required for cloud embeddings.")
+
+        from google import genai
+        from google.genai import types
+
+        config = types.EmbedContentConfig(
+            output_dimensionality=self.dimensions,
+            task_type=task_type,
+        )
+        timeout_ms = self._timeout_ms()
+        last_error: Optional[Exception] = None
+
+        for key in keys:
+            try:
+                client = genai.Client(
+                    api_key=key,
+                    http_options=types.HttpOptions(timeout=timeout_ms),
+                )
+            except TypeError:
+                client = genai.Client(api_key=key)
+
+            for attempt in range(2):
+                try:
+                    response = client.models.embed_content(
+                        model=self.model_name,
+                        contents=texts,
+                        config=config,
+                    )
+                    vectors = getattr(response, "embeddings", None) or []
+                    if len(vectors) != len(texts):
+                        raise EmbeddingServiceError("Gemini returned an unexpected number of embeddings.")
+                    return [_normalize_vector(item.values) for item in vectors]
+                except Exception as exc:
+                    last_error = exc
+                    if attempt == 0 and _is_retryable_embed_error(exc):
+                        time.sleep(0.8)
+                        continue
+                    break
+
+        raise EmbeddingServiceError(
+            f"All Gemini embedding attempts failed ({type(last_error).__name__ if last_error else 'unknown'})."
+        )
+
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+        if not texts:
+            return []
+
+        results: List[Optional[List[float]]] = [None] * len(texts)
+        non_empty_idx: List[int] = []
+        non_empty_texts: List[str] = []
+
+        for idx, raw in enumerate(texts):
+            text = (raw or "").strip()
+            if not text:
+                results[idx] = [0.0] * self.dimensions
+            else:
+                non_empty_idx.append(idx)
+                non_empty_texts.append(text[:8000])
+
+        for start in range(0, len(non_empty_texts), _MAX_BATCH):
+            batch_texts = non_empty_texts[start:start + _MAX_BATCH]
+            batch_vecs = self._embed_batch(batch_texts, task_type="RETRIEVAL_DOCUMENT")
+            for offset, vec in enumerate(batch_vecs):
+                results[non_empty_idx[start + offset]] = vec
+
+        return [v if v is not None else [0.0] * self.dimensions for v in results]
+
+    def embed_query(self, text: str) -> List[float]:
+        cleaned = (text or "").strip()[:8000]
+        if not cleaned:
+            return [0.0] * self.dimensions
+
+        cache_key = (self.model_name, cleaned)
+        with self._lock:
+            cached = self._cache.get(cache_key)
+            if cached is not None:
+                self._cache.move_to_end(cache_key)
+                return list(cached)
+
+        vec = self._embed_batch([cleaned], task_type="RETRIEVAL_QUERY")[0]
+        with self._lock:
+            self._cache[cache_key] = vec
+            if len(self._cache) > _QUERY_CACHE_SIZE:
+                self._cache.popitem(last=False)
+        return list(vec)
+
+
+_DEFAULT_EMBEDDINGS: Optional[GeminiEmbeddings] = None
+_EMBED_LOCK = threading.RLock()
+
+
+def get_cloud_embeddings() -> GeminiEmbeddings:
+    global _DEFAULT_EMBEDDINGS
+    with _EMBED_LOCK:
+        if _DEFAULT_EMBEDDINGS is None:
+            _DEFAULT_EMBEDDINGS = GeminiEmbeddings()
+        return _DEFAULT_EMBEDDINGS

@@ -59,8 +59,12 @@ def _rrf(rank_lists):
 def _embedder():
     emb = getattr(vs.vector_db, "embeddings", None) or getattr(vs.vector_db, "_embedding_function", None)
     if emb is None:
-        from langchain_huggingface import HuggingFaceEmbeddings
-        emb = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+        if vs.is_pgvector_mode():
+            from retrieval.embeddings import get_cloud_embeddings
+            emb = get_cloud_embeddings()
+        else:
+            from langchain_huggingface import HuggingFaceEmbeddings
+            emb = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
     return emb
 
 

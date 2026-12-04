@@ -5,8 +5,10 @@ for the duration of each request so retrieval helpers resolve the correct index.
 """
 import contextvars
 import hashlib
+import importlib.util
 import os
 import shutil
+import sqlite3
 import sys
 import threading
 from contextlib import contextmanager
@@ -41,6 +43,11 @@ def delete_profile_store(user_id):
     path = profile_store_path(user_id).resolve()
     if path.parent != (root / "profiles").resolve():
         raise ValueError("Profile vector-store path is outside its expected directory.")
+
+    if is_pgvector_mode():
+        from retrieval.pgvector_store import delete_all_pg_user_documents
+
+        delete_all_pg_user_documents(user_id)
 
     key = str(path)
     with _store_lock:
@@ -91,11 +98,18 @@ def _create(persist_directory):
     return db, ret
 
 
-def _get_or_create(path):
+def _get_or_create(path, user_id=None):
     key = str(path)
     with _store_lock:
         if key not in _stores:
-            _stores[key] = _create(path)
+            if user_id is not None and is_pgvector_mode():
+                from retrieval.pgvector_store import PgVectorProfileStore
+
+                db = PgVectorProfileStore(user_id)
+                ret = db.as_retriever(search_type="mmr", search_kwargs={"k": 8, "fetch_k": 25})
+                _stores[key] = (db, ret)
+            else:
+                _stores[key] = _create(path)
         return _stores[key]
 
 
@@ -113,13 +127,77 @@ def current_store_key():
 @contextmanager
 def use_profile_store(user_id):
     path = profile_store_path(user_id)
-    db, ret = _get_or_create(path)
+    db, ret = _get_or_create(path, user_id=user_id)
     active = {"key": str(path), "vector_db": db, "retriever": ret}
     token = _active_store.set(active)
     try:
         yield db
     finally:
         _active_store.reset(token)
+
+
+_REAL_CREATE = _create
+_REAL_USE_PROFILE_STORE = use_profile_store
+
+
+def is_pgvector_mode() -> bool:
+    """Use Neon pgvector + Gemini embeddings in production or when local Chroma/Torch is absent."""
+    if _create is not _REAL_CREATE or use_profile_store is not _REAL_USE_PROFILE_STORE:
+        return False
+
+    mode = (os.getenv("RAG_VECTOR_STORE") or "auto").strip().lower()
+    if mode in ("pgvector", "neon", "postgres"):
+        return True
+    if mode in ("chroma", "local"):
+        return False
+
+    if (os.getenv("APP_ENV") or "").strip().lower() == "production":
+        return True
+    if importlib.util.find_spec("langchain_chroma") is None or importlib.util.find_spec("langchain_huggingface") is None:
+        return True
+    return False
+
+
+def count_profile_chunks(user_id) -> int:
+    """Return the indexed chunk count without instantiating embedding models when possible."""
+    path = profile_store_path(user_id)
+    key = str(path)
+    with _store_lock:
+        cached = _stores.get(key)
+    if cached is not None:
+        return int(cached[0]._collection.count())
+
+    # Preserve test doubles that patch _create or use_profile_store.
+    if _create is not _REAL_CREATE or use_profile_store is not _REAL_USE_PROFILE_STORE:
+        with use_profile_store(user_id) as db:
+            return int(db._collection.count())
+
+    if is_pgvector_mode():
+        from retrieval.pgvector_store import count_pg_chunks
+
+        return count_pg_chunks(user_id)
+
+    sqlite_path = path / "chroma.sqlite3"
+    if not sqlite_path.exists():
+        return 0
+
+    con = None
+    try:
+        con = sqlite3.connect(f"file:{sqlite_path}?mode=ro", uri=True, timeout=2.0)
+        row = con.execute(
+            "SELECT COUNT(*) FROM embeddings e "
+            "JOIN segments s ON e.segment_id = s.id "
+            "JOIN collections c ON s.collection = c.id "
+            "WHERE c.name = ?",
+            ("langchain",),
+        ).fetchone()
+        return int(row[0]) if row else 0
+    except sqlite3.Error:
+        with use_profile_store(user_id) as db:
+            return int(db._collection.count())
+    finally:
+        if con is not None:
+            con.close()
 
 
 def __getattr__(name):

@@ -16,4 +16,13 @@ describe('askQuestion', () => {
     await askQuestion('hello');
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ query: 'hello' });
   });
+
+  it('extracts error message from structured AppError JSON responses', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({ error: { code: 'UNAUTHORIZED', message: 'Authentication required. Please log in.' } }),
+    });
+    await expect(askQuestion('hello')).rejects.toThrow('Authentication required. Please log in.');
+  });
 });

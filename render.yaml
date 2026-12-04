@@ -2,15 +2,13 @@ services:
   - type: web
     name: docsage-backend
     runtime: python
-    # Free tier (512 MB RAM, sleeps after 15 min) works for testing auth/API,
-    # while running HuggingFace embeddings + CrossEncoder reranker + uploads reliably
-    # in production needs 2 GB RAM ('standard') + a persistent disk below.
+    # Free tier (512 MB RAM, sleeps after 15 min) runs reliably via Neon PostgreSQL (pgvector)
+    # + Gemini Embeddings API + Lite Reranker (zero PyTorch/Chroma in production RAM).
     plan: free
     healthCheckPath: /health
     buildCommand: >-
       pip install --upgrade pip &&
-      pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch &&
-      pip install --no-cache-dir -r requirements.txt
+      pip install --no-cache-dir -r requirements-render.txt
     startCommand: >-
       python -m scripts.migrate &&
       uvicorn server:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips=*
@@ -25,9 +23,29 @@ services:
         value: "3.11.9"
       - key: APP_ENV
         value: production
-      # Disable eager 500 MB model preload at startup on 512 MB instances (enable "1" on 2 GB Standard+)
+      # Persistent cloud RAG backend (keeps memory ~120-160 MB on 512 MB Free tier)
+      - key: RAG_VECTOR_STORE
+        value: pgvector
+      - key: RERANK_MODE
+        value: lite
+      - key: GEMINI_EMBED_MODEL
+        value: gemini-embedding-001
+      # Disable eager 500 MB model preload at startup on 512 MB instances
       - key: WARMUP_RAG
         value: "0"
+      # Reduce glibc/OpenMP/tokenizer native memory arenas & threads on small containers
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: NUMEXPR_NUM_THREADS
+        value: "1"
+      - key: HF_HUB_DISABLE_TELEMETRY
+        value: "1"
       # Change to /var/data/chroma_db and /var/data/sources when persistent disk is attached
       - key: CHROMA_DIR
         value: ./chroma_db

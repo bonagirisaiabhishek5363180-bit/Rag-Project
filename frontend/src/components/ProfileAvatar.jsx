@@ -31,6 +31,7 @@ export default function ProfileAvatar({
           }`.trim()}
           src={resolvedAvatarUrl}
           alt=""
+          referrerPolicy="no-referrer"
           onLoad={() => setImageState({ url: resolvedAvatarUrl, status: 'loaded' })}
           onError={() => setImageState({ url: resolvedAvatarUrl, status: 'error' })}
         />

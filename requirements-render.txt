@@ -1,0 +1,36 @@
+# Lightweight production dependencies for Render Free Tier (512 MB RAM).
+# Uses Neon PostgreSQL (pgvector) + Gemini Embeddings API instead of local PyTorch/ChromaDB.
+fastapi
+uvicorn
+python-multipart
+
+langchain-core==1.6.1
+langchain-community==0.4.1
+langchain-text-splitters
+rank-bm25
+numpy
+
+pypdf
+unstructured
+openpyxl
+python-docx
+pandas
+python-pptx
+pyyaml
+
+google-genai
+groq
+python-dotenv
+httpx
+
+sqlalchemy>=2.0.0
+psycopg[binary]>=3.2.0
+pgvector>=0.4.0
+alembic>=1.14.0
+pydantic-settings>=2.6.0
+email-validator>=2.1.0
+bcrypt>=4.2.0
+PyJWT>=2.9.0
+cryptography>=43.0.0
+boto3>=1.35.0
+pillow>=10.4.0

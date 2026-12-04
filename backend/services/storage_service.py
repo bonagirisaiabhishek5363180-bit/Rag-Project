@@ -223,7 +223,11 @@ def upload_object(key: str, data: bytes, content_type: str = "image/webp"):
             logger.error(f"S3 put_object failed for {key}: {e}")
             _MOCK_STORAGE[key] = (data, content_type)
     else:
-        # In-memory mock storage (for local dev without S3 or for unit tests)
+        # In-memory mock storage (for local dev without S3 or for unit tests).
+        # Never buffer raw uploaded RAG documents in production RAM when object storage is unconfigured.
+        if not is_test_environment() and settings.APP_ENV == "production" and key.startswith("documents/"):
+            logger.info("Skipping in-memory document mock storage in production without configured object storage.")
+            return
         _MOCK_STORAGE[key] = (data, content_type)
 
 

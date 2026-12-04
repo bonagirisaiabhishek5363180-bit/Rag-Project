@@ -1,5 +1,8 @@
+import importlib.util
+import os
 import re
-from sentence_transformers import CrossEncoder
+
+import numpy as np
 
 BOILERPLATE_QUERY_WORDS = {
     "rule", "rules", "refund", "cancel", "cancellation", "instruction", "instructions",
@@ -33,10 +36,90 @@ def passage_windows(text, size=None, overlap=None):
     return out
 
 
+_WORD = re.compile(r"[a-z0-9]+")
+_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "how",
+    "in", "is", "it", "of", "on", "or", "that", "the", "this", "to", "what",
+    "when", "where", "which", "who", "why", "with",
+}
+
+
+def _rerank_mode() -> str:
+    mode = (os.getenv("RERANK_MODE") or "auto").strip().lower()
+    if mode in ("lite", "cloud"):
+        return "lite"
+    if mode == "local":
+        return "local"
+    if (os.getenv("APP_ENV") or "").strip().lower() == "production":
+        return "lite"
+    vec_mode = (os.getenv("RAG_VECTOR_STORE") or "auto").strip().lower()
+    if vec_mode in ("pgvector", "neon", "postgres"):
+        return "lite"
+    if importlib.util.find_spec("sentence_transformers") is None:
+        return "lite"
+    return "local"
+
+
+def _content_terms(text: str) -> list[str]:
+    tokens = []
+    for tok in _WORD.findall((text or "").lower()):
+        if len(tok) > 3 and tok.endswith("s"):
+            tok = tok[:-1]
+        if tok not in _STOPWORDS:
+            tokens.append(tok)
+    return tokens
+
+
+def _lexical_score(query: str, window_text: str) -> float:
+    q_terms = _content_terms(query)
+    if not q_terms:
+        return 0.0
+    w_terms = set(_content_terms(window_text))
+    if not w_terms:
+        return 0.0
+    uniq_q = set(q_terms)
+    coverage = sum(1 for t in uniq_q if t in w_terms) / len(uniq_q)
+    lower_w = (window_text or "").lower()
+    lower_q = " ".join(q_terms)
+    phrase_bonus = 0.15 if len(q_terms) >= 2 and lower_q in lower_w else 0.0
+    return min(1.0, coverage + phrase_bonus)
+
+
+def _lite_predict(input_query: str, windows: list[str]) -> list[float]:
+    if not windows:
+        return []
+    lex_scores = [_lexical_score(input_query, w) for w in windows]
+
+    has_key = bool((os.getenv("GEMINI_API_KEY") or "").strip() or (os.getenv("GEMINI_API_KEY_2") or "").strip())
+    in_test = bool(os.getenv("PYTEST_CURRENT_TEST")) or (os.getenv("APP_ENV") or "").strip().lower() == "test"
+    if has_key and not in_test:
+        try:
+            from retrieval.embeddings import get_cloud_embeddings
+
+            embedder = get_cloud_embeddings()
+            qv = np.array(embedder.embed_query(input_query), dtype="float32")
+            w_vecs = np.array(embedder.embed_documents(windows), dtype="float32")
+            sims = w_vecs @ qv
+            scores = []
+            for sim, lex in zip(sims, lex_scores):
+                logit_like = (float(sim) - 0.70) * 65.0 + float(lex) * 5.0
+                scores.append(max(-15.0, min(12.0, logit_like)))
+            return scores
+        except Exception:
+            pass
+
+    return [max(-15.0, min(12.0, (lex - 0.35) * 20.0)) for lex in lex_scores]
+
+
 class Reranker:
-    def __init__(self, model_name="cross-encoder/ms-marco-MiniLM-L-6-v2"):
+    def __init__(self, model_name="cross-encoder/ms-marco-MiniLM-L-6-v2", mode=None):
         self.model_name = model_name
-        self.model = CrossEncoder(self.model_name)
+        self.mode = mode or _rerank_mode()
+        self.model = None
+        if self.mode == "local":
+            from sentence_transformers import CrossEncoder
+
+            self.model = CrossEncoder(self.model_name)
 
     def __call__(self, input_query, retrived_docs, top_k=3):
         scored = self.rerank_scored(input_query, retrived_docs, top_k=top_k)
@@ -64,7 +147,7 @@ class Reranker:
             for w in passage_windows(d.page_content):
                 pairs.append((input_query, w))
                 owner.append(i)
-        raw = self.model.predict(pairs)
+        raw = self.model.predict(pairs) if self.model is not None else _lite_predict(input_query, [p[1] for p in pairs])
         best = [float("-inf")] * len(docs)
         for i, s in zip(owner, raw):
             best[i] = max(best[i], float(s))

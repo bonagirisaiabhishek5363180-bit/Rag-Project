@@ -9,8 +9,6 @@ from langchain_community.document_loaders import (
     UnstructuredPowerPointLoader,
     UnstructuredExcelLoader
 )
-from langchain_chroma import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from retrieval.structure import structure_split
 
@@ -42,6 +40,9 @@ def load_document(file_path):
     return loader.load()
 
 if __name__ == '__main__':
+    from langchain_chroma import Chroma
+    from langchain_huggingface import HuggingFaceEmbeddings
+
     alldocs=[]
     file_paths = sys.argv[1:]
     if file_paths:
