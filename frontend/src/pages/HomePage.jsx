@@ -2,6 +2,15 @@ import React, { useEffect, useState, useRef } from 'react';
 import Navbar from '../components/Navbar';
 import { mountLetsScroll } from '../utils/scrub-engine';
 
+const DIVE_SCROLL_VH = 2.4;
+
+const jumpToScene = (idx) => {
+  const divePx = DIVE_SCROLL_VH * window.innerHeight;
+  const targetY = idx * divePx + (idx === 0 ? 0 : divePx * 0.5);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: targetY, behavior: reduce ? 'auto' : 'smooth' });
+};
+
 export default function HomePage() {
   const [activeStep, setActiveStep] = useState(0);
   const worldRef = useRef(null);
@@ -16,7 +25,8 @@ export default function HomePage() {
         brand: null,
         nav: false,
         atmosphere: false,
-        diveScroll: 1.5,
+        diveScroll: DIVE_SCROLL_VH,
+        crossfade: 0.22,
         hint: 'SCROLL',
         sections: [
           {
@@ -24,6 +34,7 @@ export default function HomePage() {
             label: '01 Ingest',
             still: '/assets/rag_library_base.jpg',
             clip: '/assets/scene1.mp4',
+            linger: 0.2,
             accent: '#D7FF4F',
             eyebrow: '01 / INGEST',
             title: 'Your knowledge. Deeper answers.',
@@ -39,6 +50,7 @@ export default function HomePage() {
             label: '02 Retrieve',
             still: '/assets/rag_library_base.jpg',
             clip: '/assets/scene2.mp4',
+            linger: 0.28,
             accent: '#D7FF4F',
             eyebrow: '02 / RETRIEVE',
             title: 'Find the context that matters.',
@@ -50,6 +62,7 @@ export default function HomePage() {
             label: '03 Rerank',
             still: '/assets/rag_library_base.jpg',
             clip: '/assets/scene3.mp4',
+            linger: 0.28,
             accent: '#D7FF4F',
             eyebrow: '03 / RERANK',
             title: 'Keep the strongest evidence.',
@@ -61,6 +74,7 @@ export default function HomePage() {
             label: '04 Generate',
             still: '/assets/rag_library_base.jpg',
             clip: '/assets/scene4.mp4',
+            linger: 0.28,
             accent: '#D7FF4F',
             eyebrow: '04 / GENERATE',
             title: 'Turn context into an answer.',
@@ -72,6 +86,7 @@ export default function HomePage() {
             label: '05 Answer',
             still: '/assets/rag_library_base.jpg',
             clip: '/assets/scene5.mp4',
+            linger: 0.28,
             accent: '#D7FF4F',
             eyebrow: '05 / ANSWER',
             title: 'Ask. Understand. Move forward.',
@@ -82,13 +97,6 @@ export default function HomePage() {
         connectors: [],
       });
     }
-
-    const jumpToScene = (idx) => {
-      const divePx = 1.5 * window.innerHeight;
-      const targetY = idx * divePx + (idx === 0 ? 0 : divePx * 0.5);
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: targetY, behavior: reduce ? 'auto' : 'smooth' });
-    };
 
     const handleWorldClick = (e) => {
       const exploreBtn = e.target.closest('a[href="#scene2"]');
@@ -110,7 +118,7 @@ export default function HomePage() {
     }, 50);
 
     const handleScroll = () => {
-      const totalDiveHeight = 5 * 1.5 * window.innerHeight;
+      const totalDiveHeight = 5 * DIVE_SCROLL_VH * window.innerHeight;
       if (totalDiveHeight > 0) {
         const scrollProgress = Math.max(0, window.scrollY / totalDiveHeight);
         const stepIndex = Math.min(4, Math.floor(scrollProgress * 5));
@@ -132,12 +140,7 @@ export default function HomePage() {
     };
   }, []);
 
-  const jumpToBottomStep = (idx) => {
-    const divePx = 1.5 * window.innerHeight;
-    const targetY = idx * divePx + (idx === 0 ? 0 : divePx * 0.5);
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: targetY, behavior: reduce ? 'auto' : 'smooth' });
-  };
+  const jumpToBottomStep = (idx) => jumpToScene(idx);
 
   return (
     <>

@@ -240,6 +240,7 @@ function mountLetsScroll(container, config) {
       v.setAttribute('playsinline', '');
       v.addEventListener('loadedmetadata', () => {
         s.ready = true;
+        s.cur = s.target;
         if (v.readyState >= 2) {
           s.el.classList.add('has-clip');
         }
@@ -346,17 +347,17 @@ function mountLetsScroll(container, config) {
   function raf() {
     rafId = null;
     if (cancelled) return;
-    const eps = isMobile() ? 0.025 : 0.018;
+    const eps = isMobile() ? 0.018 : 0.01;
     let activeNeedsRaf = false;
     for (let i = 0; i < NSEG; i++) {
       const s = SEGMENTS[i];
       if (!s.hasClip || !s.ready || !s.video) continue;
 
       const delta = s.target - s.cur;
-      if (Math.abs(delta) < 0.0008) {
+      if (Math.abs(delta) < 0.0004) {
         s.cur = s.target;
       } else {
-        s.cur += delta * (reduce ? 1 : 0.34);
+        s.cur += delta * (reduce ? 1 : 0.13);
         activeNeedsRaf = true;
       }
 
