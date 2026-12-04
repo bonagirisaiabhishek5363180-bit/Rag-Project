@@ -18,6 +18,10 @@ A full-stack RAG platform engineered around document structure, hybrid retrieval
 
 **94.0% Answerable Accuracy** &nbsp;·&nbsp; **0.3% Audited Hallucination Rate** &nbsp;·&nbsp; **188 / 200 Correct Answers**
 
+<br/>
+
+[**Explore the live application →**](https://docsage-ai.vercel.app)
+
 </div>
 
 ---
@@ -404,7 +408,5 @@ The project brings together information retrieval, NLP, LLM integration, evaluat
 <div align="center">
 
 **Structure-aware retrieval · Grounded generation · Measurable evaluation · Production-minded AI engineering**
-
-[**Explore the live application →**](https://docsage-ai.vercel.app)
 
 </div>
