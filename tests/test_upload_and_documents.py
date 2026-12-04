@@ -74,6 +74,7 @@ def test_upload_rejects_unsupported_extension(client):
     data = response.json()
     msg = data.get("error", {}).get("message") or data.get("detail", "")
     assert "unsupported file type" in msg.lower()
+    assert "don't support" in msg.lower()
 
 
 def test_delete_document_not_found(client):

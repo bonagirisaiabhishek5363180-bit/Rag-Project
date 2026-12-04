@@ -49,6 +49,23 @@ function isRefusalMessage(message) {
     || /^I could not find enough information\b/i.test(String(message.content || '').trim());
 }
 
+const ALLOWED_UPLOAD_EXTENSIONS = new Set([
+  '.pdf',
+  '.pptx',
+  '.ppt',
+  '.txt',
+  '.md',
+  '.docx',
+  '.doc',
+  '.csv',
+]);
+
+function getFileExtension(filename) {
+  const name = String(filename || '').trim();
+  const dotIdx = name.lastIndexOf('.');
+  return dotIdx > 0 ? name.slice(dotIdx).toLowerCase() : '';
+}
+
 function getSourceFilename(source) {
   return String(source).split(/[\\/]/).pop() || String(source);
 }
@@ -76,6 +93,7 @@ export default function TryPage() {
   const [isDragging, setIsDragging] = useState(false);
   const [indexedDocs, setIndexedDocs] = useState([]);
   const [totalChunks, setTotalChunks] = useState(0);
+  const [docsLoaded, setDocsLoaded] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const [deletingDoc, setDeletingDoc] = useState(null);
@@ -94,13 +112,17 @@ export default function TryPage() {
     fetch(apiUrl('/api/documents'), { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        setIndexedDocs(data?.documents || []);
-        setTotalChunks(data?.total_chunks || 0);
+        if (data) {
+          setIndexedDocs(data.documents || []);
+          setTotalChunks(data.total_chunks || 0);
+          setDocsLoaded(true);
+        }
       })
       .catch((err) => {
         console.info('Using local document cache:', err);
         setIndexedDocs([]);
         setTotalChunks(0);
+        setDocsLoaded(false);
       });
   }, []);
 
@@ -127,6 +149,25 @@ export default function TryPage() {
   const handleSend = async (queryText) => {
     const query = (queryText || inputQuery).trim();
     if (!query || loading) return;
+
+    if (docsLoaded && indexedDocs.length === 0 && totalChunks === 0) {
+      setInputQuery('');
+      setError(null);
+      setMessages((prev) => [
+        ...prev,
+        { role: 'user', content: query },
+        {
+          role: 'system',
+          content:
+            'Please upload your documents first before asking questions.\n\nUse **Ingest New File** on the left (`PDF`, `PPTX`, `TXT`, `MD`, `DOCX`, or `CSV`) to upload at least one document, then ask your question.',
+          model: 'docsage-engine',
+          sources: [],
+          contexts: [],
+        },
+      ]);
+      setTimeout(() => inputRef.current?.focus(), 100);
+      return;
+    }
 
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -169,12 +210,18 @@ export default function TryPage() {
         return;
       }
       console.error(err);
-      setError(err.message || 'Failed to retrieve answer');
+      const rawMessage = err.message || 'Server error';
+      const isNetworkErr =
+        err.name === 'TypeError' ||
+        /failed to fetch|load failed|networkerror/i.test(rawMessage);
+      setError(rawMessage);
       setMessages((prev) => [
         ...prev,
         {
           role: 'system',
-          content: `Unable to get answer: **${err.message || 'Server error'}**.\n\nPlease ensure the backend server is running via \`start.bat\`.`,
+          content: isNetworkErr
+            ? 'Unable to reach the DocSage backend service. If the server is waking up from sleep or restarting, wait 30 seconds and click **Retry Query**.'
+            : `Unable to get answer: **${rawMessage}**.`,
           model: 'error',
           sources: [],
           contexts: [],
@@ -226,6 +273,28 @@ export default function TryPage() {
 
   const handleFileUpload = async (file) => {
     if (!file || uploading) return;
+
+    const ext = getFileExtension(file.name);
+    if (!ALLOWED_UPLOAD_EXTENSIONS.has(ext)) {
+      const extLabel = ext || 'unknown format';
+      const unsupportedMsg = `We don't support this type of document (${extLabel}). Supported formats: PDF, PPTX, PPT, DOCX, DOC, TXT, MD, CSV.`;
+      setUploadError(unsupportedMsg);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'system',
+          content: unsupportedMsg,
+          model: 'docsage-engine',
+          sources: [],
+          contexts: [],
+        },
+      ]);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      return;
+    }
+
     setUploading(true);
     setUploadError(null);
 
@@ -241,9 +310,18 @@ export default function TryPage() {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-          errorData.error?.message || errorData.detail || `Upload failed with status code ${response.status}`
-        );
+        const serverMsg =
+          errorData.error?.message ||
+          errorData.detail ||
+          `Upload failed with status code ${response.status}`;
+        if (response.status === 415) {
+          throw new Error(
+            serverMsg.toLowerCase().includes("don't support")
+              ? serverMsg
+              : `We don't support this type of document. ${serverMsg}`
+          );
+        }
+        throw new Error(serverMsg);
       }
 
       const result = await response.json();
@@ -261,6 +339,7 @@ export default function TryPage() {
       if (result.total_chunks) {
         setTotalChunks(result.total_chunks);
       }
+      setDocsLoaded(true);
 
       setMessages((prev) => [
         ...prev,
@@ -529,7 +608,7 @@ export default function TryPage() {
                   : 'Ingest New File'}
               </p>
               <p className="upload-subtitle">
-                {uploading ? 'Processing vector embeddings' : 'PDF, PPTX, TXT, MD, DOCX'}
+                {uploading ? 'Processing vector embeddings' : 'PDF, PPTX, DOCX, TXT, MD, CSV'}
               </p>
             </div>
             {uploadError && (

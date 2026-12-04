@@ -39,7 +39,10 @@ describe('TryPage Reset Functionality', () => {
       if (url.includes('/api/documents')) {
         return Promise.resolve({
           ok: true,
-          json: () => Promise.resolve({ documents: [], total_chunks: 0 }),
+          json: () => Promise.resolve({
+            documents: [{ name: 'guide.pdf', type: 'pdf', meta: '12 KB' }],
+            total_chunks: 4,
+          }),
         });
       }
 
@@ -114,7 +117,10 @@ describe('TryPage Reset Functionality', () => {
       if (url.includes('/api/documents')) {
         return Promise.resolve({
           ok: true,
-          json: () => Promise.resolve({ documents: [], total_chunks: 0 }),
+          json: () => Promise.resolve({
+            documents: [{ name: 'guide.pdf', type: 'pdf', meta: '12 KB' }],
+            total_chunks: 4,
+          }),
         });
       }
 
@@ -168,5 +174,69 @@ describe('TryPage Reset Functionality', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Inspect retrieved document chunks' }));
     expect(await screen.findByText('Retrieved excerpt text')).toBeInTheDocument();
     expect(screen.getByText('Source not provided')).toBeInTheDocument();
+  });
+
+  it('prompts the user to upload documents first when no documents are indexed', async () => {
+    const queryCalls = [];
+    global.fetch = vi.fn((url) => {
+      if (url.includes('/api/documents')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ documents: [], total_chunks: 0 }),
+        });
+      }
+      if (url.includes('/api/query')) {
+        queryCalls.push(url);
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+    });
+
+    await act(async () => {
+      render(
+        <BrowserRouter>
+          <AuthProvider>
+            <TryPage />
+          </AuthProvider>
+        </BrowserRouter>
+      );
+    });
+
+    const input = screen.getByRole('textbox', { name: /ask a question across your documents/i });
+    fireEvent.change(input, { target: { value: 'Summarize my files' } });
+    fireEvent.submit(input.closest('form'));
+
+    expect(await screen.findByText(/Please upload your documents first before asking questions/i)).toBeInTheDocument();
+    expect(queryCalls).toEqual([]);
+  });
+
+  it('rejects unsupported document formats immediately with a clear message', async () => {
+    const uploadCalls = [];
+    global.fetch = vi.fn((url) => {
+      if (url.includes('/api/documents')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ documents: [], total_chunks: 0 }),
+        });
+      }
+      if (url.includes('/api/upload')) {
+        uploadCalls.push(url);
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+    });
+
+    const { container } = await act(async () => render(
+      <BrowserRouter>
+        <AuthProvider>
+          <TryPage />
+        </AuthProvider>
+      </BrowserRouter>
+    ));
+
+    const fileInput = container.querySelector('input[type="file"]');
+    const unsupportedFile = new File(['MZ'], 'installer.exe', { type: 'application/octet-stream' });
+    fireEvent.change(fileInput, { target: { files: [unsupportedFile] } });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/We don't support this type of document/i);
+    expect(uploadCalls).toEqual([]);
   });
 });

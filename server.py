@@ -116,8 +116,9 @@ async def server_lifespan(app_instance: FastAPI):
     except Exception:
         pass
 
-    # Warmup RAG in background thread
-    threading.Thread(target=_warmup_rag, daemon=True).start()
+    # Warmup RAG in background thread (set WARMUP_RAG=0 on 512 MB free instances)
+    if os.getenv("WARMUP_RAG", "1") == "1":
+        threading.Thread(target=_warmup_rag, daemon=True).start()
     yield
 
 
@@ -233,9 +234,10 @@ async def upload_document(
     ext = Path(safe_name).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
         allowed_list = ", ".join(sorted(ALLOWED_EXTENSIONS.keys()))
+        ext_label = ext or "no extension"
         raise HTTPException(
             status_code=415,
-            detail=f"Unsupported file type '{ext}'. Allowed types: {allowed_list}",
+            detail=f"Unsupported file type ({ext_label}). We don't support these types of documents. Supported formats: {allowed_list}",
         )
 
     # Read streaming body in chunks to strictly enforce 25 MB cap on chunked encoding (DOCSAGE-006)

@@ -25,6 +25,9 @@ services:
         value: "3.11.9"
       - key: APP_ENV
         value: production
+      # Disable eager 500 MB model preload at startup on 512 MB instances (enable "1" on 2 GB Standard+)
+      - key: WARMUP_RAG
+        value: "0"
       # Change to /var/data/chroma_db and /var/data/sources when persistent disk is attached
       - key: CHROMA_DIR
         value: ./chroma_db
