@@ -53,7 +53,18 @@ def create_app(strict_env_validation: bool = True, lifespan: Optional[Callable] 
         lifespan=lifespan or default_lifespan,
     )
 
-    # 1. CORS Configuration (Explicit origins, never '*' with credentials)
+    # Register security/size middlewares first so CORSMiddleware stays outermost
+    # and attaches CORS headers even on 403/413 early rejections.
+    # 1. Security Headers (Helmet equivalent)
+    app.add_middleware(SecurityHeadersMiddleware)
+
+    # 2. Cross-Site Request Forgery (Origin / Sec-Fetch-Site) Defense
+    app.add_middleware(OriginCSRFMiddleware)
+
+    # 3. Request Payload Size Limit
+    app.add_middleware(RequestSizeLimitMiddleware, max_size_bytes=settings.MAX_REQUEST_SIZE_BYTES)
+
+    # 4. Outermost CORS Configuration (Explicit origins, never '*' with credentials)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
@@ -61,15 +72,6 @@ def create_app(strict_env_validation: bool = True, lifespan: Optional[Callable] 
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["*"],
     )
-
-    # 2. Security Headers (Helmet equivalent)
-    app.add_middleware(SecurityHeadersMiddleware)
-
-    # 3. Cross-Site Request Forgery (Origin / Sec-Fetch-Site) Defense
-    app.add_middleware(OriginCSRFMiddleware)
-
-    # 4. Request Payload Size Limit
-    app.add_middleware(RequestSizeLimitMiddleware, max_size_bytes=settings.MAX_REQUEST_SIZE_BYTES)
 
     # 4. Standardized JSON error handlers: { "error": { "code", "message" } }
     register_error_handlers(app)

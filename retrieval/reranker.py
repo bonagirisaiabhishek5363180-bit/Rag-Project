@@ -107,7 +107,9 @@ class OnnxCrossEncoder:
         so = ort.SessionOptions()
         so.intra_op_num_threads = 1
         so.inter_op_num_threads = 1
+        so.enable_cpu_mem_arena = False
         so.enable_mem_pattern = False
+        so.enable_mem_reuse = True
 
         last_exc = None
         session = None
@@ -132,7 +134,7 @@ class OnnxCrossEncoder:
             return []
         self._ensure_loaded()
         scores: list[float] = []
-        micro_batch = 16
+        micro_batch = 1
         for start in range(0, len(pairs), micro_batch):
             batch = pairs[start:start + micro_batch]
             encoded = self._tokenizer.encode_batch(batch)
