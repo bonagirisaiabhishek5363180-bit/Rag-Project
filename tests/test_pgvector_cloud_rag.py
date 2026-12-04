@@ -248,3 +248,37 @@ def test_doc_loader_and_cloud_rag_modules_work_without_importing_torch():
         check=False,
     )
     assert proc.returncode == 0, proc.stderr or proc.stdout
+
+
+def test_onnx_embeddings_and_cross_encoder_work_without_torch():
+    import subprocess
+    import textwrap
+
+    script = textwrap.dedent("""
+        import math, sys
+        from retrieval.embeddings import OnnxMiniLMEmbeddings
+        from retrieval.reranker import Reranker
+        from langchain_core.documents import Document
+
+        emb = OnnxMiniLMEmbeddings()
+        vecs = emb.embed_documents(["DocSage uses STAIR hybrid retrieval.", "Pizza crust recipe"])
+        assert len(vecs) == 2 and len(vecs[0]) == 384
+        assert abs(math.sqrt(sum(x * x for x in vecs[0])) - 1.0) < 1e-4
+
+        rer = Reranker(mode='onnx')
+        rel = Document(page_content='DocSage uses STAIR retrieval and CrossEncoder reranking.', metadata={})
+        irr = Document(page_content='Boil pasta for ten minutes.', metadata={})
+        scored = rer.rerank_scored_with_raw('What retrieval does DocSage use?', [irr, rel])
+        assert scored[0][0] is rel
+        assert scored[0][2] > 0.0 and scored[1][2] < -10.0
+
+        bad = [m for m in ('torch', 'sentence_transformers', 'transformers') if m in sys.modules]
+        assert not bad, f'Unexpected PyTorch/transformers imports: {bad}'
+    """)
+    proc = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr or proc.stdout

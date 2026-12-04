@@ -8,6 +8,9 @@ langchain-core==1.6.1
 langchain-community==0.4.1
 rank-bm25
 numpy
+onnxruntime
+tokenizers
+huggingface-hub
 
 pypdf
 unstructured

@@ -26,7 +26,8 @@ fact-checking to produce more reliable, context-grounded answers.
   Measured hallucination rate                                            **0.3%**
   Invented or misattributed facts                   **0 / 191 generated answers**
   False refusals                                            Reduced from 20 to 10
-  Backend integration tests                                       **107 passing**
+  Backend unit & integration tests                                **156 passing**
+  Frontend unit tests                                              **32 passing**
   Mean end-to-end latency (retrieval benchmark)                  **4.94 seconds**
 
 > **Evaluation note:** The 94.0% accuracy is measured on 200 answerable
@@ -80,18 +81,18 @@ discovery.
 **Pipeline:**
 
 1.  BM25 lexical retrieval.
-2.  Dense vector search using ChromaDB.
+2.  Dense vector search (Neon PostgreSQL `pgvector` in production; ChromaDB locally).
 3.  Reciprocal Rank Fusion (RRF).
 4.  Cross-encoder reranking.
 5.  Document-scoped context selection.
 
 **Retrieval components:**
 
--   Sentence Transformers MiniLM-L6-v2 embeddings.
--   ChromaDB vector database.
--   BM25.
+-   `sentence-transformers/all-MiniLM-L6-v2` embeddings (quantized `INT8` ONNX Runtime in production; Sentence Transformers locally).
+-   Neon PostgreSQL `pgvector` (production) / ChromaDB (local).
+-   BM25 (`rank-bm25`).
 -   Reciprocal Rank Fusion (RRF).
--   MS MARCO MiniLM-L-6-v2 cross-encoder.
+-   `cross-encoder/ms-marco-MiniLM-L-6-v2` cross-encoder reranker (quantized `INT8` ONNX Runtime in production; PyTorch CrossEncoder locally).
 
 ### 3. Confidence-Gated Retrieval
 
@@ -100,7 +101,7 @@ retrieval results before invoking the generation model.
 
 The gate uses:
 
--   `ABSTAIN_MIN_SCORE = -3.0`
+-   `ABSTAIN_MIN_SCORE = -11.37` *(default in `render.yaml` / `.env.example`; `-3.0` was evaluated in strict gate calibration sweeps)*
 -   `ROUTE_MARGIN = 3.5`
 
 Queries that fail the configured confidence criteria can be rejected
@@ -174,20 +175,21 @@ flowchart TD
 
 ``` mermaid
 flowchart LR
-    A[React 18 + Vite] --> B[FastAPI Backend]
+    A["React 18 + Vite (Vercel)"] --> B["FastAPI Backend (Render)"]
     B --> C[RAG Engine]
     B --> D[Neon Auth]
-    B --> E[Neon PostgreSQL]
+    B --> E[Neon PostgreSQL + pgvector]
     B --> F[Neon Object Storage]
-    C --> G[ChromaDB]
+    C --> E
+    C --> G["ChromaDB (Local Dev)"]
     C --> H[LLM Providers]
 ```
 
 ### Application Capabilities
 
--   Authenticated document uploads.
--   User-isolated knowledge bases.
--   Document question-answering.
+-   Authenticated document uploads (`.pdf`, `.pptx`, `.ppt`, `.docx`, `.doc`, `.txt`, `.md`, `.csv`; up to `25 MB` per file / `100 MB` per workspace).
+-   User-isolated knowledge bases persisted in Neon PostgreSQL `pgvector` (`rag_documents` & `rag_chunks`).
+-   Document question-answering with empty-workspace and unsupported-format guards.
 -   Interactive RAG Studio.
 -   Dashboard and profile management.
 -   Email verification and password reset.
@@ -199,21 +201,21 @@ flowchart LR
 ## Technology Stack
 
   Category               Technologies
-  ---------------------- -----------------------------------------------
-  Programming Language   Python
-  Backend                FastAPI
-  Frontend               React 18, Vite
-  Database               Neon Serverless PostgreSQL
-  Authentication         Neon Auth, Better Auth
-  Object Storage         Neon Object Storage, S3-compatible API, boto3
-  Vector Database        ChromaDB
-  Retrieval              BM25, Hybrid Search, RRF
-  Embeddings             Sentence Transformers, MiniLM-L6-v2
-  Reranking              Cross-Encoder, MS MARCO MiniLM
-  LLM Providers          Google Gemini, Groq
-  Testing                Pytest, Vitest, Playwright
+  ---------------------- ---------------------------------------------------------------
+  Programming Language   Python 3.11
+  Backend                FastAPI, Uvicorn
+  Frontend               React 18, Vite 6, React Router v7
+  Database               Neon Serverless PostgreSQL + `pgvector`
+  Authentication         Neon Auth (Better Auth), HTTP-only session cookies
+  Object Storage         Neon Object Storage, S3-compatible API, `boto3`
+  Vector Database        Neon PostgreSQL `pgvector` (Production), ChromaDB (Local)
+  Retrieval              BM25, STAIR Hybrid Search, RRF, MMR
+  Embeddings             `all-MiniLM-L6-v2` (ONNX Runtime INT8 / Sentence Transformers)
+  Reranking              `ms-marco-MiniLM-L-6-v2` Cross-Encoder (ONNX INT8 / PyTorch)
+  LLM Providers          Google Gemini (`gemini-3.5-flash-lite`), Groq (`openai/gpt-oss-20b` fallback)
+  Deployment             Vercel (Frontend), Render Free Tier (Backend), Neon
+  Testing                Pytest (`156` tests), Vitest (`32` tests), Playwright
   Database Migrations    Alembic
-  Frontend Routing       React Router v7
 
 ------------------------------------------------------------------------
 
@@ -277,6 +279,14 @@ These findings informed the next engineering priorities: query
 expansion, improved document-scoped routing, and better retrieval
 coverage.
 
+### Render Free Tier Production Parity (`512 MB` RAM)
+
+To run DocSage cleanly inside Render Free Tier's `512 MB` RAM limit without losing document persistence when the container sleeps:
+
+-   **Persistent Vectors & Documents (`RAG_VECTOR_STORE=pgvector`)**: Document records (`rag_documents`) and `384`-dimensional embeddings (`rag_chunks`) are stored per-user in Neon PostgreSQL `pgvector`, eliminating ephemeral disk data loss across Render restarts.
+-   **Zero-PyTorch ONNX Runtime Inference (`EMBED_PROVIDER=onnx`, `RERANK_MODE=onnx`)**: Production uses the quantized `INT8` ONNX weights (`onnx/model_quint8_avx2.onnx`) of the exact same `sentence-transformers/all-MiniLM-L6-v2` and `cross-encoder/ms-marco-MiniLM-L-6-v2` models pre-cached during build (`requirements-render.txt`, `render.yaml`), avoiding ~`450 MB` of PyTorch runtime overhead and Gemini free-tier embedding rate limits.
+-   **Verified Parity & Memory**: Locally measured `0.991–0.995` embedding cosine agreement and `0.002–0.297` CrossEncoder logit difference versus PyTorch FP32, matching PyTorch baseline behavior across a 20-question `eval300` verification subset while keeping peak RSS at **`254.1 MB`** (down from **`702.3 MB`** with PyTorch).
+
 ------------------------------------------------------------------------
 
 ## Security & Reliability
@@ -284,16 +294,15 @@ coverage.
 Implemented security and reliability measures across the application:
 
 -   Content Security Policy without `unsafe-eval`.
--   Secure HTTP-only session cookies.
--   HTTPS-conditional HSTS.
+-   Secure HTTP-only `SameSite=None` cross-origin session cookies in production (`Vercel` + `Render`).
+-   HTTPS-conditional HSTS and cross-site `Origin` CSRF validation.
 -   Request rate limiting.
--   Upload size restrictions.
--   Filename sanitization.
--   Path traversal protection.
+-   Upload size restrictions (`25 MB` max file / `100 MB` max workspace) and magic-byte / zip-bomb inspection.
+-   Unsupported upload extension rejection (`415`) and empty-workspace query guard (`400`).
+-   Filename sanitization and path traversal protection.
 -   EXIF metadata stripping from uploaded avatars.
--   User-isolated document storage.
--   Guarded retrieval for empty indexes.
--   Provider fallback and retry handling.
+-   User-isolated document storage (`owner_id` / SHA-256 profile store isolation).
+-   Provider fallback (`GEMINI_API_KEY` → `GEMINI_API_KEY_2` → `GROQ_API_KEY`) and Neon cold-start retry handling.
 
 ------------------------------------------------------------------------
 
@@ -312,7 +321,13 @@ pytest tests/ -v --tb=short
 
 ``` bash
 npm test --prefix frontend
+npm run build --prefix frontend
 ```
+
+**Cloud Production Deployment (`Vercel` + `Render Free Tier`)**
+
+-   **Frontend (Vercel)**: Set Root Directory to `frontend` and configure `VITE_API_URL=https://<your-render-service>.onrender.com`. SPA routing is handled via `frontend/vercel.json`.
+-   **Backend (Render Blueprint `render.yaml`)**: Deploys natively on Python 3.11 using `requirements-render.txt` (`RAG_VECTOR_STORE=pgvector`, `EMBED_PROVIDER=onnx`, `RERANK_MODE=onnx`, `WARMUP_RAG=0`). Set `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `FRONTEND_ORIGIN`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `GEMINI_API_KEY`, and `GROQ_API_KEY` in the Render dashboard.
 
 **End-to-End**
 

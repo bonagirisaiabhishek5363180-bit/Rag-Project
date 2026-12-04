@@ -36,6 +36,7 @@ dist/
 .pytest_cache/
 .coverage
 htmlcov/
+.hf_cache/
 
 # ==============================================================================
 # Node & Frontend (React / Vite)

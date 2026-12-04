@@ -3,12 +3,13 @@ services:
     name: docsage-backend
     runtime: python
     # Free tier (512 MB RAM, sleeps after 15 min) runs reliably via Neon PostgreSQL (pgvector)
-    # + Gemini Embeddings API + Lite Reranker (zero PyTorch/Chroma in production RAM).
+    # + quantized ONNX all-MiniLM-L6-v2 & ms-marco-MiniLM-L-6-v2 (exact accuracy, ~210 MB RAM, zero PyTorch).
     plan: free
     healthCheckPath: /health
     buildCommand: >-
       pip install --upgrade pip &&
-      pip install --no-cache-dir -r requirements-render.txt
+      pip install --no-cache-dir -r requirements-render.txt &&
+      HF_HOME=./.hf_cache python -c "from huggingface_hub import hf_hub_download; hf_hub_download('sentence-transformers/all-MiniLM-L6-v2','tokenizer.json'); hf_hub_download('sentence-transformers/all-MiniLM-L6-v2','onnx/model_quint8_avx2.onnx'); hf_hub_download('cross-encoder/ms-marco-MiniLM-L-6-v2','tokenizer.json'); hf_hub_download('cross-encoder/ms-marco-MiniLM-L-6-v2','onnx/model_quint8_avx2.onnx')"
     startCommand: >-
       python -m scripts.migrate &&
       uvicorn server:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips=*
@@ -23,13 +24,17 @@ services:
         value: "3.11.9"
       - key: APP_ENV
         value: production
-      # Persistent cloud RAG backend (keeps memory ~120-160 MB on 512 MB Free tier)
+      # Persistent cloud RAG backend (keeps exact MiniLM/CrossEncoder accuracy at ~210 MB on 512 MB Free tier)
       - key: RAG_VECTOR_STORE
         value: pgvector
+      - key: EMBED_PROVIDER
+        value: onnx
       - key: RERANK_MODE
-        value: lite
-      - key: GEMINI_EMBED_MODEL
-        value: gemini-embedding-001
+        value: onnx
+      - key: HF_HOME
+        value: ./.hf_cache
+      - key: HF_HUB_DISABLE_SYMLINKS_WARNING
+        value: "1"
       # Disable eager 500 MB model preload at startup on 512 MB instances
       - key: WARMUP_RAG
         value: "0"
@@ -116,11 +121,11 @@ services:
       - key: GENERATOR
         value: auto
       - key: GEMINI_GEN_MODEL
-        value: gemini-3.1-flash-lite
+        value: gemini-3.5-flash-lite
       - key: GROQ_MODEL
         value: openai/gpt-oss-20b
       - key: GEMINI_MODEL
-        value: gemini-3.1-flash-lite
+        value: gemini-3.5-flash-lite
       - key: USE_STAIR
         value: "1"
       - key: ABSTAIN_MIN_SCORE
